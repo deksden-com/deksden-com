@@ -14,5 +14,34 @@ export default withNextra({
   i18n: {
     locales: ['ru', 'en'],
     defaultLocale: 'ru'
+  },
+  outputFileTracingIncludes: {
+    '/course/[accessKey]/handbook': ['./app/course/_assets/ai-agents-handbook.pdf']
+  },
+  async headers() {
+    return [
+      {
+        source: '/course/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive'
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer'
+          }
+        ]
+      },
+      {
+        source: '/course-assets/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive'
+          }
+        ]
+      }
+    ]
   }
 })

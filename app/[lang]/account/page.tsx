@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { copyByLocale, isSiteLocale } from '@/lib/site-config'
+import { copyByLocale, isSiteLocale, type SiteLocale } from '@/lib/site-config'
 import { AccountIdentitiesClient } from './identities-client'
 
 export const dynamic = 'force-dynamic'
@@ -93,6 +93,10 @@ export default async function AccountPage(props: AccountPageProps) {
   }
 
 
+
+  const connectedProviders = Array.from(
+    new Set((identitiesData?.identities || []).map(i => i.provider))
+  )
 
   const connectedProviders = Array.from(
     new Set((identitiesData?.identities || []).map(i => i.provider))
