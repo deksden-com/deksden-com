@@ -29,16 +29,29 @@ export async function proxy(request: NextRequest) {
   const host = request.headers.get('host') || ''
   const pathname = request.nextUrl.pathname
 
+  if (host === 'www.deksden.com') {
+    const nextUrl = request.nextUrl.clone()
+    nextUrl.host = 'deksden.com'
+    const redirectResponse = NextResponse.redirect(nextUrl, 308)
+    if (pathname === '/course' || pathname.startsWith('/course/')) {
+      redirectResponse.headers.set(
+        'X-Robots-Tag',
+        'noindex, nofollow, noarchive'
+      )
+    }
+    return redirectResponse
+  }
+
+  if (pathname === '/course' || pathname.startsWith('/course/')) {
+    const courseResponse = NextResponse.next({ request })
+    courseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
+    return courseResponse
+  }
+
   const response =
-    host === 'www.deksden.com'
-      ? (() => {
-          const nextUrl = request.nextUrl.clone()
-          nextUrl.host = 'deksden.com'
-          return NextResponse.redirect(nextUrl, 308)
-        })()
-      : pathname === '/auth' || pathname.startsWith('/auth/')
-        ? NextResponse.next({ request })
-        : nextraLocalesProxy(request) || NextResponse.next({ request })
+    pathname === '/auth' || pathname.startsWith('/auth/')
+      ? NextResponse.next({ request })
+      : nextraLocalesProxy(request) || NextResponse.next({ request })
 
   const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
     cookies: {
