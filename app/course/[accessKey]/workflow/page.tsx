@@ -8,6 +8,8 @@ import {
   SKILL_AGENT_PROMPTS,
   SKILL_INSTALL_SCOPES,
   SLASH_COMMANDS,
+  SLIDES_AGENT_PROMPTS,
+  SLIDES_APPROACH_ROWS,
   TEMPLATE_SNIPPETS,
   WORKFLOW_PLAYBOOKS
 } from '../../_lib/data'
@@ -188,6 +190,80 @@ export default async function CourseWorkflowPage({
           <code>npx</code> не обязательна: скилл — это обычный текст{' '}
           <code>SKILL.md</code>, агент может скачать и положить папку с ним
           напрямую.
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-header">
+          <div>
+            <div className="section-kicker">
+              Презентации · ChatGPT Space / Slides и агентный пайплайн
+            </div>
+            <h2 className="section-title">
+              Как собирать презентации через Codex (скилл slides + humanizer)
+            </h2>
+            <p className="section-subtitle">
+              Быстрые шаблонные слайды можно делать в{' '}
+              <strong>ChatGPT Space / Slides</strong> (доступен на тарифах
+              Pro, Business и Enterprise, а также постепенно открывается на
+              Plus). Для отчётов по таблицам и регулярной аналитики собираем{' '}
+              <code>.pptx</code> в Codex через скилл <code>slides</code> из
+              каталога Codex, а на воркшопе добавляем поверх него проектный
+              скилл в фирменном стиле компании.
+            </p>
+          </div>
+        </div>
+
+        <div className="table-wrap" style={{ marginBottom: '18px' }}>
+          <table className="course-table">
+            <thead>
+              <tr>
+                <th>Подход</th>
+                <th>Как работает</th>
+                <th>Ограничения и когда выбирать</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SLIDES_APPROACH_ROWS.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <strong>{row.approach}</strong>
+                  </td>
+                  <td>{row.howItWorks}</td>
+                  <td>{row.whenToUse}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="grid-2" style={{ marginBottom: '16px' }}>
+          {SLIDES_AGENT_PROMPTS.map((item) => (
+            <article key={item.id} className="prompt-card">
+              <div className="prompt-header">
+                <div>
+                  <span
+                    className="badge badge-advanced"
+                    style={{ marginBottom: '4px' }}
+                  >
+                    {item.badge}
+                  </span>
+                  <h3 style={{ margin: 0 }}>{item.title}</h3>
+                </div>
+                <CopyButton text={item.promptText} label="Копировать" />
+              </div>
+              <pre className="prompt-pre">{item.promptText}</pre>
+            </article>
+          ))}
+        </div>
+
+        <div className="callout">
+          <strong>Если сработала политика безопасности на ПК:</strong> агент не
+          будет ломать корпоративные ограничения, а сразу подготовит заявку в
+          IT (список программ с назначением, официальные ссылки{' '}
+          <code>nodejs.org</code>, <code>python.org</code> и{' '}
+          <code>libreoffice.org</code>, команды <code>winget</code> /{' '}
+          <code>brew</code> и быструю проверку после установки).
         </div>
       </section>
 

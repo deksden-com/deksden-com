@@ -106,6 +106,13 @@ export interface SkillAgentPrompt {
   promptText: string
 }
 
+export interface SlidesApproachRow {
+  id: string
+  approach: string
+  howItWorks: string
+  whenToUse: string
+}
+
 export const PROGRAM_MATRIX: ProgramMatrixRow[] = [
   {
     module: '01 · Старт',
@@ -623,6 +630,32 @@ export const PROMPT_ITEMS: PromptItem[] = [
 2. После установки покажи полный путь к папке со SKILL.md.
 3. Кратко проверь SKILL.md и вложенные скрипты: какие команды запускаются и безопасно ли его использовать.
 4. Покажи короткий пример работы скилла на тестовом абзаце.`
+  },
+  {
+    id: 'p15',
+    category: 'Операции и планирование',
+    mode: 'Agent',
+    title: 'Поставить окружение для slides и skills (+ заявка в IT)',
+    promptText: `Проверь на этом компьютере (Windows / macOS) и при наличии прав установи окружение для работы со скиллом презентаций (slides) и каталогом skills.sh:
+1. Node.js LTS (node и npx) + пакет pptxgenjs (локальная сборка редактируемых .pptx).
+2. Python 3 (вспомогательные скрипты и проверка разметки).
+3. LibreOffice headless / soffice (рендер слайдов в PNG для визуальной проверки вёрстки).
+После установки проверь версии: node -v, npx -v, python --version (на macOS python3 --version), soffice --version (на Windows также проверь "C:\\Program Files\\LibreOffice\\program\\soffice.exe" --version, если папка не в PATH).
+Если установка или npm-реестр упирается в политику безопасности, прокси или нехватку прав администратора — не пытайся обходить ограничения. Сформируй готовую заявку в IT-отдел (в чат и в output/it-request.txt) с 3 пунктами:
+— какой именно софт нужен и зачем (локальная сборка редактируемых .pptx из таблиц компании и проверка макета без отправки данных во внешние сервисы);
+— официальные ссылки (nodejs.org, python.org, libreoffice.org), команды установки (Windows: winget install OpenJS.NodeJS.LTS, Python.Python.3.12, TheDocumentFoundation.LibreOffice + доступ к npm install pptxgenjs; macOS: brew install node python && brew install --cask libreoffice) и добавление C:\\Program Files\\LibreOffice\\program в PATH на Windows;
+— команды проверки после установки (node -v, npx -v, python --version / python3 --version, soffice --version).`
+  },
+  {
+    id: 'p16',
+    category: 'Документы и регламенты',
+    mode: 'Plan',
+    title: 'Собрать презентацию .pptx через slides + humanizer',
+    promptText: `По материалам из input/ подготовь презентацию для руководства через скилл slides из каталога Codex (если slides или humanizer ещё не подключены — поставь их из каталога Codex / skills.sh):
+1. В режиме Plan предложи структуру (8–9 слайдов) с заголовками-выводами (факт + цифра, без общих фраз «Анализ данных») и дождись согласования.
+2. После подтверждения прогони все тексты слайдов через скилл humanizer, чтобы убрать нейроштампы и воду.
+3. Собери редактируемый файл output/presentation.pptx (через PptxGenJS / slides). Если в .agents/skills/company-slides/ лежат корпоративные цвета, шрифты и логотип — примени их. Все графики и таблицы делай нативными средствами PowerPoint по числам, проверенным скриптом (без картинок-графиков).
+4. Если доступен LibreOffice — отрендери слайды в PNG и исправь наложения/переносы; если LibreOffice ещё не поставлен IT — выдай готовый .pptx для просмотра в PowerPoint.`
   }
 ]
 
@@ -670,5 +703,53 @@ export const SKILL_AGENT_PROMPTS: SkillAgentPrompt[] = [
 [вставь скопированную строку: npx skills add <owner/repo> --skill <имя>]
 Добавь флаги --agent codex -y; куда ставить: [глобально (-g) на все проекты / только в текущую папку].
 Покажи путь на диске, проверь SKILL.md и скрипты на лишние команды и сразу протестируй скилл на этом черновом абзаце: [текст].`
+  }
+]
+
+export const SLIDES_APPROACH_ROWS: SlidesApproachRow[] = [
+  {
+    id: 'chatgpt-space-slides',
+    approach: 'ChatGPT Space / Slides (облако)',
+    howItWorks:
+      'Встроенный редактор презентаций и галерея шаблонов в интерфейсе Space с правками мышкой и экспортом в .pptx / PDF.',
+    whenToUse:
+      'Включён на тарифах Pro / Business / Enterprise и постепенно открывается на Plus. Удобен для быстрых питчей без локальных скриптов.'
+  },
+  {
+    id: 'codex-slides-pipeline',
+    approach: 'Codex + скилл slides + humanizer',
+    howItWorks:
+      'Plan (тезисы-выводы) → чистка текста через humanizer → сборка нативного .pptx (PptxGenJS) → рендер PNG через LibreOffice для визуальной проверки.',
+    whenToUse:
+      'Универсальный путь для любых отчётов из таблиц и сводных JSON-метрик (напр. metrics.json): нативные графики и точные числа без галлюцинаций.'
+  },
+  {
+    id: 'company-slides-wrapper',
+    approach: 'Корпоративная надстройка (на воркшопе)',
+    howItWorks:
+      'Отдельный проектный скилл .agents/skills/company-slides/ поверх базового slides: логотип, HEX-цвета бренда, шрифты и правила заголовков.',
+    whenToUse:
+      'Настраиваем на воркшопе под стиль компании, не ломая базовый скилл: дальше команда собирает регулярные презентации в одном дизайне.'
+  }
+]
+
+export const SLIDES_AGENT_PROMPTS: SkillAgentPrompt[] = [
+  {
+    id: 'slides-env-setup-it',
+    badge: 'Шаг 1 · Окружение или заявка в IT',
+    title: 'Установить всё для slides и skills (+ текст заявки в IT)',
+    promptText: `Проверь и установи всё необходимое для работы со скиллом презентаций (slides) и каталогом skills.sh:
+1. Node.js LTS (node и npx) + pptxgenjs, Python 3, LibreOffice (soffice для рендера PNG и визуальной проверки слайдов). Проверь версии (node -v, npx -v, python --version / python3 --version, soffice --version или путь LibreOffice на Windows).
+2. Если установка или npm-реестр блокируется политикой безопасности либо нет прав администратора — не обходи ограничения. Подготовь заявку в IT-отдел (в чат и output/it-request.txt): какой софт нужен и зачем, ссылки (nodejs.org, python.org, libreoffice.org), команды (winget / brew + доступ к npm install pptxgenjs + PATH для LibreOffice на Windows) и команды проверки после установки.`
+  },
+  {
+    id: 'slides-build-deck',
+    badge: 'Шаг 2 · Пайплайн презентации',
+    title: 'Собрать .pptx через slides + humanizer (+ стиль компании)',
+    promptText: `По материалам из input/ собери презентацию через скилл slides из каталога Codex (если slides или humanizer ещё не подключены — поставь их из каталога / skills.sh):
+1. В Plan покажи структуру слайдов с заголовками-выводами (факт + цифра) и дождись подтверждения.
+2. Почисти тексты через humanizer, убери нейроштампы.
+3. Собери редактируемый output/presentation.pptx (подхвати цвета и логотип из .agents/skills/company-slides/, если он есть; графики строй нативно по проверенным числам).
+4. Отрендери слайды через LibreOffice для проверки вёрстки (или сразу выдай .pptx для просмотра в PowerPoint, если LibreOffice ещё не поставлен).`
   }
 ]

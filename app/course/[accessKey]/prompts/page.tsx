@@ -35,7 +35,7 @@ export default async function CoursePromptsPage({
       <div className="section-header">
         <div>
           <div className="section-kicker">Практическая библиотека</div>
-          <h1 className="section-title">14 промптов для рабочих задач</h1>
+          <h1 className="section-title">16 промптов для рабочих задач</h1>
           <p className="section-subtitle">
             Копируйте готовый запрос, кладите свои файлы в <code>input/</code>{' '}
             и запускайте в режиме из плашки (<code>Ask</code>,{' '}
