@@ -27,10 +27,10 @@ const DASHBOARD_TABS: { id: DashboardTabId; label: string }[] = [
 ]
 
 const QUADRANT_META: Record<Quadrant, { label: string; badgeClass: string }> = {
-  star: { label: '★ Звезда', badgeClass: 'badge-base' },
-  plowhorse: { label: '🐎 Лошадка', badgeClass: 'badge-advanced' },
-  puzzle: { label: '❓ Загадка', badgeClass: 'badge-slate' },
-  dog: { label: '🐕 Собака', badgeClass: 'badge-neutral' }
+  star: { label: 'Звезда', badgeClass: 'badge-base' },
+  plowhorse: { label: 'Лошадка', badgeClass: 'badge-advanced' },
+  puzzle: { label: 'Загадка', badgeClass: 'badge-slate' },
+  dog: { label: 'Собака', badgeClass: 'badge-neutral' }
 }
 
 const HEATMAP_DAYS = ['ПН', 'СР', 'ПТ', 'СБ'] as const
@@ -360,11 +360,10 @@ export function DemoDashboards() {
       <div className="demo-topbar">
         <div>
           <span className="badge badge-advanced" style={{ marginBottom: '6px' }}>
-            ДЕМО-АНАЛИТИКА УРОВНЯ MOZG / TENZO · Вымышленная сеть (4 точки)
+            Демо-аналитика уровня MoZG / Tenzo · 4 вымышленных точки
           </span>
           <h3 style={{ margin: 0, fontSize: '1.14rem' }}>
-            Не просто цифры, а раскладка причин в рублях — нажимайте на блоки и
-            строки
+            Раскладка причин в рублях — нажимайте на блоки и строки
           </h3>
         </div>
 
@@ -1020,10 +1019,10 @@ export function DemoDashboards() {
             {(
               [
                 { id: 'all', label: 'Все блюда' },
-                { id: 'star', label: '★ Звёзды' },
-                { id: 'plowhorse', label: '🐎 Лошадки' },
-                { id: 'puzzle', label: '❓ Загадки' },
-                { id: 'dog', label: '🐕 Собаки' }
+                { id: 'star', label: 'Звёзды' },
+                { id: 'plowhorse', label: 'Лошадки' },
+                { id: 'puzzle', label: 'Загадки' },
+                { id: 'dog', label: 'Собаки' }
               ] as const
             ).map((q) => (
               <button

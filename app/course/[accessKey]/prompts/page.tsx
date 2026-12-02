@@ -35,13 +35,11 @@ export default async function CoursePromptsPage({
       <div className="section-header">
         <div>
           <div className="section-kicker">Практическая библиотека</div>
-          <h1 className="section-title">
-            12 рабочих промптов для документов, таблиц и процессов
-          </h1>
+          <h1 className="section-title">12 промптов для рабочих задач</h1>
           <p className="section-subtitle">
-            Каждый шаблон можно скопировать в один клик, подставить свои файлы в
-            папке <code>input/</code> и запустить в рекомендованном режиме (
-            <code>Ask</code>, <code>Plan</code> или <code>Agent</code>).
+            Копируйте готовый запрос, кладите свои файлы в <code>input/</code>{' '}
+            и запускайте в режиме из плашки (<code>Ask</code>,{' '}
+            <code>Plan</code> или <code>Agent</code>).
           </p>
         </div>
       </div>

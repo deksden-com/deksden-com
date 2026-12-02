@@ -39,7 +39,7 @@ export const copyByLocale: Record<
     tags: 'Теги',
     pricing: 'Цены',
     filter: 'Фильтр',
-    subtitle: 'Серийный предприниматель и ИИ-эксперт: решения, консалтинг, обучение.',
+    subtitle: 'Серийный предприниматель, ИИ-эксперт. Решения для бизнеса, консультации и обучение.',
     footer: '© Deksden · @deksden_notes',
     noArticles: 'Пока нет опубликованных статей.',
     filteredBy: 'Фильтр по тегам',
