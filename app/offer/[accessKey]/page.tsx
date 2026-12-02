@@ -1,9 +1,30 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { DemoDashboards } from '../_components/demo-dashboards'
 import { isValidOfferKey } from '../_lib/auth.server'
 import { OFFER_METHODOLOGY, OFFER_STAGES } from '../_lib/demo-data'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({
+  params
+}: {
+  params?: Promise<{ accessKey?: string }>
+}): Promise<Metadata> {
+  const accessKey = (await params)?.accessKey ?? ''
+  if (!isValidOfferKey(accessKey)) {
+    return {
+      title: 'Страница не найдена',
+      robots: { index: false, follow: false, nocache: true }
+    }
+  }
+
+  return {
+    title: 'Программа внедрения ИИ-агентов для команды — Вебинар и воркшоп',
+    description:
+      'Методология обучения, 4 формата поддержки, программа вебинара и живой воркшоп с примерами дашбордов.'
+  }
+}
 
 const MATERIALS_SHOWCASE = [
   {
@@ -205,14 +226,16 @@ export default async function OfferPage({
         <section id="demo" className="section">
           <div className="section-header">
             <div>
-              <div className="section-kicker">Пример результата воркшопа</div>
+              <div className="section-kicker">Пример результата воркшопа · BI с инсайтами</div>
               <h2 className="section-title">
-                Два живых дашборда на вымышленных данных сети
+                Два живых дашборда с drilldown-раскладкой и What-If симулятором
               </h2>
               <p className="section-subtitle">
-                Ниже — кликабельный прототип того, что команда собирает и
-                получает в ходе второго этапа (данные выдуманы для демонстрации;
-                цифры рассчитываются гибридным скриптом без ошибок модели).
+                Вместо сухих цифр — управленческие инструменты уровня профильных
+                систем (вроде MoZG / Tenzo): факторный мост причин в рублях,
+                нормализация официантов по слотам, тепловая карта, Market Basket,
+                интерактивный калькулятор наценки на «лошадок» и арбитраж
+                поставщиков. Данные выдуманы; вся математика сведена скриптом.
               </p>
             </div>
           </div>

@@ -1,29 +1,137 @@
+export type WorkSlot = 'lunch' | 'prime'
+export type Quadrant = 'star' | 'plowhorse' | 'puzzle' | 'dog'
+
 export interface DemoVenue {
   id: string
   name: string
   format: string
+  prevRevenue: number
   revenue: number
   plan: number
   orders: number
+  avgItemsPerCheck: number
   reviewScore: number
   reviewsTotal: number
-  negativeSharePct: number
   peakNote: string
-  hallActions: string[]
+  revenueWaterfall: {
+    trafficDeltaRub: number
+    depthDeltaRub: number
+    priceDeltaRub: number
+    discountDeltaRub: number
+    notes: {
+      traffic: string
+      depth: string
+      price: string
+      discount: string
+    }
+  }
   foodCostPct: number
+  prevFoodCostPct: number
   foodCostNormPct: number
   wastePct: number
   overrunRub: number
   reconciledDiffRub: number
-  topReviewThemes: { theme: string; sharePct: number; positive: boolean }[]
-  priceSpikes: {
-    item: string
-    supplier: string
-    oldPrice: string
-    newPrice: string
-    deltaPct: number
-    monthlyImpactRub: number
-  }[]
+  foodCostWaterfall: {
+    inflationRub: number
+    productMixRub: number
+    wasteRub: number
+    inventoryGapRub: number
+    notes: {
+      inflation: string
+      productMix: string
+      waste: string
+      inventoryGap: string
+    }
+  }
+  hallActions: string[]
+}
+
+export interface StaffScoreRow {
+  id: string
+  code: string
+  venueId: string
+  venueName: string
+  slot: WorkSlot
+  checks: number
+  avgCheck: number
+  drinksPct: number
+  dessertsPct: number
+  slotMedianDrinksPct: number
+  slotMedianDessertsPct: number
+  missedRevenueRub: number
+  coachingInsight: string
+  recommendedFocus: string
+}
+
+export interface HeatmapSlotCell {
+  day: string
+  slot: 'Утро' | 'Обед' | '15–18' | 'Вечер'
+  venueId: string
+  loadPct: number
+  avgChecks: number
+  avgTableTurnMin: number
+  tag: 'dead' | 'normal' | 'peak'
+  insight: string
+}
+
+export interface BasketPair {
+  id: string
+  venueIds: string[]
+  itemA: string
+  itemB: string
+  lift: number
+  attachPct: number
+  marginPerPairRub: number
+  action: string
+}
+
+export interface AnchorStopImpact {
+  dish: string
+  venueName: string
+  stopHoursPerMonth: number
+  checkDropRub: number
+  monthlyLossRub: number
+  mitigation: string
+}
+
+export interface MenuEngineeringDish {
+  id: string
+  name: string
+  category: string
+  venueIds: string[]
+  quadrant: Quadrant
+  monthlyUnits: number
+  priceRub: number
+  costRub: number
+  marginRub: number
+  foodCostPct: number
+  recommendation: string
+}
+
+export interface SupplierArbitrageRow {
+  id: string
+  sku: string
+  bestVenue: string
+  bestSupplier: string
+  bestPriceRub: number
+  overpayVenue: string
+  overpayVenueId: string
+  overpaySupplier: string
+  overpayPriceRub: number
+  spreadPct: number
+  monthlyOverpayRub: number
+  rootCause: string
+}
+
+export interface InventorySwingRow {
+  id: string
+  sku: string
+  venueId: string
+  venueName: string
+  prevMonthDiffKg: number
+  currMonthDiffKg: number
+  absSwingRub: number
+  diagnosis: string
 }
 
 export const DEMO_VENUES: DemoVenue[] = [
@@ -31,169 +139,608 @@ export const DEMO_VENUES: DemoVenue[] = [
     id: 'sever',
     name: 'Бистро «Север»',
     format: 'Спальный район · 64 места',
+    prevRevenue: 2_380_000,
     revenue: 2_460_000,
     plan: 2_400_000,
     orders: 1_640,
+    avgItemsPerCheck: 2.35,
     reviewScore: 4.7,
     reviewsTotal: 118,
-    negativeSharePct: 6,
-    peakNote: '13:00–14:30: пиковая нагрузка бизнес-ланча',
-    hallActions: [
-      'Вынести 2 ходовых супа на предзаготовку до 12:15',
-      'Добавить комбо-чек с напитком для роста среднего чека на +7%'
-    ],
+    peakNote: '13:00–14:30: пик бизнес-ланча',
+    revenueWaterfall: {
+      trafficDeltaRub: 95_000,
+      depthDeltaRub: -28_000,
+      priceDeltaRub: 24_000,
+      discountDeltaRub: -11_000,
+      notes: {
+        traffic: '+62 гостя в обед за счёт новой вывески и рассылки по БЦ рядом',
+        depth: 'Упала доля напитков в обеденных чеках (с 44% до 36%)',
+        price: 'Индексация цен на 2 позиции гриля без потери спроса',
+        discount: 'Лишние ручные скидки по карте лояльности на 2 ночных сменах'
+      }
+    },
     foodCostPct: 27.8,
+    prevFoodCostPct: 28.1,
     foodCostNormPct: 28.0,
     wastePct: 1.9,
     overrunRub: -4_920,
     reconciledDiffRub: 0,
-    topReviewThemes: [
-      { theme: 'Скорость отдачи в обед', sharePct: 78, positive: true },
-      { theme: 'Приветливость зала', sharePct: 84, positive: true },
-      { theme: 'Нехватка столов в 13:30', sharePct: 22, positive: false }
-    ],
-    priceSpikes: [
-      {
-        item: 'Сливки 22%, 1 л',
-        supplier: 'ТоргМол',
-        oldPrice: '285 ₽',
-        newPrice: '318 ₽',
-        deltaPct: 11.6,
-        monthlyImpactRub: 12_400
-      },
-      {
-        item: 'Филе куриное охл., кг',
-        supplier: 'АгроПродукт',
-        oldPrice: '340 ₽',
-        newPrice: '364 ₽',
-        deltaPct: 7.1,
-        monthlyImpactRub: 9_800
+    foodCostWaterfall: {
+      inflationRub: 14_200,
+      productMixRub: -16_400,
+      wasteRub: -3_200,
+      inventoryGapRub: 480,
+      notes: {
+        inflation: 'Подорожали сливки 22% (+11.6%) и охлаждённая курица (+7.1%)',
+        productMix: 'Гости чаще брали супы и авторские лимонады с высоким валом',
+        waste: 'Сократили вечерние списания витрины за счёт дробных заготовок',
+        inventoryGap: 'Расхождение ревизии близко к нулю (в пределах погрешности весов)'
       }
+    },
+    hallActions: [
+      'Вернуть автопредложение напитка к бизнес-ланчу (резерв +38 000 ₽/мес)',
+      'Поставить запрет ручной скидки >5% без ПИН-кода администратора'
     ]
   },
   {
     id: 'park',
     name: 'Траттория «Парк»',
     format: 'Семейный формат · 92 места',
+    prevRevenue: 3_290_000,
     revenue: 3_120_000,
     plan: 3_300_000,
     orders: 1_560,
+    avgItemsPerCheck: 2.82,
     reviewScore: 4.3,
     reviewsTotal: 146,
-    negativeSharePct: 15,
-    peakNote: '19:30–21:00: ожидание горячего цеха до 24 мин',
-    hallActions: [
-      'Перевести пятничный пик на усечённое спец-меню заготовок',
-      'Настроить 2-минутный чек-ин официанта при задержке блюда >15 мин'
-    ],
+    peakNote: 'ПТ/СБ 19:30–21:00: ожидание горячего 24 мин',
+    revenueWaterfall: {
+      trafficDeltaRub: -115_000,
+      depthDeltaRub: -82_000,
+      priceDeltaRub: 45_000,
+      discountDeltaRub: -18_000,
+      notes: {
+        traffic: 'Часть гостей ушла с порога в ПТ/СБ из-за долгой оборачиваемости стола (78 мин)',
+        depth: 'При ожидании >20 мин гости отказываются от десерта и второго напитка',
+        price: 'Переоценка хитовых паст и ризотто дала +45 000 ₽',
+        discount: 'Компенсационные скидки за задержку подачи (+18 000 ₽ за месяц)'
+      }
+    },
     foodCostPct: 31.4,
+    prevFoodCostPct: 28.9,
     foodCostNormPct: 28.5,
     wastePct: 3.2,
     overrunRub: 90_480,
     reconciledDiffRub: 0,
-    topReviewThemes: [
-      { theme: 'Вкус пасты и десертов', sharePct: 86, positive: true },
-      { theme: 'Долгое ожидание в ПТ/СБ', sharePct: 39, positive: false },
-      { theme: 'Шумно в центральном зале', sharePct: 18, positive: false }
-    ],
-    priceSpikes: [
-      {
-        item: 'Сыр моцарелла блок, кг',
-        supplier: 'СырПром',
-        oldPrice: '690 ₽',
-        newPrice: '815 ₽',
-        deltaPct: 18.1,
-        monthlyImpactRub: 46_200
-      },
-      {
-        item: 'Масло оливковое EV, 5 л',
-        supplier: 'ИмпортТрейд',
-        oldPrice: '4 100 ₽',
-        newPrice: '4 780 ₽',
-        deltaPct: 16.6,
-        monthlyImpactRub: 21_400
+    foodCostWaterfall: {
+      inflationRub: 48_600,
+      productMixRub: 22_400,
+      wasteRub: 11_900,
+      inventoryGapRub: 7_580,
+      notes: {
+        inflation: 'Моцарелла (+18.1%) и оливковое масло (+16.6%) дали 75% удара',
+        productMix: 'Сдвиг спроса в сторону мясных позиций без пересмотра меню',
+        waste: 'Порча зелени и томатов из-за перезаказа на 4 дня вперёд',
+        inventoryGap: 'Незафиксированный в ТТК доп. расход пармезана на пасту'
       }
+    },
+    hallActions: [
+      'Срезать время отдачи горячего в ПТ/СБ с 24 до 16 мин за счёт спец-меню заготовок',
+      'Обучить смену зала предлагать десерт за 5 минут до закрытия счёта'
     ]
   },
   {
     id: 'centr',
     name: 'Кофейня «Центр»',
     format: 'Высокий трафик · 28 мест',
+    prevRevenue: 1_295_000,
     revenue: 1_380_000,
     plan: 1_300_000,
     orders: 2_300,
+    avgItemsPerCheck: 1.74,
     reviewScore: 4.8,
     reviewsTotal: 94,
-    negativeSharePct: 4,
-    peakNote: '08:30–09:45: утренняя очередь у бариста-зоны',
-    hallActions: [
-      'Отделить выдачу фильтр-кофе и выпечки на быструю кассу',
-      'Поставить вечернюю уценку витрины после 19:30 для снижения списаний'
-    ],
+    peakNote: '08:30–09:45: очередь у бариста-зоны',
+    revenueWaterfall: {
+      trafficDeltaRub: 68_000,
+      depthDeltaRub: 26_000,
+      priceDeltaRub: 0,
+      discountDeltaRub: -9_000,
+      notes: {
+        traffic: 'Утренний поток вырос на 110 чеков благодаря предзаказу с собой',
+        depth: 'Успешная связка «фильтр-кофе + круассан» увеличила глубину чека',
+        price: 'Прайс в этом месяце не менялся',
+        discount: 'Агрессивная скидка -30% на всю витрину с 19:00 вместо 20:00'
+      }
+    },
     foodCostPct: 24.1,
+    prevFoodCostPct: 24.8,
     foodCostNormPct: 25.0,
     wastePct: 1.4,
     overrunRub: -12_420,
     reconciledDiffRub: 0,
-    topReviewThemes: [
-      { theme: 'Стабильный эспрессо', sharePct: 91, positive: true },
-      { theme: 'Очередь утром 5–7 мин', sharePct: 14, positive: false },
-      { theme: 'Удобная зона с розетками', sharePct: 74, positive: true }
-    ],
-    priceSpikes: [
-      {
-        item: 'Зерно арабика бленд, кг',
-        supplier: 'РостерПро',
-        oldPrice: '1 420 ₽',
-        newPrice: '1 640 ₽',
-        deltaPct: 15.5,
-        monthlyImpactRub: 18_700
+    foodCostWaterfall: {
+      inflationRub: 11_500,
+      productMixRub: -18_200,
+      wasteRub: -4_900,
+      inventoryGapRub: -820,
+      notes: {
+        inflation: 'Зерно арабика выросло с 1 420 до 1 640 ₽/кг (+15.5%)',
+        productMix: 'Высокая доля фильтр-кофе и альтернативных напитков перекрыла рост сырья',
+        waste: 'Снизили остаток выпечки на конец смены до 3–4 шт',
+        inventoryGap: 'Лёгкий излишек молока по итогам инвентаризации'
       }
+    },
+    hallActions: [
+      'Сдвинуть вечернюю уценку витрины с 19:00 на 20:00 (+9 000 ₽ маржи)',
+      'Вынести готовый батч-брю и выпечку на отдельный быстрый расчёт утром'
     ]
   },
   {
     id: 'naberezhnaya',
     name: 'Гриль «Набережная»',
     format: 'Вечерняя посадка · 110 мест',
+    prevRevenue: 3_015_000,
     revenue: 2_840_000,
     plan: 3_000_000,
     orders: 1_420,
+    avgItemsPerCheck: 2.61,
     reviewScore: 4.2,
     reviewsTotal: 132,
-    negativeSharePct: 17,
     peakNote: '18:00–20:00: стоп-лист по 3 позициям гриля',
-    hallActions: [
-      'Синхронизировать стоп-лист с залом автоматически к 17:00',
-      'Перераспределить смены раннеров на веранду в ПТ–ВС'
-    ],
+    revenueWaterfall: {
+      trafficDeltaRub: -64_000,
+      depthDeltaRub: -128_000,
+      priceDeltaRub: 38_000,
+      discountDeltaRub: -21_000,
+      notes: {
+        traffic: 'Просадка трафика в ПТ/СБ из-за позднего обновления остатков и стоп-листа',
+        depth: 'Когда якорные стейки в стоп-листе, гости не заказывают гарнир и красное вино',
+        price: 'Коррекция цены гарниров и соусов (+38 000 ₽)',
+        discount: 'Всплеск ручных удалений пречеков в вечернюю смену ПТ'
+      }
+    },
     foodCostPct: 32.6,
+    prevFoodCostPct: 29.3,
     foodCostNormPct: 29.0,
     wastePct: 3.6,
     overrunRub: 102_240,
     reconciledDiffRub: 0,
-    topReviewThemes: [
-      { theme: 'Вид и посадка на веранде', sharePct: 88, positive: true },
-      { theme: 'Позиции в стоп-листе вечером', sharePct: 44, positive: false },
-      { theme: 'Холодные гарниры', sharePct: 21, positive: false }
-    ],
-    priceSpikes: [
-      {
-        item: 'Говядина вырезка с/м, кг',
-        supplier: 'МясоТорг',
-        oldPrice: '1 580 ₽',
-        newPrice: '1 860 ₽',
-        deltaPct: 17.7,
-        monthlyImpactRub: 58_400
-      },
-      {
-        item: 'Лосось охл., кг',
-        supplier: 'ФишЛогистик',
-        oldPrice: '1 290 ₽',
-        newPrice: '1 470 ₽',
-        deltaPct: 14.0,
-        monthlyImpactRub: 31_900
+    foodCostWaterfall: {
+      inflationRub: 54_300,
+      productMixRub: 21_600,
+      wasteRub: 16_800,
+      inventoryGapRub: 9_540,
+      notes: {
+        inflation: 'Говядина вырезка (+17.7%) и лосось (+14.0%) без обновления меню',
+        productMix: 'Гости сместились на стейк-сеты с низкой наценкой',
+        waste: 'Списание размороженных полуфабрикатов из-за неточного прогноза ПН–СР',
+        inventoryGap: 'Недостача по стейкам 4.2 кг (проверить калибровку и пересорт)'
       }
+    },
+    hallActions: [
+      'Синхронизировать остатки гриля с залом к 17:00 — убрать «внезапные» стопы',
+      'Разобрать 2 аномальных смены по удалениям чеков с управляющим точки'
     ]
+  }
+]
+
+export const STAFF_SCORECARD: StaffScoreRow[] = [
+  {
+    id: 'st1',
+    code: 'Официант #01',
+    venueId: 'sever',
+    venueName: 'Бистро «Север»',
+    slot: 'lunch',
+    checks: 295,
+    avgCheck: 1_590,
+    drinksPct: 52,
+    dessertsPct: 24,
+    slotMedianDrinksPct: 40,
+    slotMedianDessertsPct: 18,
+    missedRevenueRub: 0,
+    coachingInsight: 'Лидер обеденного слота: стабильно предлагает лимонад и кофе сразу после основного заказа.',
+    recommendedFocus: 'Снять короткий скрипт первого контакта для обучения новичков.'
+  },
+  {
+    id: 'st2',
+    code: 'Официант #04',
+    venueId: 'sever',
+    venueName: 'Бистро «Север»',
+    slot: 'lunch',
+    checks: 280,
+    avgCheck: 1_360,
+    drinksPct: 27,
+    dessertsPct: 11,
+    slotMedianDrinksPct: 40,
+    slotMedianDessertsPct: 18,
+    missedRevenueRub: 28_400,
+    coachingInsight: 'При том же потоке гостей в обед теряет 13 п.п. к медиане по напиткам — уходит принимать новый стол, не предложив доп.',
+    recommendedFocus: 'Поставить цель дотянуть пенетрацию напитков с 27% до 38% (+28 400 ₽/мес).'
+  },
+  {
+    id: 'st3',
+    code: 'Официант #07',
+    venueId: 'park',
+    venueName: 'Траттория «Парк»',
+    slot: 'prime',
+    checks: 310,
+    avgCheck: 2_210,
+    drinksPct: 68,
+    dessertsPct: 39,
+    slotMedianDrinksPct: 58,
+    slotMedianDessertsPct: 31,
+    missedRevenueRub: 0,
+    coachingInsight: 'Эталон вечерней смены: высокий процент второго бокала и десерта к кофе даже в полную посадку.',
+    recommendedFocus: 'Закрепить в паре со стажёром в пятничный пик.'
+  },
+  {
+    id: 'st4',
+    code: 'Официант #11',
+    venueId: 'park',
+    venueName: 'Траттория «Парк»',
+    slot: 'prime',
+    checks: 290,
+    avgCheck: 1_810,
+    drinksPct: 44,
+    dessertsPct: 19,
+    slotMedianDrinksPct: 58,
+    slotMedianDessertsPct: 31,
+    missedRevenueRub: 46_800,
+    coachingInsight: 'Регулярно «сбрасывает» допродажу десерта при задержке кухни вместо предложения комплимента/напитка.',
+    recommendedFocus: 'Внедрить речевой модуль паузы и поднять десерты с 19% до 29% (+46 800 ₽/мес).'
+  },
+  {
+    id: 'st5',
+    code: 'Бариста-кассир #02',
+    venueId: 'centr',
+    venueName: 'Кофейня «Центр»',
+    slot: 'lunch',
+    checks: 640,
+    avgCheck: 645,
+    drinksPct: 92,
+    dessertsPct: 41,
+    slotMedianDrinksPct: 88,
+    slotMedianDessertsPct: 33,
+    missedRevenueRub: 0,
+    coachingInsight: 'Отличное знание связки «кофе + тёплый круассан» без замедления утренней очереди.',
+    recommendedFocus: 'Сохранить подход; тестировать апселл альтернативного молока.'
+  },
+  {
+    id: 'st6',
+    code: 'Бариста-кассир #05',
+    venueId: 'centr',
+    venueName: 'Кофейня «Центр»',
+    slot: 'lunch',
+    checks: 590,
+    avgCheck: 540,
+    drinksPct: 86,
+    dessertsPct: 22,
+    slotMedianDrinksPct: 88,
+    slotMedianDessertsPct: 33,
+    missedRevenueRub: 18_900,
+    coachingInsight: 'В утреннем потоке пробивает напиток молча, не предлагая быструю выпечку с витрины.',
+    recommendedFocus: 'Фокус на одном вопросе «Добавим тёплую слойку?» (+18 900 ₽/мес).'
+  },
+  {
+    id: 'st7',
+    code: 'Официант #14',
+    venueId: 'naberezhnaya',
+    venueName: 'Гриль «Набережная»',
+    slot: 'prime',
+    checks: 265,
+    avgCheck: 2_280,
+    drinksPct: 71,
+    dessertsPct: 32,
+    slotMedianDrinksPct: 60,
+    slotMedianDessertsPct: 26,
+    missedRevenueRub: 0,
+    coachingInsight: 'Грамотно переводит гостей со стоп-листа на альтернативный стейк с гарниром без потери чека.',
+    recommendedFocus: 'Передать матрицу замен стоп-листа всей вечерней смене.'
+  },
+  {
+    id: 'st8',
+    code: 'Официант #18',
+    venueId: 'naberezhnaya',
+    venueName: 'Гриль «Набережная»',
+    slot: 'prime',
+    checks: 255,
+    avgCheck: 1_790,
+    drinksPct: 46,
+    dessertsPct: 16,
+    slotMedianDrinksPct: 60,
+    slotMedianDessertsPct: 26,
+    missedRevenueRub: 44_200,
+    coachingInsight: 'Наибольшая доля ручных отмен (4.8% при норме ≤1.5%) и низкая пенетрация красного вина к грилю.',
+    recommendedFocus: 'Проверить смены на предмет ошибок пробития + работа по винной карте (+44 200 ₽/мес).'
+  }
+]
+
+export const HEATMAP_CELLS: HeatmapSlotCell[] = [
+  { day: 'ПН', slot: 'Утро', venueId: 'all', loadPct: 42, avgChecks: 18, avgTableTurnMin: 22, tag: 'normal', insight: 'Ровный утренний поток в «Центре», спальные точки загружены на 20%.' },
+  { day: 'ПН', slot: 'Обед', venueId: 'all', loadPct: 68, avgChecks: 54, avgTableTurnMin: 38, tag: 'normal', insight: 'Стандартный бизнес-ланч, запас по кухне +25%.' },
+  { day: 'ПН', slot: '15–18', venueId: 'all', loadPct: 21, avgChecks: 12, avgTableTurnMin: 44, tag: 'dead', insight: 'Мёртвое окно: 3 лишних смены в зале при минимальной посадке. Рекомендация — сдвинуть вывод 1 официанта на 17:30.' },
+  { day: 'ПН', slot: 'Вечер', venueId: 'all', loadPct: 48, avgChecks: 34, avgTableTurnMin: 56, tag: 'normal', insight: 'Спокойный вечер; точка опоры — комбо для компаний.' },
+
+  { day: 'СР', slot: 'Утро', venueId: 'all', loadPct: 46, avgChecks: 21, avgTableTurnMin: 21, tag: 'normal', insight: 'Рост предзаказов кофе с собой на 12% относительно понедельника.' },
+  { day: 'СР', slot: 'Обед', venueId: 'all', loadPct: 79, avgChecks: 67, avgTableTurnMin: 41, tag: 'normal', insight: 'Высокая плотность ланчей в «Севере» и «Парке».' },
+  { day: 'СР', slot: '15–18', venueId: 'all', loadPct: 24, avgChecks: 14, avgTableTurnMin: 46, tag: 'dead', insight: 'Мёртвое окно: хорошее место для акции «Кофе + десерт» по фикс-цене для удалёнщиков.' },
+  { day: 'СР', slot: 'Вечер', venueId: 'all', loadPct: 61, avgChecks: 46, avgTableTurnMin: 61, tag: 'normal', insight: 'Стабильная средняя посадка.' },
+
+  { day: 'ПТ', slot: 'Утро', venueId: 'all', loadPct: 44, avgChecks: 20, avgTableTurnMin: 20, tag: 'normal', insight: 'Утро без отклонений.' },
+  { day: 'ПТ', slot: 'Обед', venueId: 'all', loadPct: 84, avgChecks: 72, avgTableTurnMin: 44, tag: 'normal', insight: 'Сильный предвыходной обед, важен контроль времени отдачи супов.' },
+  { day: 'ПТ', slot: '15–18', venueId: 'all', loadPct: 38, avgChecks: 26, avgTableTurnMin: 49, tag: 'normal', insight: 'Плавный разогрев перед вечерней посадкой.' },
+  { day: 'ПТ', slot: 'Вечер', venueId: 'all', loadPct: 96, avgChecks: 89, avgTableTurnMin: 78, tag: 'peak', insight: 'Перегретый пик: стол занят 78 мин вместо целевых 60 мин. Потеря 11–14 столов за вечер в «Парке» и «Набережной».' },
+
+  { day: 'СБ', slot: 'Утро', venueId: 'all', loadPct: 52, avgChecks: 29, avgTableTurnMin: 34, tag: 'normal', insight: 'Семейные завтраки набирают оборот с 10:00.' },
+  { day: 'СБ', slot: 'Обед', venueId: 'all', loadPct: 88, avgChecks: 76, avgTableTurnMin: 58, tag: 'peak', insight: 'Плотная дневная семейная посадка.' },
+  { day: 'СБ', slot: '15–18', venueId: 'all', loadPct: 72, avgChecks: 59, avgTableTurnMin: 62, tag: 'normal', insight: 'В отличие от буден, в СБ провала нет — смену нужно держать полной.' },
+  { day: 'СБ', slot: 'Вечер', venueId: 'all', loadPct: 94, avgChecks: 85, avgTableTurnMin: 76, tag: 'peak', insight: 'Перегретый пик: стоп-лист после 19:00 снижает средний чек на 14%.' }
+]
+
+export const MARKET_BASKET_PAIRS: BasketPair[] = [
+  {
+    id: 'mb1',
+    venueIds: ['sever', 'park'],
+    itemA: 'Паста с креветками',
+    itemB: 'Лимонад маракуйя',
+    lift: 2.8,
+    attachPct: 34,
+    marginPerPairRub: 590,
+    action: 'Вывести в меню рекомендацией официанта при заказе острой/морской пасты'
+  },
+  {
+    id: 'mb2',
+    venueIds: ['naberezhnaya'],
+    itemA: 'Стейк Рибай',
+    itemB: 'Картофель гриль с трюфелем',
+    lift: 3.4,
+    attachPct: 62,
+    marginPerPairRub: 1_240,
+    action: 'Добавить автоматическое окно выбора гарнира на кассе (увеличит прикрепление до 75%)'
+  },
+  {
+    id: 'mb3',
+    venueIds: ['centr'],
+    itemA: 'Фильтр-кофе 300 мл',
+    itemB: 'Миндальный круассан',
+    lift: 2.3,
+    attachPct: 41,
+    marginPerPairRub: 285,
+    action: 'Закрепить в утреннем комбо до 11:30'
+  }
+]
+
+export const ANCHOR_STOPS: AnchorStopImpact[] = [
+  {
+    dish: 'Стейк Рибай',
+    venueName: 'Гриль «Набережная»',
+    stopHoursPerMonth: 19,
+    checkDropRub: -680,
+    monthlyLossRub: 92_000,
+    mitigation: 'Неснижаемый страховой остаток 12 порций на ПТ/СБ'
+  },
+  {
+    dish: 'Паста Карбонара',
+    venueName: 'Траттория «Парк»',
+    stopHoursPerMonth: 11,
+    checkDropRub: -390,
+    monthlyLossRub: 41_500,
+    mitigation: 'Сверка остатка пармезана и бекона перед сменой в 16:00'
+  },
+  {
+    dish: 'Том Ям с креветкой',
+    venueName: 'Бистро «Север»',
+    stopHoursPerMonth: 9,
+    checkDropRub: -310,
+    monthlyLossRub: 29_400,
+    mitigation: 'Увеличить дневную заготовку основы бульона в СР–ПТ'
+  },
+  {
+    dish: 'Миндальный круассан',
+    venueName: 'Кофейня «Центр»',
+    stopHoursPerMonth: 14,
+    checkDropRub: -210,
+    monthlyLossRub: 24_800,
+    mitigation: 'Увеличить утреннюю выпечку на +15 шт в ВТ–ПТ'
+  }
+]
+
+export const MENU_ENGINEERING_DISHES: MenuEngineeringDish[] = [
+  {
+    id: 'd1',
+    name: 'Том Ям с креветкой',
+    category: 'Супы',
+    venueIds: ['sever', 'naberezhnaya'],
+    quadrant: 'plowhorse',
+    monthlyUnits: 680,
+    priceRub: 640,
+    costRub: 224,
+    marginRub: 416,
+    foodCostPct: 35.0,
+    recommendation: 'Лошадка: берут часто, фудкост 35%. Кандидат на мягкое повышение цены на +5–7%.'
+  },
+  {
+    id: 'd2',
+    name: 'Паста с моцареллой и томатами',
+    category: 'Горячее',
+    venueIds: ['park'],
+    quadrant: 'plowhorse',
+    monthlyUnits: 540,
+    priceRub: 590,
+    costRub: 201,
+    marginRub: 389,
+    foodCostPct: 34.1,
+    recommendation: 'Лошадка: удорожание сыра съело маржу. Повышение на +6% возвращает +19 000 ₽/мес.'
+  },
+  {
+    id: 'd3',
+    name: 'Бургер фирменный с картофелем',
+    category: 'Гриль',
+    venueIds: ['sever', 'naberezhnaya'],
+    quadrant: 'plowhorse',
+    monthlyUnits: 720,
+    priceRub: 690,
+    costRub: 248,
+    marginRub: 442,
+    foodCostPct: 35.9,
+    recommendation: 'Лошадка: главный генератор трафика. Тест +40 ₽ к прайсу + доп. соус.'
+  },
+  {
+    id: 'd9',
+    name: 'Раф классический 350 мл',
+    category: 'Напитки',
+    venueIds: ['centr'],
+    quadrant: 'plowhorse',
+    monthlyUnits: 610,
+    priceRub: 340,
+    costRub: 118,
+    marginRub: 222,
+    foodCostPct: 34.7,
+    recommendation: 'Лошадка: удорожание сливок и зерна. Повышение на +20 ₽ окупает сырьё с запасом.'
+  },
+  {
+    id: 'd4',
+    name: 'Фильтр-кофе авторский',
+    category: 'Напитки',
+    venueIds: ['centr', 'sever'],
+    quadrant: 'star',
+    monthlyUnits: 1_240,
+    priceRub: 260,
+    costRub: 52,
+    marginRub: 208,
+    foodCostPct: 20.0,
+    recommendation: 'Звезда: высокая популярность и низкий фудкост. Держать на виду в меню и у кассы.'
+  },
+  {
+    id: 'd5',
+    name: 'Тирамису классический',
+    category: 'Десерты',
+    venueIds: ['park', 'sever'],
+    quadrant: 'star',
+    monthlyUnits: 490,
+    priceRub: 460,
+    costRub: 97,
+    marginRub: 363,
+    foodCostPct: 21.1,
+    recommendation: 'Звезда: ключевой драйвер вечернего чека. Закрепить обязательное предложение официантами.'
+  },
+  {
+    id: 'd6',
+    name: 'Лосось на гриле со спаржей',
+    category: 'Гриль',
+    venueIds: ['naberezhnaya', 'park'],
+    quadrant: 'puzzle',
+    monthlyUnits: 145,
+    priceRub: 1_190,
+    costRub: 310,
+    marginRub: 880,
+    foodCostPct: 26.1,
+    recommendation: 'Загадка: огромная маржа 880 ₽ на порцию, но низкие продажи. Нужен фото-блок и рекомендация зала.'
+  },
+  {
+    id: 'd7',
+    name: 'Тартар из говядины с трюфелем',
+    category: 'Закуски',
+    venueIds: ['naberezhnaya'],
+    quadrant: 'puzzle',
+    monthlyUnits: 110,
+    priceRub: 790,
+    costRub: 205,
+    marginRub: 585,
+    foodCostPct: 25.9,
+    recommendation: 'Загадка: высокая маржа. Предлагать в стол как стартер к вину.'
+  },
+  {
+    id: 'd8',
+    name: 'Салат с артишоком и фенхелем',
+    category: 'Салаты',
+    venueIds: ['park', 'naberezhnaya'],
+    quadrant: 'dog',
+    monthlyUnits: 52,
+    priceRub: 520,
+    costRub: 229,
+    marginRub: 291,
+    foodCostPct: 44.0,
+    recommendation: 'Собака: редкие заказы и списания фенхеля. Вывести из меню в ближайшем обновлении.'
+  }
+]
+
+export const SUPPLIER_ARBITRAGE: SupplierArbitrageRow[] = [
+  {
+    id: 'arb1',
+    sku: 'Сыр моцарелла блок, 1 кг',
+    bestVenue: 'Бистро «Север»',
+    bestSupplier: 'МолокоОпт',
+    bestPriceRub: 695,
+    overpayVenue: 'Траттория «Парк»',
+    overpayVenueId: 'park',
+    overpaySupplier: 'СырПром',
+    overpayPriceRub: 815,
+    spreadPct: 17.3,
+    monthlyOverpayRub: 34_800,
+    rootCause: 'Заявка оформлялась напрямую управляющим в СырПром вместо единого прайса сети.'
+  },
+  {
+    id: 'arb2',
+    sku: 'Лосось охлаждённый тушка, 1 кг',
+    bestVenue: 'Траттория «Парк»',
+    bestSupplier: 'НордФиш',
+    bestPriceRub: 1_310,
+    overpayVenue: 'Гриль «Набережная»',
+    overpayVenueId: 'naberezhnaya',
+    overpaySupplier: 'ФишЛогистик',
+    overpayPriceRub: 1_470,
+    spreadPct: 12.2,
+    monthlyOverpayRub: 28_800,
+    rootCause: 'Экстренный дозаказ по пятницам у резервного поставщика без фиксации лимита цены.'
+  },
+  {
+    id: 'arb3',
+    sku: 'Масло оливковое Extra Virgin, 5 л',
+    bestVenue: 'Бистро «Север»',
+    bestSupplier: 'ЮгОпт',
+    bestPriceRub: 4_180,
+    overpayVenue: 'Траттория «Парк»',
+    overpayVenueId: 'park',
+    overpaySupplier: 'ИмпортТрейд',
+    overpayPriceRub: 4_780,
+    spreadPct: 14.4,
+    monthlyOverpayRub: 19_200,
+    rootCause: 'Разные единицы фасовки в 1С помешали увидеть разницу цены за литр при сверке счетов.'
+  }
+]
+
+export const INVENTORY_SWINGS: InventorySwingRow[] = [
+  {
+    id: 'inv1',
+    sku: 'Вырезка говяжья с/м, кг',
+    venueId: 'naberezhnaya',
+    venueName: 'Гриль «Набережная»',
+    prevMonthDiffKg: -6.4,
+    currMonthDiffKg: 5.8,
+    absSwingRub: 22_690,
+    diagnosis: 'Типичные «качели»: недосчёт остатка при прошлой ревизии или пересортица с тонким краем.'
+  },
+  {
+    id: 'inv2',
+    sku: 'Сыр пармезан, кг',
+    venueId: 'park',
+    venueName: 'Траттория «Парк»',
+    prevMonthDiffKg: -4.1,
+    currMonthDiffKg: -3.9,
+    absSwingRub: 14_400,
+    diagnosis: 'Системный минус 2 месяца подряд: повара кладут граммовку на глаз сверх ТТК — нужна правка норматива или мерная ложка.'
+  },
+  {
+    id: 'inv3',
+    sku: 'Зерно арабика бленд, кг',
+    venueId: 'centr',
+    venueName: 'Кофейня «Центр»',
+    prevMonthDiffKg: 1.8,
+    currMonthDiffKg: -2.1,
+    absSwingRub: 6_396,
+    diagnosis: 'Переходящая сменная тара не попадает вовремя в ночной бланк пересчёта.'
   }
 ]
 
@@ -236,7 +783,7 @@ export const OFFER_STAGES = [
     stage: 'Этап 2 · Живой воркшоп (90–120 мин)',
     audience: 'Операционный блок, управляющие, финансы, закупки, руководство',
     contents:
-      'Разбор обезличенных выгрузок заказчика через гибридный пайплайн (LLM проектирует код → Python считает 100% строк со сверкой 0.00 ₽ → ИИ проверяет аномалии и собирает два управленческих дашборда).',
-    deliverable: '2 готовых дашборда (Зал + Кухня) + презентация руководству + Memory Bank Lite'
+      'Разбор обезличенных выгрузок заказчика через гибридный пайплайн (LLM проектирует код → Python считает 100% строк со сверкой 0.00 ₽ → ИИ проверяет аномалии и собирает два управленческих дашборда с drilldown-инсайтами).',
+    deliverable: '2 готовых BI-дашборда (Зал + Кухня) + презентация руководству + Memory Bank Lite'
   }
 ]
