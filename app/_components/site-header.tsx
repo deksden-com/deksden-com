@@ -28,9 +28,19 @@ const socialLinks: SocialItem[] = [
     label: 'Telegram'
   },
   {
-    href: 'https://x.com/deksden',
+    href: 'https://x.com/deksden_notes',
     iconPath: '/icons/social/x.svg',
     label: 'X'
+  },
+  {
+    href: 'https://dzen.ru/deksden_notes',
+    iconPath: '/icons/social/dzen.svg',
+    label: 'Dzen'
+  },
+  {
+    href: 'https://vk.ru/deksden_notes',
+    iconPath: '/icons/social/vk.svg',
+    label: 'VK'
   },
   {
     href: 'https://github.com/deksden',
@@ -45,11 +55,11 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
   const navItems: NavItem[] =
     locale === 'ru'
       ? [
-          { href: `/${locale}/articles`, label: 'Статьи' },
+          { href: `/${locale}`, label: 'Главная' },
           { href: `/${locale}/about`, label: 'Обо мне' }
         ]
       : [
-          { href: `/${locale}/articles`, label: 'Articles' },
+          { href: `/${locale}`, label: 'Home' },
           { href: `/${locale}/about`, label: 'About me' }
         ]
 
@@ -66,11 +76,14 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
           <nav aria-label="Main menu" className="dd-main-nav">
             {navItems.map(item => {
               const isActive =
-                pathname === item.href || pathname.startsWith(`${item.href}/`)
+                item.href === `/${locale}`
+                  ? pathname === item.href
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={isActive ? 'dd-nav-link active' : 'dd-nav-link'}
                 >
                   {item.label}
@@ -97,7 +110,10 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             >
               <img
                 src={item.iconPath}
-                alt={item.label}
+                width={16}
+                height={16}
+                alt=""
+                aria-hidden="true"
                 className="dd-social-icon"
               />
             </a>

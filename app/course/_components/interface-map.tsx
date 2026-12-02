@@ -87,21 +87,19 @@ export function InterfaceMap() {
         id={`interface-panel-${activeZone.id}`}
         role="tabpanel"
         aria-labelledby={`interface-tab-${activeZone.id}`}
+        tabIndex={0}
         className="interface-detail"
       >
-        <h2 style={{ margin: '0 0 6px', fontSize: '1.15rem' }}>
+        <h2 style={{ margin: '0 0 12px', fontSize: '1.12rem' }}>
           {activeZone.title}
         </h2>
-        <p style={{ margin: '0 0 14px', color: 'var(--ink-secondary)' }}>
-          {activeZone.subtitle}
-        </p>
         <div className="grid-2">
           {activeZone.controls.map((control) => (
-            <div key={control.name} className="card" style={{ padding: '16px' }}>
-              <strong style={{ display: 'block', marginBottom: '6px' }}>
+            <div key={control.name} className="card" style={{ padding: '14px' }}>
+              <strong style={{ display: 'block', marginBottom: '4px' }}>
                 {control.name}
               </strong>
-              <p style={{ fontSize: '0.9rem' }}>{control.detail}</p>
+              <p style={{ fontSize: '0.88rem' }}>{control.detail}</p>
             </div>
           ))}
         </div>

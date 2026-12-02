@@ -3,13 +3,24 @@ import { notFound } from 'next/navigation'
 import { InterfaceMap } from '../../_components/interface-map'
 import { isValidAccessKey } from '../../_lib/auth.server'
 import { COURSE_IMAGE_PREFIX } from '../../_lib/config'
-import { MODEL_MATRIX } from '../../_lib/data'
+import { MODE_RULES, MODEL_MATRIX } from '../../_lib/data'
 import { GuideClient } from './guide-client'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'Устройство и термины'
+export async function generateMetadata({
+  params
+}: {
+  params?: Promise<{ accessKey?: string }>
+}): Promise<Metadata> {
+  const accessKey = (await params)?.accessKey ?? ''
+  if (!isValidAccessKey(accessKey)) {
+    return {
+      title: 'Страница не найдена',
+      robots: { index: false, follow: false, nocache: true }
+    }
+  }
+  return { title: 'Устройство и термины' }
 }
 
 export default async function CourseGuidePage({
@@ -28,12 +39,7 @@ export default async function CourseGuidePage({
         <div className="section-header">
           <div>
             <div className="section-kicker">Раздел 01 · Карта окна</div>
-            <h1 className="section-title">Устройство рабочего окна агента</h1>
-            <p className="section-subtitle">
-              Интерфейс агентного приложения состоит из трёх понятных зон.
-              Нажмите на любую зону ниже, чтобы увидеть, за что отвечает каждый
-              переключатель.
-            </p>
+            <h1 className="section-title">Устройство окна и три режима работы</h1>
           </div>
         </div>
 
@@ -41,18 +47,37 @@ export default async function CourseGuidePage({
       </section>
 
       <section className="section">
-        <div className="visual-banner">
-          <img
-            src={`${COURSE_IMAGE_PREFIX}/three-modes.jpg`}
-            width={1376}
-            height={768}
-            alt="Три режима работы: диалог Ask, чертёж Plan и исполнение Agent"
-          />
-          <div className="visual-caption">
-            <strong>Три режима по цене ошибки:</strong> консультация (<code>Ask</code>)
-            не трогает файлы → чертёж (<code>Plan</code>) согласует шаги до
-            изменений → исполнитель (<code>Agent</code>) запускает действия в
-            выделенной папке.
+        <div className="playbook-grid">
+          <div className="visual-banner" style={{ marginBottom: 0 }}>
+            <img
+              src={`${COURSE_IMAGE_PREFIX}/three-modes.jpg`}
+              width={1376}
+              height={768}
+              alt="Три режима работы: Ask, Plan и Agent"
+            />
+          </div>
+
+          <div className="table-wrap">
+            <table className="course-table">
+              <thead>
+                <tr>
+                  <th>Режим</th>
+                  <th>Роль</th>
+                  <th>Когда выбирать</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MODE_RULES.map((row) => (
+                  <tr key={row.mode}>
+                    <td>
+                      <code>{row.mode}</code>
+                    </td>
+                    <td>{row.role}</td>
+                    <td>{row.whenToPick}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -60,14 +85,10 @@ export default async function CourseGuidePage({
       <section className="section">
         <div className="section-header">
           <div>
-            <div className="section-kicker">Раздел 02 · Глоссарий с уровнями</div>
+            <div className="section-kicker">Раздел 02 · Глоссарий</div>
             <h2 className="section-title">
-              Ключевые термины: от базы первого дня к продвинутым механизмам
+              Термины и правила (нажмите на строку для деталей)
             </h2>
-            <p className="section-subtitle">
-              Фильтруйте по уровню: сначала освойте базовые 7 понятий, а к
-              продвинутым переходите, когда появятся регулярные рабочие проекты.
-            </p>
           </div>
         </div>
 
@@ -77,10 +98,8 @@ export default async function CourseGuidePage({
       <section className="section">
         <div className="section-header">
           <div>
-            <div className="section-kicker">Раздел 03 · Модели и скорость</div>
-            <h2 className="section-title">
-              Как выбирать модель и режимы Fast ×2 / Ultrafast
-            </h2>
+            <div className="section-kicker">Раздел 03 · Модели</div>
+            <h2 className="section-title">Выбор линейки и Fast ×2</h2>
           </div>
         </div>
 
@@ -90,8 +109,7 @@ export default async function CourseGuidePage({
               <tr>
                 <th>Линейка / режим</th>
                 <th>Профиль</th>
-                <th>Сильная сторона</th>
-                <th>Когда выбирать</th>
+                <th>Когда использовать</th>
               </tr>
             </thead>
             <tbody>
@@ -103,7 +121,6 @@ export default async function CourseGuidePage({
                   <td>
                     <span className="badge badge-neutral">{row.tier}</span>
                   </td>
-                  <td>{row.strength}</td>
                   <td>{row.whenToPick}</td>
                 </tr>
               ))}
