@@ -52,7 +52,7 @@ export default async function CourseHomePage({
               Схема окна и термины
             </Link>
             <Link href={courseHref(accessKey, '/prompts')} className="btn">
-              12 промптов
+              14 промптов
             </Link>
             <a
               href={pdfDownloadUrl}

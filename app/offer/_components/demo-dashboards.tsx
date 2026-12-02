@@ -470,12 +470,12 @@ export function DemoDashboards() {
           </div>
 
           <div className="demo-kpi">
-            <div className="demo-kpi-label">Контроль сверки кассы</div>
-            <div className="demo-kpi-value">
-              {aggregate.totalReconciledDiff.toFixed(2)} ₽
+            <div className="demo-kpi-label">Расхождение сверки с iiko</div>
+            <div className="demo-kpi-value" style={{ color: '#2f5e4e' }}>
+              {aggregate.totalReconciledDiff.toFixed(2)} ₽ ✓
             </div>
             <div className="demo-kpi-sub is-good">
-              Выгрузка iiko vs расчёт скриптом
+              0.00 ₽ — норма: итог скрипта сошёлся с кассой 1-в-1
             </div>
           </div>
         </div>
@@ -838,12 +838,12 @@ export function DemoDashboards() {
           </div>
 
           <div className="demo-kpi">
-            <div className="demo-kpi-label">Сверка Python-скриптом</div>
-            <div className="demo-kpi-value">
-              {aggregate.totalReconciledDiff.toFixed(2)} ₽
+            <div className="demo-kpi-label">Отклонение от 1С / iiko</div>
+            <div className="demo-kpi-value" style={{ color: '#2f5e4e' }}>
+              {aggregate.totalReconciledDiff.toFixed(2)} ₽ ✓
             </div>
             <div className="demo-kpi-sub is-good">
-              Расхождение с накладными и OLAP 1С/iiko
+              0.00 ₽ — норма: накладные и OLAP сошлись без потерь
             </div>
           </div>
         </div>
