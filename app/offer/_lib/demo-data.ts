@@ -452,7 +452,135 @@ export const STAFF_SCORECARD: StaffScoreRow[] = [
     slotMedianDessertsPct: 26,
     missedRevenueRub: 44_200,
     coachingInsight: 'Больше всего ручных отмен (4.8% при норме ≤1.5%) и слабые продажи красного вина к грилю.',
-    recommendedFocus: 'Проверить смены на предмет ошибок пробития + работа по винной карте (+44 200 ₽/мес).'
+    recommendedFocus: 'Проверить смены на ошибки пробития и поработать по винной карте (+44 200 ₽/мес).'
+  },
+  {
+    id: 'st9',
+    code: 'Официант #08',
+    venueId: 'park',
+    venueName: 'Траттория «Парк»',
+    slot: 'lunch',
+    checks: 315,
+    avgCheck: 1_640,
+    drinksPct: 48,
+    dessertsPct: 23,
+    slotMedianDrinksPct: 39,
+    slotMedianDessertsPct: 17,
+    missedRevenueRub: 0,
+    coachingInsight: 'Эталон дневной смены: предлагает домашний лимонад или эспрессо сразу вместе с бизнес-ланчем.',
+    recommendedFocus: 'Передать короткую связку «ланч + кофе» новым официантам зала.'
+  },
+  {
+    id: 'st10',
+    code: 'Официант #12',
+    venueId: 'park',
+    venueName: 'Траттория «Парк»',
+    slot: 'lunch',
+    checks: 295,
+    avgCheck: 1_410,
+    drinksPct: 26,
+    dessertsPct: 10,
+    slotMedianDrinksPct: 39,
+    slotMedianDessertsPct: 17,
+    missedRevenueRub: 24_600,
+    coachingInsight: 'На потоке деловых обедов пробивает только супы и горячее, теряя 13 п.п. по напиткам к медиане смены.',
+    recommendedFocus: 'Довести долю чеков с напитками в обед с 26% до 38% (+24 600 ₽/мес).'
+  },
+  {
+    id: 'st11',
+    code: 'Официант #15',
+    venueId: 'naberezhnaya',
+    venueName: 'Гриль «Набережная»',
+    slot: 'lunch',
+    checks: 240,
+    avgCheck: 1_720,
+    drinksPct: 46,
+    dessertsPct: 21,
+    slotMedianDrinksPct: 38,
+    slotMedianDessertsPct: 16,
+    missedRevenueRub: 0,
+    coachingInsight: 'Стабильно продаёт морсы и кофе к дневным стейк-ланчам без увеличения времени обслуживания стола.',
+    recommendedFocus: 'Сохранить темп и фиксировать время подачи в пик 13:00–14:30.'
+  },
+  {
+    id: 'st12',
+    code: 'Официант #19',
+    venueId: 'naberezhnaya',
+    venueName: 'Гриль «Набережная»',
+    slot: 'lunch',
+    checks: 230,
+    avgCheck: 1_460,
+    drinksPct: 25,
+    dessertsPct: 9,
+    slotMedianDrinksPct: 38,
+    slotMedianDessertsPct: 16,
+    missedRevenueRub: 26_200,
+    coachingInsight: 'Забывает предлагать напитки гостям с бизнес-ланчем и редко выносит витрину десертов после горячего.',
+    recommendedFocus: 'Отработать базовое предложение напитка при приёме заказа (+26 200 ₽/мес).'
+  },
+  {
+    id: 'st13',
+    code: 'Официант #03',
+    venueId: 'sever',
+    venueName: 'Бистро «Север»',
+    slot: 'prime',
+    checks: 305,
+    avgCheck: 2_040,
+    drinksPct: 64,
+    dessertsPct: 34,
+    slotMedianDrinksPct: 54,
+    slotMedianDessertsPct: 27,
+    missedRevenueRub: 0,
+    coachingInsight: 'Лидер вечерней смены: высокий процент второго напитка и тёплых десертов у компаний по ПТ и СБ.',
+    recommendedFocus: 'Ставить на самые нагруженные столы зала в пятничный прайм.'
+  },
+  {
+    id: 'st14',
+    code: 'Официант #06',
+    venueId: 'sever',
+    venueName: 'Бистро «Север»',
+    slot: 'prime',
+    checks: 285,
+    avgCheck: 1_710,
+    drinksPct: 41,
+    dessertsPct: 18,
+    slotMedianDrinksPct: 54,
+    slotMedianDessertsPct: 27,
+    missedRevenueRub: 31_500,
+    coachingInsight: 'В вечерней посадке редко предлагает повторить напиток после подачи основного блюда.',
+    recommendedFocus: 'Поднять повторный напиток и десерты до медианы вечерней смены (+31 500 ₽/мес).'
+  },
+  {
+    id: 'st15',
+    code: 'Бариста-кассир #03',
+    venueId: 'centr',
+    venueName: 'Кофейня «Центр»',
+    slot: 'prime',
+    checks: 410,
+    avgCheck: 710,
+    drinksPct: 91,
+    dessertsPct: 46,
+    slotMedianDrinksPct: 86,
+    slotMedianDessertsPct: 36,
+    missedRevenueRub: 0,
+    coachingInsight: 'Хорошо продаёт вечерние наборы «фильтр или раф + тарт» для гостей на прогулке и после работы.',
+    recommendedFocus: 'Масштабировать связку на кассу выходного дня.'
+  },
+  {
+    id: 'st16',
+    code: 'Бариста-кассир #08',
+    venueId: 'centr',
+    venueName: 'Кофейня «Центр»',
+    slot: 'prime',
+    checks: 380,
+    avgCheck: 590,
+    drinksPct: 83,
+    dessertsPct: 24,
+    slotMedianDrinksPct: 86,
+    slotMedianDessertsPct: 36,
+    missedRevenueRub: 16_400,
+    coachingInsight: 'Вечером пробивает чистый кофе без предложения витрины, хотя очередь за кассой уже спала.',
+    recommendedFocus: 'Предлагать свежую выпечку или десерт к вечернему кофе (+16 400 ₽/мес).'
   }
 ]
 
@@ -755,11 +883,11 @@ export const OFFER_METHODOLOGY = [
     badge: 'Для исследователей',
     title: 'Поддерживающий мини-сайт',
     detail:
-      'Интерактивная карта окна, словарь терминов с фильтром по уровню («База» и «Продвинутый»), 12 копируемых промптов и шаблоны правил.'
+      'Интерактивная карта окна, словарь терминов с фильтром по уровню («База» и «Продвинутый»), 14 копируемых промптов, инструкция по Skills и шаблоны правил.'
   },
   {
     badge: 'Для линейного чтения',
-    title: 'Отдельный A4 PDF-справочник (6 стр.)',
+    title: 'Отдельный A4 PDF-справочник (7 стр.)',
     detail:
       'Аккуратно свёрстанная памятка для тех, кто любит читать последовательно с первой до последней страницы или держать под рукой на столе.'
   },
@@ -776,7 +904,7 @@ export const OFFER_STAGES = [
     stage: 'Этап 1 · Вебинар (95 мин)',
     audience: 'Вся команда + блок «Под капотом» для офиса и аналитиков',
     contents:
-      '10-мин живое демо, 7 базовых правил (ChatGPT Work и Codex, режимы Ask/Plan/Agent, Dictate и Voice, песочница, модели + Fast ×2, гибрид, AGENTS.md), далее углублённый разбор лимитов, Skills/MCP/Plugins, Tasks и мини-практикум.',
+      '10-мин живое демо, 7 базовых правил (ChatGPT Work и Codex, режимы Ask/Plan/Agent, Dictate и Voice, песочница, модели + Fast ×2, гибрид, AGENTS.md), далее углублённый разбор лимитов, Skills (каталог Codex и skills.sh, напр. humanizer), MCP/Plugins, Tasks и мини-практикум.',
     deliverable: 'Запись + закрытый мини-сайт + A4 PDF + чат поддержки'
   },
   {

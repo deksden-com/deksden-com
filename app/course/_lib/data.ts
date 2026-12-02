@@ -91,6 +91,21 @@ export interface PromptItem {
   promptText: string
 }
 
+export interface SkillScopeRow {
+  id: string
+  source: string
+  command: string
+  location: string
+  whenToUse: string
+}
+
+export interface SkillAgentPrompt {
+  id: string
+  badge: string
+  title: string
+  promptText: string
+}
+
 export const PROGRAM_MATRIX: ProgramMatrixRow[] = [
   {
     module: '01 · Старт',
@@ -102,9 +117,9 @@ export const PROGRAM_MATRIX: ProgramMatrixRow[] = [
   {
     module: '02 · Система',
     format: 'Лекция 2 (35 мин)',
-    practice: 'Вынести правила в AGENTS.md и свести таблицу скриптом',
-    tools: '/compact, Memory Bank Lite, Skills, MCP, Plugins, Tasks',
-    outcome: 'Память проекта и расчёты без арифметических ошибок'
+    practice: 'Вынести правила в AGENTS.md, поставить скилл (humanizer) и свести таблицу скриптом',
+    tools: '/compact, Memory Bank Lite, Skills (Codex + skills.sh), MCP, Plugins, Tasks',
+    outcome: 'Память проекта, готовые навыки и расчёты без ошибок'
   },
   {
     module: '03 · Практика',
@@ -334,9 +349,9 @@ export const CONCEPTS: ConceptItem[] = [
     level: 'advanced',
     category: 'Расширения',
     title: 'Skills, MCP и 4-компонентные Plugins',
-    shortRule: 'Skill — инструкция (SKILL.md); MCP — коннектор к сервису; Plugin = Skills + Agents + MCP + Hooks.',
-    whenToUse: 'Когда сценарий повторяется еженедельно или нужны внешние интеграции.',
-    avoidMistake: 'Не подключайте лишние плагины без задачи — инструменты отъедают контекст.'
+    shortRule: 'Skill — инструкция (SKILL.md) из каталога Codex или skills.sh; MCP — коннектор к сервису; Plugin = Skills + Agents + MCP + Hooks.',
+    whenToUse: 'Когда сценарий повторяется еженедельно (например, чистка текста через humanizer или работа с Excel/PDF) либо нужны внешние связи.',
+    avoidMistake: 'Не подключайте случайные скиллы со skills.sh без беглой проверки SKILL.md и не ставьте десятки лишних плагинов.'
   },
   {
     id: 'models-speed',
@@ -587,5 +602,73 @@ export const PROMPT_ITEMS: PromptItem[] = [
     mode: 'Ask',
     title: 'Упаковка диалога в личный Skill',
     promptText: `Выдели повторяемый алгоритм из нашего текущего диалога и оформи его как готовый файл SKILL.md: триггер запуска, шаги Ask/Plan/Agent, запреты и шаблон вывода.`
+  },
+  {
+    id: 'p13',
+    category: 'Операции и планирование',
+    mode: 'Agent',
+    title: 'Настроить npx / Node.js через агента',
+    promptText: `Проверь, установлены ли Node.js и npx в моей системе (Windows / macOS).
+1. Если npx уже работает — покажи версию и ничего лишнего не ставь.
+2. Если npx нет — установи актуальный Node.js LTS для моей ОС (или подскажи шаг с ручным Approve) и проверь npx --version.
+3. Если на рабочем ПК нет прав администратора — сразу останови установку и скажи: будем скачивать папку со SKILL.md напрямую без npx.`
+  },
+  {
+    id: 'p14',
+    category: 'Операции и планирование',
+    mode: 'Agent',
+    title: 'Поставить скилл со skills.sh (напр. humanizer)',
+    promptText: `Установи мне скилл для агента по строке с сайта skills.sh: [вставь скопированную строку вида: npx skills add <owner/repo> --skill <имя>].
+1. Добавь флаги --agent codex и -y; режим установки: [глобально на все проекты (-g -> ~/.codex/skills/ или %USERPROFILE%\\.codex\\skills\\ на Windows) / только в эту папку (.agents/skills/)].
+2. После установки покажи полный путь к папке со SKILL.md.
+3. Кратко проверь SKILL.md и вложенные скрипты: какие команды запускаются и безопасно ли его использовать.
+4. Покажи короткий пример работы скилла на тестовом абзаце.`
+  }
+]
+
+export const SKILL_INSTALL_SCOPES: SkillScopeRow[] = [
+  {
+    id: 'codex-builtin',
+    source: 'Встроенный каталог Codex',
+    command: 'Раздел Skills / $skill-installer в интерфейсе Codex',
+    location: '~/.codex/skills/ (Windows: %USERPROFILE%\\.codex\\skills\\)',
+    whenToUse:
+      'Офисная база (.docx, .xlsx, .pdf, презентации): проверенные навыки без сторонних репозиториев.'
+  },
+  {
+    id: 'skills-sh-project',
+    source: 'skills.sh · В один проект (без -g)',
+    command: 'npx skills add <owner/repo> --skill <имя> --agent codex',
+    location: '.agents/skills/ (или .codex/skills/) внутри папки проекта',
+    whenToUse:
+      'Узкие правила конкретной папки или команды (отчёты iiko/1С): передаётся коллегам вместе с папкой.'
+  },
+  {
+    id: 'skills-sh-global',
+    source: 'skills.sh · На всю машину (-g)',
+    command: 'npx skills add <owner/repo> --skill <имя> --agent codex -g',
+    location: '~/.agents/skills/ или ~/.codex/skills/ (Win: %USERPROFILE%\\.codex\\skills\\)',
+    whenToUse:
+      'Универсальные личные привычки (например, humanizer для чистки нейроштампов в любом проекте).'
+  }
+]
+
+export const SKILL_AGENT_PROMPTS: SkillAgentPrompt[] = [
+  {
+    id: 'skill-setup-npx',
+    badge: 'Шаг 1 · Подготовка',
+    title: 'Подключить npx / Node.js через агента',
+    promptText: `Проверь, работают ли на этом компьютере Node.js и npx.
+Если их нет — помоги поставить Node.js LTS под мою ОС (Windows / macOS) и проверь npx --version.
+Если система закроет установку без прав администратора, скажи сразу: поставим нужный скилл вручную как обычную папку с файлом SKILL.md без npx.`
+  },
+  {
+    id: 'skill-install-sh',
+    badge: 'Шаг 2 · Установка со skills.sh',
+    title: 'Поставить скилл (напр. humanizer) и проверить его',
+    promptText: `Поставь мне скилл по строке со skills.sh:
+[вставь скопированную строку: npx skills add <owner/repo> --skill <имя>]
+Добавь флаги --agent codex -y; куда ставить: [глобально (-g) на все проекты / только в текущую папку].
+Покажи путь на диске, проверь SKILL.md и скрипты на лишние команды и сразу протестируй скилл на этом черновом абзаце: [текст].`
   }
 ]
