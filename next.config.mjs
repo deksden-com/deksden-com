@@ -41,6 +41,19 @@ export default withNextra({
             value: 'noindex, nofollow, noarchive'
           }
         ]
+      },
+      {
+        source: '/offer/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive'
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer'
+          }
+        ]
       }
     ]
   }

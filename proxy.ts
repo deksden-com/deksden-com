@@ -28,11 +28,18 @@ function getSupabaseAnonKey(): string {
 export async function proxy(request: NextRequest) {
   const host = request.headers.get('host') || ''
   const pathname = request.nextUrl.pathname
+
+  const isIsolatedPrivatePath =
+    pathname === '/course' ||
+    pathname.startsWith('/course/') ||
+    pathname === '/offer' ||
+    pathname.startsWith('/offer/')
+
   if (host === 'www.deksden.com') {
     const nextUrl = request.nextUrl.clone()
     nextUrl.host = 'deksden.com'
     const redirectResponse = NextResponse.redirect(nextUrl, 308)
-    if (pathname === '/course' || pathname.startsWith('/course/')) {
+    if (isIsolatedPrivatePath) {
       redirectResponse.headers.set(
         'X-Robots-Tag',
         'noindex, nofollow, noarchive'
@@ -41,10 +48,10 @@ export async function proxy(request: NextRequest) {
     return redirectResponse
   }
 
-  if (pathname === '/course' || pathname.startsWith('/course/')) {
-    const courseResponse = NextResponse.next({ request })
-    courseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
-    return courseResponse
+  if (isIsolatedPrivatePath) {
+    const privateResponse = NextResponse.next({ request })
+    privateResponse.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
+    return privateResponse
   }
 
   const response =

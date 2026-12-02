@@ -59,21 +59,20 @@ export function PromptsClient() {
               className={`filter-chip ${isActive ? 'is-active' : ''}`}
               onClick={() => setSelectedMode(mode)}
             >
-              {mode === 'ALL' ? 'Все режимы' : `Режим ${mode}`}
+              {mode === 'ALL' ? 'Все режимы' : mode}
             </button>
           )
         })}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: '32px 24px' }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: '1.15rem' }}>
+        <div className="card" style={{ textAlign: 'center', padding: '28px 20px' }}>
+          <h2 style={{ margin: '0 0 8px', fontSize: '1.1rem' }}>
             Промпты с таким сочетанием фильтров не найдены
           </h2>
-          <p style={{ margin: '0 0 16px', color: 'var(--ink-secondary)' }}>
+          <p style={{ margin: '0 0 14px', color: 'var(--ink-secondary)' }}>
             В категории «{selectedCategory}» нет шаблонов для режима{' '}
-            <code>{selectedMode}</code>. Сбросьте фильтры, чтобы снова увидеть
-            все 12 промптов.
+            <code>{selectedMode}</code>.
           </p>
           <button
             type="button"
@@ -94,7 +93,7 @@ export function PromptsClient() {
                       display: 'flex',
                       gap: '6px',
                       flexWrap: 'wrap',
-                      marginBottom: '6px'
+                      marginBottom: '5px'
                     }}
                   >
                     <span
@@ -106,28 +105,16 @@ export function PromptsClient() {
                             : 'badge-slate'
                       }`}
                     >
-                      Режим {item.mode}
+                      {item.mode}
                     </span>
                     <span className="badge badge-neutral">{item.category}</span>
                   </div>
-                  <h2 style={{ margin: 0, fontSize: '1.1rem' }}>{item.title}</h2>
+                  <h2 style={{ margin: 0, fontSize: '1.05rem' }}>{item.title}</h2>
                 </div>
                 <CopyButton text={item.promptText} label="Копировать" />
               </div>
 
-              <p
-                style={{
-                  margin: 0,
-                  color: 'var(--ink-secondary)',
-                  fontSize: '0.9rem'
-                }}
-              >
-                {item.scenario}
-              </p>
               <pre className="prompt-pre">{item.promptText}</pre>
-              <div style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
-                <strong>Ожидаемый результат:</strong> {item.expectedOutput}
-              </div>
             </article>
           ))}
         </div>

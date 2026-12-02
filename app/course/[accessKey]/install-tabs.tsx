@@ -70,34 +70,17 @@ export function InstallTabs() {
         id={`install-panel-${active.id}`}
         role="tabpanel"
         aria-labelledby={`install-tab-${active.id}`}
+        tabIndex={0}
         className="card"
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '8px',
-            marginBottom: '10px'
-          }}
-        >
-          <h3 style={{ margin: 0 }}>Пошаговый старт на {active.label}</h3>
-          <span className="badge badge-base">Чеклист до первого урока</span>
-        </div>
-        <p>{active.summary}</p>
-        <ol className="list-clean" style={{ marginBottom: '16px' }}>
+        <h3 style={{ margin: '0 0 8px' }}>Быстрая настройка на {active.label}</h3>
+        <ol className="list-clean" style={{ marginBottom: '12px' }}>
           {active.steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <div className="callout callout-sage">
-          <strong>Важные проверки:</strong>
-          <ul className="list-clean">
-            {active.checkpoints.map((cp) => (
-              <li key={cp}>{cp}</li>
-            ))}
-          </ul>
+        <div className="callout callout-sage" style={{ fontSize: '0.88rem' }}>
+          <strong>Правило:</strong> {active.checkpoint}
         </div>
       </div>
     </div>

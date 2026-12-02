@@ -12,12 +12,5 @@ export default {
       typesetting: 'article',
       toc: false
     }
-  },
-  articles: {
-    title: 'Статьи',
-    theme: {
-      typesetting: 'article',
-      toc: false
-    }
   }
 }

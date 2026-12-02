@@ -5,8 +5,19 @@ import { PromptsClient } from './prompts-client'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'Библиотека промптов'
+export async function generateMetadata({
+  params
+}: {
+  params?: Promise<{ accessKey?: string }>
+}): Promise<Metadata> {
+  const accessKey = (await params)?.accessKey ?? ''
+  if (!isValidAccessKey(accessKey)) {
+    return {
+      title: 'Страница не найдена',
+      robots: { index: false, follow: false, nocache: true }
+    }
+  }
+  return { title: 'Библиотека промптов' }
 }
 
 export default async function CoursePromptsPage({

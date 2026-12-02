@@ -10,9 +10,9 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({
   params
 }: {
-  params: Promise<{ accessKey: string }>
+  params?: Promise<{ accessKey?: string }>
 }): Promise<Metadata> {
-  const { accessKey } = await params
+  const accessKey = (await params)?.accessKey ?? ''
   if (!isValidAccessKey(accessKey)) {
     return {
       title: 'Страница не найдена',
@@ -31,6 +31,9 @@ export async function generateMetadata({
     },
     description:
       'Закрытый учебный справочник по работе с ИИ-агентами: установка, режимы работы, память, гибридные пайплайны и готовые промпты.',
+    icons: {
+      icon: '/course-assets/images/course-logo.jpg'
+    },
     robots: {
       index: false,
       follow: false,

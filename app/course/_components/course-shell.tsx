@@ -32,7 +32,14 @@ export function CourseShell({
       <header className="course-topbar">
         <div className="course-topbar-inner">
           <Link href={courseHref(accessKey)} className="course-brand">
-            <span className="course-brand-dot" aria-hidden="true" />
+            <img
+              src="/course-assets/images/course-logo.jpg"
+              width={30}
+              height={30}
+              alt=""
+              aria-hidden="true"
+              className="course-brand-logo"
+            />
             <span>ИИ-агенты · Учебный портал</span>
           </Link>
 
