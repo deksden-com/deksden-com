@@ -54,6 +54,19 @@ export default withNextra({
             value: 'no-referrer'
           }
         ]
+      },
+      {
+        source: '/ai-pm/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive'
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer'
+          }
+        ]
       }
     ]
   }
