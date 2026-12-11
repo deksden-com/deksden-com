@@ -55,6 +55,159 @@ function AccordionCue({ isOpen }: { isOpen: boolean }) {
   )
 }
 
+function PillarIcon({ kind }: { kind: 'choice' | 'build' | 'control' }) {
+  if (kind === 'choice') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path
+          d="M3 9H7.5L11.5 4.5H15M7.5 9L11.5 13.5H15M13 2.5L15.2 4.5L13 6.5M13 11.5L15.2 13.5L13 15.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
+  }
+
+  if (kind === 'build') {
+    return (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="2.25" y="2.75" width="5.5" height="4.5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="10.25" y="2.75" width="5.5" height="4.5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="6.25" y="10.75" width="5.5" height="4.5" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M5 7.25V9H13V7.25M9 9V10.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M9 2.25L14.5 4.5V8.75C14.5 12.1 12.15 14.8 9 15.75C5.85 14.8 3.5 12.1 3.5 8.75V4.5L9 2.25Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6.5 9.1L8.2 10.8L11.7 7.3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function AgentLoopSchematic() {
+  return (
+    <div className="kp-blueprint-card">
+      <div className="kp-blueprint-head">
+        <span className="kp-blueprint-title">Контур рабочего агента</span>
+        <span className="kp-blueprint-tag">Код, модель и ИБ</span>
+      </div>
+
+      <svg
+        className="kp-blueprint-svg"
+        viewBox="0 0 368 232"
+        fill="none"
+        role="img"
+        aria-label="Схема: задача разделяется на скрипт или агента с упряжкой, инструментами MCP/CLI/Browser и контуром проверки трейсов, эвалов и ИБ 152-ФЗ перед выходом в прод"
+      >
+        {/* Branching connectors */}
+        <path
+          d="M84 82H104V40H122M104 82V108H122"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M248 40H268V74H284"
+          stroke="#94A3B8"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M185 130V146"
+          stroke="#1648D0"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M248 108H268V88H284"
+          stroke="#1648D0"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Animated feedback verification contour */}
+        <path
+          d="M248 165H292V208H185V184"
+          stroke="#CBD5E1"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          className="kp-loop-pulse"
+          d="M248 165H292V208H185V184"
+          stroke="#0D7A5F"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="10 22"
+        />
+
+        {/* Node: Task */}
+        <rect x="8" y="62" width="76" height="40" rx="7" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.25" />
+        <text x="46" y="86" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="600">
+          Задача
+        </text>
+
+        {/* Node: Deterministic Code/SQL */}
+        <rect x="122" y="20" width="126" height="40" rx="7" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.25" />
+        <text x="185" y="38" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="600">
+          Код и SQL
+        </text>
+        <text x="185" y="52" textAnchor="middle" fill="#6B7280" fontSize="9.5">
+          жёсткие правила
+        </text>
+
+        {/* Node: Model + Harness */}
+        <rect x="122" y="86" width="126" height="44" rx="7" fill="#EEF3FF" stroke="#1648D0" strokeWidth="1.35" />
+        <text x="185" y="105" textAnchor="middle" fill="#1037A6" fontSize="11.5" fontWeight="600">
+          Модель + упряжка
+        </text>
+        <text x="185" y="120" textAnchor="middle" fill="#4B5563" fontSize="9.5">
+          класс, память, Effort
+        </text>
+
+        {/* Node: Integrations */}
+        <rect x="122" y="146" width="126" height="38" rx="7" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.25" />
+        <text x="185" y="169" textAnchor="middle" fill="#111827" fontSize="10.5" fontWeight="600">
+          MCP, CLI, Browser
+        </text>
+
+        {/* Node: Prod */}
+        <rect x="284" y="60" width="74" height="42" rx="7" fill="#ECFDF6" stroke="#0D7A5F" strokeWidth="1.35" />
+        <text x="321" y="85" textAnchor="middle" fill="#0D7A5F" fontSize="12" fontWeight="700">
+          Прод
+        </text>
+
+        {/* Pill: Verification & Security */}
+        <rect x="92" y="194" width="186" height="28" rx="14" fill="#FFFFFF" stroke="#0D7A5F" strokeWidth="1.15" />
+        <text x="185" y="212" textAnchor="middle" fill="#0D7A5F" fontSize="10.5" fontWeight="600">
+          Трейсы, эвалы и ИБ 152-ФЗ
+        </text>
+      </svg>
+    </div>
+  )
+}
+
 function renderInlineCode(text: string) {
   const parts = text.split(/(`[^`]+`)/g)
   return parts.map((part, idx) => {
@@ -320,7 +473,7 @@ export function BankKp() {
       <header className="kp-topbar">
         <div className="kp-topbar-inner">
           <a href="#overview" className="kp-brand">
-            <span className="kp-brand-title">КП · Агентные технологии</span>
+            <span className="kp-brand-title">КП: Агентные технологии</span>
             <span className="kp-brand-sub">Продуктовые и AI-команды</span>
           </a>
 
@@ -344,45 +497,53 @@ export function BankKp() {
             rel="noopener noreferrer"
             className="kp-btn kp-btn-primary kp-btn-sm kp-topbar-cta"
           >
-            Обсудить · @deksden
+            Обсудить (@deksden)
           </a>
         </div>
       </header>
 
       <main className="kp-main">
-        {/* Block 1: Hero & Outcomes */}
+        {/* Block 1: Asymmetric Hero & Outcomes */}
         <section id="overview" className="kp-hero">
-          <div className="kp-hero-top">
-            <span className="kp-eyebrow">{AI_PM_KP_DATA.meta.eyebrow}</span>
-            <span className="kp-launch-pill">{AI_PM_KP_DATA.meta.launchWindow}</span>
-          </div>
+          <div className="kp-hero-grid">
+            <div className="kp-hero-copy">
+              <div className="kp-hero-top">
+                <span className="kp-hero-meta">{AI_PM_KP_DATA.meta.eyebrow}</span>
+                <span className="kp-launch-pill">{AI_PM_KP_DATA.meta.launchWindow}</span>
+              </div>
 
-          <h1>{AI_PM_KP_DATA.meta.title}</h1>
-          <p className="kp-hero-lead">{AI_PM_KP_DATA.meta.subtitle}</p>
+              <h1>{AI_PM_KP_DATA.meta.title}</h1>
+              <p className="kp-hero-lead">{AI_PM_KP_DATA.meta.subtitle}</p>
+
+              <div className="kp-hero-actions">
+                <a href="#modules" className="kp-btn kp-btn-primary">
+                  Посмотреть программу
+                </a>
+                <a href="#packages" className="kp-btn">
+                  Пакеты и бюджет
+                </a>
+              </div>
+            </div>
+
+            <div className="kp-hero-visual">
+              <AgentLoopSchematic />
+            </div>
+          </div>
 
           <div className="kp-outcomes-grid">
             {AI_PM_KP_DATA.heroOutcomes.map((item) => (
               <div key={item.title} className="kp-outcome-item">
+                <span className="kp-outcome-dash" aria-hidden="true" />
                 <h2>{item.title}</h2>
                 <p>{renderInlineCode(item.detail)}</p>
               </div>
             ))}
           </div>
-
-          <div className="kp-hero-actions">
-            <a href="#modules" className="kp-btn kp-btn-primary">
-              Посмотреть программу
-            </a>
-            <a href="#packages" className="kp-btn">
-              Пакеты и бюджет
-            </a>
-          </div>
         </section>
 
-        {/* Block 2: Dark Contrast Tool Frame (3 Pillars, no accordions) */}
+        {/* Block 2: Dark Blueprint Contrast Band */}
         <section id="approach" className="kp-section kp-track-section kp-dark-band">
           <div className="kp-dark-head">
-            <div className="kp-dark-kicker">{AI_PM_KP_DATA.approachIntro.kicker}</div>
             <h2>{AI_PM_KP_DATA.approachIntro.title}</h2>
             <p className="kp-dark-lead">{AI_PM_KP_DATA.approachIntro.lead}</p>
           </div>
@@ -390,7 +551,9 @@ export function BankKp() {
           <div className="kp-pillars-grid">
             {AI_PM_KP_DATA.toolPillars.map((pillar) => (
               <div key={pillar.id} className="kp-pillar-col">
-                <div className="kp-pillar-num kp-mono">{pillar.num}</div>
+                <div className="kp-pillar-icon">
+                  <PillarIcon kind={pillar.icon} />
+                </div>
                 <h3>{pillar.title}</h3>
                 <p className="kp-pillar-summary">{pillar.summary}</p>
                 <ul className="kp-pillar-list">
@@ -407,7 +570,6 @@ export function BankKp() {
         <section id="modules" className="kp-section kp-track-section">
           <div className="kp-section-head">
             <div>
-              <div className="kp-section-kicker">Программа · 8 модулей</div>
               <h2>Карта знаний и навыков</h2>
               <p className="kp-section-desc">
                 Восемь модулей от упряжек и моделей до автотестов и контура <code className="kp-inline-code">152-ФЗ</code>.
@@ -550,7 +712,6 @@ export function BankKp() {
         <section id="format" className="kp-section kp-track-section">
           <div className="kp-section-head">
             <div>
-              <div className="kp-section-kicker">Маршрут участника и практика</div>
               <h2>Как проходит обучение</h2>
               <p className="kp-section-desc">
                 Теорию выносим в короткие видео до встреч, между ними группа проходит{' '}
@@ -563,6 +724,10 @@ export function BankKp() {
           <div className="kp-route-grid">
             {AI_PM_KP_DATA.deliveryFormats.map((fmt) => (
               <div key={fmt.id} className="kp-route-step">
+                <div className="kp-route-track" aria-hidden="true">
+                  <span className="kp-route-node kp-mono">{fmt.stepNum}</span>
+                  <span className="kp-route-line" />
+                </div>
                 <div className="kp-route-top">
                   <span className="kp-route-badge">{fmt.step}</span>
                   <span className="kp-route-timing">{fmt.timing}</span>
@@ -628,11 +793,11 @@ export function BankKp() {
 
                   <div className="kp-acts-grid">
                     <div className="kp-act-col">
-                      <div className="kp-act-label">Акт А · Рабочее место PM</div>
+                      <div className="kp-act-label">Акт А — рабочее место PM</div>
                       <p className="kp-act-summary">{renderInlineCode(domain.actASummary)}</p>
                     </div>
                     <div className="kp-act-col">
-                      <div className="kp-act-label">Акт Б · Встроенный ассистент и приёмка</div>
+                      <div className="kp-act-label">Акт Б — встроенный ассистент и приёмка</div>
                       <p className="kp-act-summary">{renderInlineCode(domain.actBSummary)}</p>
                     </div>
                   </div>
@@ -702,7 +867,7 @@ export function BankKp() {
             })}
           </div>
 
-          <div className="kp-acc-list kp-adaptigen-list">
+          <div className="kp-acc-list">
             <div className={`kp-acc-item ${adaptigenPilotOpen ? 'is-open' : ''}`}>
               <h3 className="kp-acc-heading">
                 <button
@@ -803,7 +968,6 @@ export function BankKp() {
         <section id="packages" className="kp-section kp-track-section">
           <div className="kp-section-head">
             <div>
-              <div className="kp-section-kicker">Коммерческие условия</div>
               <h2>Пакеты участия и повторные потоки</h2>
               <p className="kp-section-desc">
                 Пакет — это предоплаченный блок работы: объём живых встреч и сопровождения.
@@ -877,7 +1041,7 @@ export function BankKp() {
                   <div className="kp-pkg-price-row">
                     <span className="kp-pkg-price kp-mono">{formatRub(pkg.priceFirst)}</span>
                     <span className="kp-pkg-per-session">
-                      {pkg.sessions} {pluralizeSessions(pkg.sessions)} × {pkg.sessionHours} ч ·{' '}
+                      {pkg.sessions} {pluralizeSessions(pkg.sessions)} × {pkg.sessionHours} ч,{' '}
                       <strong className="kp-mono">{formatRub(perSession)}</strong> за встречу
                     </span>
                     <span className="kp-pkg-per-session">
@@ -976,9 +1140,15 @@ export function BankKp() {
         <section id="author" className="kp-section kp-track-section">
           <div className="kp-author-grid">
             <div className="kp-author-bio">
-              <div className="kp-section-kicker">Кто ведёт</div>
-              <h2>{renderInlineCode(AI_PM_KP_DATA.authorSection.name)}</h2>
-              <div className="kp-author-role">{AI_PM_KP_DATA.authorSection.role}</div>
+              <div className="kp-author-header">
+                <div className="kp-monogram" aria-hidden="true">
+                  ДК
+                </div>
+                <div>
+                  <h2>{renderInlineCode(AI_PM_KP_DATA.authorSection.name)}</h2>
+                  <div className="kp-author-role">{AI_PM_KP_DATA.authorSection.role}</div>
+                </div>
+              </div>
               <p className="kp-author-summary">{AI_PM_KP_DATA.authorSection.summary}</p>
 
               <ul className="kp-author-facts">
@@ -1010,7 +1180,6 @@ export function BankKp() {
             </div>
 
             <div className="kp-next-steps">
-              <div className="kp-section-kicker">Следующий шаг</div>
               <h3>Как запускаем пилот</h3>
               <ol className="kp-steps-list">
                 {AI_PM_KP_DATA.authorSection.nextSteps.map((step) => (
@@ -1029,7 +1198,7 @@ export function BankKp() {
 
         <footer className="kp-footer">
           <span>
-            Денис Киселёв (Deksden) · {AI_PM_KP_DATA.meta.updatedLabel} (noindex)
+            Денис Киселёв (Deksden) — {AI_PM_KP_DATA.meta.updatedLabel} (noindex)
           </span>
           <a href="https://t.me/deksden" target="_blank" rel="noopener noreferrer">
             Telegram @deksden

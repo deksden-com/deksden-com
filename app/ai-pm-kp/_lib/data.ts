@@ -10,7 +10,7 @@ export interface HeroOutcome {
 
 export interface ToolPillar {
   id: string
-  num: string
+  icon: 'choice' | 'build' | 'control'
   title: string
   summary: string
   points: string[]
@@ -57,6 +57,7 @@ export interface DomainCase {
 
 export interface DeliveryFormat {
   id: string
+  stepNum: string
   step: string
   title: string
   timing: string
@@ -98,7 +99,6 @@ export interface AiPmKpData {
   }
   heroOutcomes: HeroOutcome[]
   approachIntro: {
-    kicker: string
     title: string
     lead: string
   }
@@ -135,7 +135,7 @@ export interface AiPmKpData {
 
 export const AI_PM_KP_DATA: AiPmKpData = {
   meta: {
-    eyebrow: 'Коммерческое предложение · Корпоративное обучение',
+    eyebrow: 'Корпоративное обучение',
     title:
       'Агентные технологии как рабочий инструмент для продуктовых и AI-команд',
     subtitle:
@@ -163,7 +163,6 @@ export const AI_PM_KP_DATA: AiPmKpData = {
   ],
 
   approachIntro: {
-    kicker: 'Подход к обучению',
     title: 'Почему это не очередной обзор промптов',
     lead:
       'Прототип собирается за вечер, но в проде агент путает цифры, жульничает с тестами или не проходит ИБ. Программа строится вокруг трёх опор.',
@@ -172,7 +171,7 @@ export const AI_PM_KP_DATA: AiPmKpData = {
   toolPillars: [
     {
       id: 'pillar-choice',
-      num: '01',
+      icon: 'choice',
       title: 'Выбор инструмента',
       summary: 'Что достать с полки и во сколько обойдётся шаг.',
       points: [
@@ -183,7 +182,7 @@ export const AI_PM_KP_DATA: AiPmKpData = {
     },
     {
       id: 'pillar-build',
-      num: '02',
+      icon: 'build',
       title: 'Сборка процесса',
       summary: 'Как подключить данные и удержать контекст в работе.',
       points: [
@@ -194,7 +193,7 @@ export const AI_PM_KP_DATA: AiPmKpData = {
     },
     {
       id: 'pillar-control',
-      num: '03',
+      icon: 'control',
       title: 'Контроль и прод',
       summary: 'Как измерять качество и не словить типовые поломки.',
       points: [
@@ -435,23 +434,26 @@ export const AI_PM_KP_DATA: AiPmKpData = {
   deliveryFormats: [
     {
       id: 'fmt-video',
-      step: 'Шаг 1',
+      stepNum: '1',
+      step: 'До встреч',
       title: 'Короткие видео и шпаргалки',
-      timing: 'До встреч · 10–15 мин на тему',
+      timing: '10–15 мин на тему',
       summary:
         'Разбираем теорию заранее в компактных роликах и конспектах (в пакетах от 4 встреч), чтобы живое время тратить только на практику.',
     },
     {
       id: 'fmt-adaptigen',
-      step: 'Шаг 2 · Пилот',
+      stepNum: '2',
+      step: 'Между встречами',
       title: 'Тренажёр `Adaptigen Learning`',
-      timing: 'Между встречами · 1-я группа',
+      timing: 'Пилот на 1-й группе',
       summary:
         'Короткие проверки на банковских примерах. Показывают, где группа действительно разобралась, а где остались пробелы до старта воркшопа.',
     },
     {
       id: 'fmt-ama',
-      step: 'Шаг 3',
+      stepNum: '3',
+      step: 'В эфире',
       title: 'Живые сессии с демо и `AMA`',
       timing: 'Онлайн по 2 ч + запись',
       summary:
@@ -459,7 +461,8 @@ export const AI_PM_KP_DATA: AiPmKpData = {
     },
     {
       id: 'fmt-workshop',
-      step: 'Шаг 4',
+      stepNum: '4',
+      step: 'Практика',
       title: 'Практический воркшоп со мной',
       timing: 'Совместная сборка на кейсе',
       summary:
@@ -663,17 +666,17 @@ export const AI_PM_KP_DATA: AiPmKpData = {
     channelUrl: 'https://t.me/deksden_notes',
     nextSteps: [
       {
-        num: '01',
+        num: '1',
         title: 'Созвон на 30 минут',
         detail: 'Уточняем состав группы (PM, техлиды, ИБ), цели и подходящий пакет.',
       },
       {
-        num: '02',
+        num: '2',
         title: 'Настройка программы',
         detail: 'Выбираем фокусные модули из карты, учебный кейс и даты встреч.',
       },
       {
-        num: '03',
+        num: '3',
         title: 'Запуск в феврале–марте',
         detail: 'Открываем материалы и тренажёр для 1-й группы, проводим сессии и оцениваем итог.',
       },
