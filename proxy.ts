@@ -35,7 +35,9 @@ export async function proxy(request: NextRequest) {
     pathname === '/offer' ||
     pathname.startsWith('/offer/') ||
     pathname === '/ai-pm' ||
-    pathname.startsWith('/ai-pm/')
+    pathname.startsWith('/ai-pm/') ||
+    pathname === '/ai-pm-kp' ||
+    pathname.startsWith('/ai-pm-kp/')
 
   if (host === 'www.deksden.com') {
     const nextUrl = request.nextUrl.clone()

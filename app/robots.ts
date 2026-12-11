@@ -8,7 +8,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/course', '/course/', '/course-assets/', '/offer', '/offer/', '/ai-pm', '/ai-pm/']
+        disallow: [
+          '/course',
+          '/course/',
+          '/course-assets/',
+          '/offer',
+          '/offer/',
+          '/ai-pm',
+          '/ai-pm/',
+          '/ai-pm-kp',
+          '/ai-pm-kp/'
+        ]
       }
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
