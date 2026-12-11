@@ -596,6 +596,29 @@ code.kp-inline-code {
   color: var(--kp-ink-secondary);
 }
 
+.kp-acc-cue {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kp-acc-cue-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kp-accent);
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  white-space: nowrap;
+}
+
+.kp-acc-trigger:hover .kp-acc-cue-label,
+.kp-acc-trigger:focus-visible .kp-acc-cue-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
 .kp-chevron-box {
   flex-shrink: 0;
   width: 32px;
@@ -985,23 +1008,31 @@ code.kp-inline-code {
 
 /* Block 5: Group Cap, Flow Selector & Packages */
 .kp-group-cap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  padding: 12px 16px;
-  border-radius: 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: 10px;
   background-color: var(--kp-accent-soft);
   border: 1px solid #bfdbfe;
   margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.48;
+}
+
+.kp-cap-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kp-cap-col strong {
+  color: var(--kp-accent);
   font-size: 13.5px;
 }
 
-.kp-group-cap strong {
-  color: var(--kp-accent);
-}
-
-.kp-group-cap span {
+.kp-cap-col span {
   color: var(--kp-ink-primary);
 }
 
@@ -1148,6 +1179,15 @@ code.kp-inline-code {
   margin: 0;
   font-size: 13px;
   color: var(--kp-ink-secondary);
+}
+
+.kp-pkg-list-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kp-ink-muted);
+  margin-bottom: -4px;
 }
 
 .kp-pkg-list {
@@ -1472,6 +1512,7 @@ code.kp-inline-code {
   .kp-outcomes-grid,
   .kp-pillars-grid,
   .kp-route-grid,
+  .kp-group-cap,
   .kp-packages-grid,
   .kp-author-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1499,6 +1540,10 @@ code.kp-inline-code {
 
   .kp-dark-band {
     padding: 22px 18px;
+  }
+
+  .kp-acc-cue-label {
+    display: none;
   }
 
   .kp-acc-trigger {
@@ -1543,7 +1588,7 @@ code.kp-inline-code {
   .kp-pkg-select-btn,
   .kp-calc-actions,
   .kp-author-links,
-  .kp-chevron-box {
+  .kp-acc-cue {
     display: none !important;
   }
 

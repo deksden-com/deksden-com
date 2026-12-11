@@ -44,6 +44,17 @@ function ChevronIcon() {
   )
 }
 
+function AccordionCue({ isOpen }: { isOpen: boolean }) {
+  return (
+    <span className="kp-acc-cue" aria-hidden="true">
+      <span className="kp-acc-cue-label">{isOpen ? 'Свернуть' : 'Раскрыть'}</span>
+      <span className="kp-chevron-box">
+        <ChevronIcon />
+      </span>
+    </span>
+  )
+}
+
 function renderInlineCode(text: string) {
   const parts = text.split(/(`[^`]+`)/g)
   return parts.map((part, idx) => {
@@ -287,7 +298,7 @@ export function BankKp() {
       `Ориентир по модулям (${activePreset.label}):`,
       ...focusModulesList.map((m) => `- ${m.code}: ${m.title.replace(/`/g, '')}`),
       '',
-      'Состав пакета:',
+      'Типовая сборка пакета (набор модулей и живых форматов настраивается внутри оплаченного блока):',
       ...pricing.pkg.includes.map((line) => `- ${line.replace(/`/g, '')}`),
       '',
       AI_PM_KP_DATA.legalFootnote,
@@ -399,8 +410,7 @@ export function BankKp() {
               <div className="kp-section-kicker">Программа · 8 модулей</div>
               <h2>Карта знаний и навыков</h2>
               <p className="kp-section-desc">
-                Нажмите на любую строку, чтобы увидеть темы, таблицы моделей или интеграций, живое
-                демо и артефакт.
+                Восемь модулей от упряжек и моделей до автотестов и контура <code className="kp-inline-code">152-ФЗ</code>.
               </p>
             </div>
           </div>
@@ -423,10 +433,7 @@ export function BankKp() {
                   )
                 })}
               </div>
-              <p className="kp-preset-note">
-                {renderInlineCode(activePreset.description)} Подсветка помогает выбрать акценты для
-                команды и не меняет цену пакета.
-              </p>
+              <p className="kp-preset-note">{renderInlineCode(activePreset.description)}</p>
             </div>
 
             <div className="kp-toolbar-actions">
@@ -459,6 +466,7 @@ export function BankKp() {
                       className="kp-acc-trigger"
                       aria-expanded={isOpen}
                       aria-controls={panelId}
+                      title={isOpen ? 'Свернуть детали модуля' : 'Раскрыть детали модуля'}
                       onClick={() =>
                         setExpandedModules((prev) => ({
                           ...prev,
@@ -478,9 +486,7 @@ export function BankKp() {
                         <span className="kp-acc-subtitle">{renderInlineCode(mod.oneLiner)}</span>
                       </span>
 
-                      <span className="kp-chevron-box" aria-hidden="true">
-                        <ChevronIcon />
-                      </span>
+                      <AccordionCue isOpen={isOpen} />
                     </button>
                   </h3>
 
@@ -547,9 +553,9 @@ export function BankKp() {
               <div className="kp-section-kicker">Маршрут участника и практика</div>
               <h2>Как проходит обучение</h2>
               <p className="kp-section-desc">
-                Теория уходит в короткие видео до встреч, между ними группа проходит проверки в{' '}
-                <code className="kp-inline-code">Adaptigen</code>, а живой эфир остаётся под демо,{' '}
-                <code className="kp-inline-code">AMA</code> и сборку кейса.
+                Теорию выносим в короткие видео до встреч, между ними группа проходит{' '}
+                <code className="kp-inline-code">Adaptigen</code>, а живой эфир тратим на демо и
+                сборку кейса.
               </p>
             </div>
           </div>
@@ -638,15 +644,18 @@ export function BankKp() {
                         className="kp-acc-trigger kp-acc-trigger-compact"
                         aria-expanded={workshopDetailsOpen}
                         aria-controls={detailsPanelId}
+                        title={
+                          workshopDetailsOpen
+                            ? 'Свернуть сценарий кейса'
+                            : 'Раскрыть сценарий, треки и «злые» тесты'
+                        }
                         onClick={() => setWorkshopDetailsOpen((prev) => !prev)}
                       >
                         <span className="kp-acc-title-sm">
                           Пошаговый сценарий, два трека и «злые» тесты{' '}
                           <code className="kp-inline-code">Golden Dataset</code>
                         </span>
-                        <span className="kp-chevron-box" aria-hidden="true">
-                          <ChevronIcon />
-                        </span>
+                        <AccordionCue isOpen={workshopDetailsOpen} />
                       </button>
                     </h4>
 
@@ -701,6 +710,11 @@ export function BankKp() {
                   className="kp-acc-trigger"
                   aria-expanded={adaptigenPilotOpen}
                   aria-controls="adaptigen-pilot-panel"
+                  title={
+                    adaptigenPilotOpen
+                      ? 'Свернуть описание пилота Adaptigen'
+                      : 'Раскрыть описание пилота Adaptigen'
+                  }
                   onClick={() => setAdaptigenPilotOpen((prev) => !prev)}
                 >
                   <span className="kp-acc-main">
@@ -711,9 +725,7 @@ export function BankKp() {
                       {renderInlineCode(AI_PM_KP_DATA.adaptigenPilot.preview)}
                     </span>
                   </span>
-                  <span className="kp-chevron-box" aria-hidden="true">
-                    <ChevronIcon />
-                  </span>
+                  <AccordionCue isOpen={adaptigenPilotOpen} />
                 </button>
               </h3>
 
@@ -750,6 +762,11 @@ export function BankKp() {
                   className="kp-acc-trigger"
                   aria-expanded={adaptigenSecOpen}
                   aria-controls="adaptigen-sec-panel"
+                  title={
+                    adaptigenSecOpen
+                      ? 'Свернуть условия ИБ'
+                      : 'Раскрыть условия информационной безопасности'
+                  }
                   onClick={() => setAdaptigenSecOpen((prev) => !prev)}
                 >
                   <span className="kp-acc-main">
@@ -760,9 +777,7 @@ export function BankKp() {
                       {renderInlineCode(AI_PM_KP_DATA.adaptigenPilot.secPreview)}
                     </span>
                   </span>
-                  <span className="kp-chevron-box" aria-hidden="true">
-                    <ChevronIcon />
-                  </span>
+                  <AccordionCue isOpen={adaptigenSecOpen} />
                 </button>
               </h3>
 
@@ -791,16 +806,27 @@ export function BankKp() {
               <div className="kp-section-kicker">Коммерческие условия</div>
               <h2>Пакеты участия и повторные потоки</h2>
               <p className="kp-section-desc">
-                Основная работа уходит на сборку программы, стенда и материалов. Чем больше пакет,
-                тем ниже ставка за встречу, а повторные потоки по готовой программе идут со скидкой{' '}
+                Пакет — это предоплаченный блок работы: объём живых встреч и сопровождения.
+                Повторные потоки по собранной программе дешевле на{' '}
                 <span className="kp-mono">{AI_PM_KP_DATA.repeatDiscountPct}%</span>.
               </p>
             </div>
           </div>
 
           <div className="kp-group-cap">
-            <strong>{AI_PM_KP_DATA.groupCapNote.title}</strong>
-            <span>{renderInlineCode(AI_PM_KP_DATA.groupCapNote.detail)}</span>
+            <div className="kp-cap-col">
+              <strong>Гибкость внутри оплаченного блока</strong>
+              <span>
+                Свободно меняем набор тем (<code className="kp-inline-code">М1–М8</code>) и баланс
+                живых форматов (лекция, демо, <code className="kp-inline-code">AMA</code>,
+                воркшоп) под уровень группы без пересчёта бюджета. Видеомодули и пилот{' '}
+                <code className="kp-inline-code">Adaptigen</code> открываются со 2-го пакета.
+              </span>
+            </div>
+            <div className="kp-cap-col">
+              <strong>{AI_PM_KP_DATA.groupCapNote.title}</strong>
+              <span>{renderInlineCode(AI_PM_KP_DATA.groupCapNote.detail)}</span>
+            </div>
           </div>
 
           <div className="kp-flow-bar">
@@ -862,6 +888,7 @@ export function BankKp() {
 
                   <p className="kp-pkg-fit">{renderInlineCode(pkg.audienceFit)}</p>
 
+                  <div className="kp-pkg-list-label">Типовая сборка (гибко внутри блока)</div>
                   <ul className="kp-pkg-list">
                     {pkg.includes.map((item) => (
                       <li key={item}>{renderInlineCode(item)}</li>
