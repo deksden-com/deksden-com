@@ -12,7 +12,8 @@ export function isSiteLocale(value: string): value is SiteLocale {
 }
 
 export function getSiteUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL || `https://${siteConfig.domain}`
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL ?? '').trim()
+  return configured || `https://${siteConfig.domain}`
 }
 
 export const copyByLocale: Record<
