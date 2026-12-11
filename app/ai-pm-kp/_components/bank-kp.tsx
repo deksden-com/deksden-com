@@ -6,16 +6,14 @@ import {
   type DomainId,
   type FlowCount,
   type PackageId,
-  type PlaneId,
 } from '../_lib/data'
 
 const NAV_SECTIONS = [
   { id: 'overview', label: 'Обзор предложения' },
   { id: 'tool-frame', label: '7 свойств инструмента' },
-  { id: 'stack-planes', label: 'Две плоскости стека' },
-  { id: 'program', label: 'Логика и программа' },
-  { id: 'workshop', label: 'Воркшоп и кейсы' },
-  { id: 'adaptigen', label: 'Пилот Adaptigen' },
+  { id: 'modules', label: 'Карта знаний (8 мод.)' },
+  { id: 'workshop', label: 'Примеры кейсов' },
+  { id: 'formats', label: 'Форматы и Adaptigen' },
   { id: 'packages', label: 'Пакеты и условия' },
 ]
 
@@ -86,6 +84,7 @@ function execCommandCopy(text: string): boolean {
     ta.style.top = '0'
     document.body.appendChild(ta)
     ta.select()
+    ta.setSelectionRange(0, text.length)
     const ok = document.execCommand('copy')
     document.body.removeChild(ta)
     return Boolean(ok)
@@ -106,9 +105,38 @@ async function copyTextWithFallback(text: string): Promise<boolean> {
   return execCommandCopy(text)
 }
 
+function buildInitialBooleanMap(ids: string[], defaultValue: boolean): Record<string, boolean> {
+  const map: Record<string, boolean> = {}
+  for (const id of ids) {
+    map[id] = defaultValue
+  }
+  return map
+}
+
 export function BankKp() {
-  const [planeId, setPlaneId] = useState<PlaneId>('ready')
+  const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>(() =>
+    buildInitialBooleanMap(
+      AI_PM_KP_DATA.toolProperties.map((p) => p.id),
+      false
+    )
+  )
+  const [selectedModules, setSelectedModules] = useState<Record<string, boolean>>(() =>
+    buildInitialBooleanMap(
+      AI_PM_KP_DATA.curriculumModules.map((m) => m.id),
+      true
+    )
+  )
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>(() =>
+    buildInitialBooleanMap(
+      AI_PM_KP_DATA.curriculumModules.map((m) => m.id),
+      false
+    )
+  )
   const [domainId, setDomainId] = useState<DomainId>('retail')
+  const [workshopDetailsOpen, setWorkshopDetailsOpen] = useState(false)
+  const [adaptigenPilotOpen, setAdaptigenPilotOpen] = useState(false)
+  const [adaptigenSecOpen, setAdaptigenSecOpen] = useState(false)
+
   const [selectedPkgId, setSelectedPkgId] = useState<PackageId>('core')
   const [flowCount, setFlowCount] = useState<FlowCount>(1)
   const [activeNavId, setActiveNavId] = useState<string>('overview')
@@ -116,6 +144,11 @@ export function BankKp() {
   const copyTimerRef = useRef<number | null>(null)
 
   const repeatCount = flowCount - 1
+
+  const checkedModulesList = useMemo(
+    () => AI_PM_KP_DATA.curriculumModules.filter((m) => selectedModules[m.id]),
+    [selectedModules]
+  )
 
   const pricing = useMemo(() => {
     const pkg =
@@ -181,6 +214,33 @@ export function BankKp() {
     }
   }, [])
 
+  function toggleAllTools(expand: boolean) {
+    setExpandedTools(
+      buildInitialBooleanMap(
+        AI_PM_KP_DATA.toolProperties.map((p) => p.id),
+        expand
+      )
+    )
+  }
+
+  function toggleAllModules(expand: boolean) {
+    setExpandedModules(
+      buildInitialBooleanMap(
+        AI_PM_KP_DATA.curriculumModules.map((m) => m.id),
+        expand
+      )
+    )
+  }
+
+  function selectAllModules() {
+    setSelectedModules(
+      buildInitialBooleanMap(
+        AI_PM_KP_DATA.curriculumModules.map((m) => m.id),
+        true
+      )
+    )
+  }
+
   async function handleCopyOffer() {
     const lines = [
       `Коммерческое предложение: ${AI_PM_KP_DATA.meta.title}`,
@@ -198,6 +258,11 @@ export function BankKp() {
         : []),
       `Итого: ${formatRub(pricing.total)} (${pricing.totalSessions} ${pluralizeSessions(pricing.totalSessions)} / ${pricing.totalHours} ч, в среднем ${formatRub(pricing.avgPerSession)} за встречу)`,
       `Adaptigen Learning: ${pricing.pkg.adaptigenNote}`,
+      '',
+      `Приоритетные модули (${checkedModulesList.length} из ${AI_PM_KP_DATA.curriculumModules.length}):`,
+      ...(checkedModulesList.length > 0
+        ? checkedModulesList.map((m) => `- ${m.code}: ${m.title.replace(/`/g, '')}`)
+        : ['- Не выбраны (будут определены перед запуском)']),
       '',
       'Состав пакета:',
       ...pricing.pkg.includes.map((line) => `- ${line.replace(/`/g, '')}`),
@@ -239,13 +304,19 @@ export function BankKp() {
           ))}
         </nav>
 
-        <div className="kp-rail-summary" aria-label="Текущий расчёт" aria-live="polite">
+        <div className="kp-rail-summary" aria-label="Текущий расчёт">
           <div className="kp-rail-stat-row">
             <span>Пакет</span>
             <strong>{pricing.pkg.name}</strong>
           </div>
           <div className="kp-rail-stat-row">
-            <span>Потоков</span>
+            <span>Модули</span>
+            <strong className="kp-mono">
+              {checkedModulesList.length} из {AI_PM_KP_DATA.curriculumModules.length}
+            </strong>
+          </div>
+          <div className="kp-rail-stat-row">
+            <span>Потоки</span>
             <strong className="kp-mono">
               {flowCount} ({pricing.totalHours} ч)
             </strong>
@@ -286,11 +357,11 @@ export function BankKp() {
           </div>
 
           <div className="kp-hero-actions">
-            <a href="#packages" className="kp-btn kp-btn-primary">
-              Выбрать пакет и рассчитать потоки
+            <a href="#modules" className="kp-btn kp-btn-primary">
+              Открыть карту из 8 модулей
             </a>
-            <a href="#workshop" className="kp-btn">
-              Посмотреть банковский кейс воркшопа
+            <a href="#packages" className="kp-btn">
+              Рассчитать пакет и потоки
             </a>
             <a
               href="https://t.me/deksden"
@@ -303,194 +374,256 @@ export function BankKp() {
           </div>
         </header>
 
-        {/* Section 1: Tool Frame */}
+        {/* Section 1: 7 Tool Properties */}
         <section id="tool-frame" className="kp-section">
-          <div className="kp-section-kicker">Методика</div>
-          <h2>Семь свойств рабочего инструмента</h2>
-          <p className="kp-section-desc">
-            Собрать прототип агента сейчас можно за вечер. До прода доходит меньшинство: модель
-            путает цифры, подгоняет проверки, не проходит ИБ или сжигает бюджет. Поэтому учим
-            агентным технологиям как инструменту, с понятными правилами и границами.
-          </p>
+          <div className="kp-section-head">
+            <div>
+              <div className="kp-section-kicker">Методика</div>
+              <h2>Семь свойств рабочего инструмента</h2>
+              <p className="kp-section-desc">
+                Собрать прототип агента можно за вечер, но в прод доходят единицы: модель путает
+                цифры, подгоняет тесты или не проходит ИБ. Ниже — короткая рамка, на которой
+                держится вся программа. Подробности раскрываются по клику.
+              </p>
+            </div>
+            <div className="kp-toolbar-actions">
+              <button
+                type="button"
+                className="kp-btn kp-btn-sm"
+                onClick={() => toggleAllTools(true)}
+              >
+                Раскрыть все
+              </button>
+              <button
+                type="button"
+                className="kp-btn kp-btn-sm"
+                onClick={() => toggleAllTools(false)}
+              >
+                Свернуть все
+              </button>
+            </div>
+          </div>
 
           <div className="kp-tools-grid">
-            {AI_PM_KP_DATA.toolProperties.map((prop, idx) => (
-              <article
-                key={prop.num}
-                className={`kp-panel kp-tool-card ${
-                  idx === AI_PM_KP_DATA.toolProperties.length - 1 ? 'kp-tool-card-wide' : ''
-                }`}
-              >
-                <div className="kp-tool-head">
-                  <span className="kp-tool-num kp-mono">{prop.num}</span>
-                  <span className="kp-tool-question">{prop.question}</span>
-                </div>
-                <h3>{prop.title}</h3>
-                <div className="kp-tool-meta">
-                  <div>
-                    <strong>Почему важно: </strong>
-                    {renderInlineCode(prop.whyImportant)}
-                  </div>
-                  <div>
-                    <strong>На выходе у участника: </strong>
-                    {renderInlineCode(prop.outcome)}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 2: Stack Planes */}
-        <section id="stack-planes" className="kp-section">
-          <div className="kp-section-kicker">Карта технологий 2026</div>
-          <h2>Две плоскости стека: для личной скорости и для прода</h2>
-          <p className="kp-section-desc">
-            Чётко разделяем готовые агентные среды (инструмент в руках человека) и встроенные
-            контуры внутри сервиса. Для каждой плоскости разбираем то, что важно PM, и то, с чем
-            работают инженеры.
-          </p>
-
-          <div className="kp-tabs" role="tablist" aria-label="Плоскости агентного стека">
-            {(['ready', 'embedded'] as const).map((id) => {
-              const plane = AI_PM_KP_DATA.stackPlanes[id]
-              const selected = planeId === id
+            {AI_PM_KP_DATA.toolProperties.map((prop, idx) => {
+              const isOpen = Boolean(expandedTools[prop.id])
               return (
-                <button
-                  key={id}
-                  id={`plane-tab-${id}`}
-                  type="button"
-                  role="tab"
-                  tabIndex={selected ? 0 : -1}
-                  aria-selected={selected}
-                  aria-controls={`plane-panel-${id}`}
-                  className={`kp-tab-btn ${selected ? 'is-active' : ''}`}
-                  onClick={() => setPlaneId(id)}
-                  onKeyDown={(e) =>
-                    handleHorizontalTabKeys(e, ['ready', 'embedded'], id, setPlaneId, 'plane-tab')
-                  }
+                <article
+                  key={prop.id}
+                  className={`kp-panel kp-tool-card ${
+                    idx === AI_PM_KP_DATA.toolProperties.length - 1 ? 'kp-tool-card-wide' : ''
+                  }`}
                 >
-                  {plane.tabLabel}
-                </button>
+                  <div className="kp-tool-head">
+                    <div className="kp-tool-id-group">
+                      <span className="kp-tool-num kp-mono">{prop.num}</span>
+                      <span className="kp-tool-question">{prop.question}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="kp-toggle-btn"
+                      aria-expanded={isOpen}
+                      aria-controls={`tool-panel-${prop.id}`}
+                      onClick={() =>
+                        setExpandedTools((prev) => ({ ...prev, [prop.id]: !prev[prop.id] }))
+                      }
+                    >
+                      {isOpen ? 'Свернуть' : 'Подробнее'}
+                    </button>
+                  </div>
+
+                  <h3>{prop.title}</h3>
+                  <p className="kp-tool-short">{renderInlineCode(prop.shortNote)}</p>
+
+                  <div
+                    id={`tool-panel-${prop.id}`}
+                    hidden={!isOpen}
+                    className="kp-details-panel kp-tool-meta"
+                  >
+                    <div>
+                      <strong>Почему важно: </strong>
+                      {renderInlineCode(prop.whyImportant)}
+                    </div>
+                    <div>
+                      <strong>Что забирает участник: </strong>
+                      {renderInlineCode(prop.outcome)}
+                    </div>
+                  </div>
+                </article>
               )
             })}
           </div>
+        </section>
 
-          {(['ready', 'embedded'] as const).map((id) => {
-            const plane = AI_PM_KP_DATA.stackPlanes[id]
-            const selected = planeId === id
-            return (
-              <div
-                key={id}
-                id={`plane-panel-${id}`}
-                role="tabpanel"
-                aria-labelledby={`plane-tab-${id}`}
-                hidden={!selected}
-                className="kp-panel kp-plane-box"
+        {/* Section 2: Curriculum Knowledge/Skill Map */}
+        <section id="modules" className="kp-section">
+          <div className="kp-section-head">
+            <div>
+              <div className="kp-section-kicker">Карта знаний и навыков</div>
+              <h2>Восемь модулей: выбирайте нужную глубину под команду</h2>
+              <p className="kp-section-desc">
+                На верхнем уровне — краткая суть каждого блока. Отмечайте галочкой приоритетные
+                модули для вашей группы и раскрывайте детали там, где нужно сравнение моделей,
+                стека или механик.
+              </p>
+            </div>
+          </div>
+
+          <div className="kp-panel kp-modules-bar">
+            <div className="kp-modules-count">
+              Отмечено для программы:{' '}
+              <span className="kp-mono">
+                {checkedModulesList.length} из {AI_PM_KP_DATA.curriculumModules.length}
+              </span>
+            </div>
+            <div className="kp-toolbar-actions">
+              {checkedModulesList.length < AI_PM_KP_DATA.curriculumModules.length && (
+                <button type="button" className="kp-btn kp-btn-sm" onClick={selectAllModules}>
+                  Отметить все
+                </button>
+              )}
+              <button
+                type="button"
+                className="kp-btn kp-btn-sm"
+                onClick={() => toggleAllModules(true)}
               >
-                <h3>{plane.headline}</h3>
-                <p className="kp-plane-lead">{renderInlineCode(plane.lead)}</p>
+                Раскрыть все детали
+              </button>
+              <button
+                type="button"
+                className="kp-btn kp-btn-sm"
+                onClick={() => toggleAllModules(false)}
+              >
+                Свернуть все
+              </button>
+            </div>
+          </div>
 
-                <div className="kp-cat-grid">
-                  {plane.categories.map((cat) => (
-                    <div key={cat.title} className="kp-cat-card">
-                      <h4>{cat.title}</h4>
-                      <div className="kp-cat-tools">{renderInlineCode(cat.tools)}</div>
-                      <p className="kp-cat-detail">{renderInlineCode(cat.detail)}</p>
+          <div className="kp-modules-list">
+            {AI_PM_KP_DATA.curriculumModules.map((mod) => {
+              const isChecked = Boolean(selectedModules[mod.id])
+              const isOpen = Boolean(expandedModules[mod.id])
+
+              return (
+                <article
+                  key={mod.id}
+                  className={`kp-panel kp-module-card ${!isChecked ? 'is-unchecked' : ''}`}
+                >
+                  <div className="kp-module-top">
+                    <div className="kp-module-left">
+                      <label className="kp-module-check-label">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          aria-label={`Включить ${mod.code}: ${mod.title.replace(/`/g, '')}`}
+                          onChange={() =>
+                            setSelectedModules((prev) => ({
+                              ...prev,
+                              [mod.id]: !prev[mod.id],
+                            }))
+                          }
+                        />
+                        <span>Включить</span>
+                      </label>
+                      <span className="kp-module-code kp-mono">{mod.code}</span>
+                      <span className="kp-module-tag">{mod.audienceTag}</span>
                     </div>
-                  ))}
-                </div>
 
-                <div className="kp-table-wrap">
-                  <table className="kp-table">
-                    <thead>
-                      <tr>
-                        <th>Аспект работы</th>
-                        <th>Для нетехнарей (PM и бизнес)</th>
-                        <th>Для технарей (Tech Lead / AI Dev)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {plane.roleComparison.map((row) => (
-                        <tr key={row.aspect}>
-                          <td>
-                            <strong>{row.aspect}</strong>
-                          </td>
-                          <td>{renderInlineCode(row.nonTech)}</td>
-                          <td>{renderInlineCode(row.tech)}</td>
-                        </tr>
+                    <button
+                      type="button"
+                      className="kp-toggle-btn"
+                      aria-expanded={isOpen}
+                      aria-controls={`mod-panel-${mod.id}`}
+                      onClick={() =>
+                        setExpandedModules((prev) => ({
+                          ...prev,
+                          [mod.id]: !prev[mod.id],
+                        }))
+                      }
+                    >
+                      {isOpen ? 'Свернуть детали' : 'Подробнее и темы'}
+                    </button>
+                  </div>
+
+                  <h3>{renderInlineCode(mod.title)}</h3>
+                  <p className="kp-module-oneliner">{renderInlineCode(mod.oneLiner)}</p>
+
+                  <div
+                    id={`mod-panel-${mod.id}`}
+                    hidden={!isOpen}
+                    className="kp-details-panel kp-module-details"
+                  >
+                    <ul className="kp-bullet-list">
+                      {mod.details.map((line) => (
+                        <li key={line}>{renderInlineCode(line)}</li>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </ul>
 
-                <div className="kp-callout">{renderInlineCode(plane.bridgeNote)}</div>
-              </div>
-            )
-          })}
-        </section>
+                    {mod.table && (
+                      <div className="kp-table-box">
+                        <div className="kp-table-caption">{mod.table.caption}</div>
+                        <div className="kp-table-wrap">
+                          <table className="kp-table" aria-label={mod.table.caption}>
+                          <thead>
+                            <tr>
+                              {mod.table.headers.map((header) => (
+                                <th key={header}>{header}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {mod.table.rows.map((row) => (
+                              <tr key={row[0]}>
+                                {row.map((cell, cellIdx) => (
+                                  <td key={`${row[0]}-${cellIdx}`}>
+                                    {cellIdx === 0 ? (
+                                      <strong>{renderInlineCode(cell)}</strong>
+                                    ) : (
+                                      renderInlineCode(cell)
+                                    )}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        </div>
+                      </div>
+                    )}
 
-        {/* Section 3: 3-Step Cycle & Program Blocks */}
-        <section id="program" className="kp-section">
-          <div className="kp-section-kicker">Подача и программа</div>
-          <h2>Три ступени обучения и четыре блока программы</h2>
-          <p className="kp-section-desc">
-            Короткие модули дают структуру и живой показ на экране. Тренажёр выравнивает разный
-            уровень группы до практики, а на воркшопе команда собирает решение руками.
-          </p>
-
-          <div className="kp-cycle-grid">
-            {AI_PM_KP_DATA.learningCycle.map((step) => (
-              <div key={step.step} className="kp-panel kp-cycle-card">
-                <div className="kp-cycle-head">
-                  <span className="kp-cycle-step">{step.step}</span>
-                  <span className="kp-cycle-format">{step.format}</span>
-                </div>
-                <h3>{step.title}</h3>
-                <p>{renderInlineCode(step.detail)}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="kp-blocks-list">
-            {AI_PM_KP_DATA.programBlocks.map((block) => (
-              <article key={block.num} className="kp-panel kp-block-card">
-                <div className="kp-block-head">
-                  <span className="kp-block-num">{block.num}</span>
-                  <span className="kp-block-question">{block.question}</span>
-                </div>
-                <h3>{block.title}</h3>
-                <ul className="kp-bullet-list">
-                  {block.scenarios.map((line) => (
-                    <li key={line}>{renderInlineCode(line)}</li>
-                  ))}
-                </ul>
-                <div className="kp-block-foot">
-                  <div>
-                    <strong>Живое демо на экране</strong>
-                    <span>{renderInlineCode(block.demo)}</span>
+                    <div className="kp-module-foot">
+                      <div>
+                        <strong>Живое демо на экране</strong>
+                        <span>{renderInlineCode(mod.demo)}</span>
+                      </div>
+                      <div>
+                        <strong>Что забирает участник</strong>
+                        <span>{renderInlineCode(mod.artifact)}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <strong>Итоговый артефакт</strong>
-                    <span>{renderInlineCode(block.artifact)}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         </section>
 
-        {/* Section 4: Interactive Banking Case */}
+        {/* Section 3: Workshop Domain Examples (Compact + Expandable) */}
         <section id="workshop" className="kp-section">
-          <div className="kp-section-kicker">Практикум для команды</div>
-          <h2>Сквозной банковский кейс воркшопа в двух доменах</h2>
-          <p className="kp-section-desc">
-            Работаем на открытых тарифах банков РФ и синтетических обращениях, без банковской
-            тайны. На одном продукте проходим оба шага: личную работу PM в упряжке и схему
-            встроенного ассистента с приёмкой качества.
-          </p>
+          <div className="kp-section-head">
+            <div>
+              <div className="kp-section-kicker">Практикум для команды</div>
+              <h2>Примеры банковских кейсов для воркшопа</h2>
+              <p className="kp-section-desc">
+                На одном продукте проходим оба шага: личную работу PM в упряжке и схему встроенного
+                ассистента с приёмкой качества.
+              </p>
+            </div>
+          </div>
 
-          <div className="kp-tabs" role="tablist" aria-label="Домен банковского кейса">
+          <div className="kp-callout-note">{AI_PM_KP_DATA.workshopNote}</div>
+
+          <div className="kp-tabs" role="tablist" aria-label="Примеры доменов воркшопа">
             {(['retail', 'smb'] as const).map((id) => {
               const domain = AI_PM_KP_DATA.workshopDomains[id]
               const selected = domainId === id
@@ -528,42 +661,71 @@ export function BankKp() {
                 className="kp-panel kp-domain-card"
               >
                 <div className="kp-domain-top">
-                  <h3>{domain.productName}</h3>
-                  <p>
-                    <strong>Входные данные стенда: </strong>
-                    {renderInlineCode(domain.inputs)}
-                  </p>
+                  <div>
+                    <h3>{domain.productName}</h3>
+                    <p>
+                      <strong>Данные стенда: </strong>
+                      {renderInlineCode(domain.inputs)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="kp-toggle-btn"
+                    aria-expanded={workshopDetailsOpen}
+                    aria-controls={`workshop-act-a-${id} workshop-act-b-${id}`}
+                    onClick={() => setWorkshopDetailsOpen((prev) => !prev)}
+                  >
+                    {workshopDetailsOpen
+                      ? 'Свернуть шаги и тесты'
+                      : 'Показать шаги и «злые» тесты'}
+                  </button>
                 </div>
 
                 <div className="kp-acts-grid">
                   <div className="kp-act-box">
-                    <h4>{domain.actA.title}</h4>
-                    <ul className="kp-bullet-list">
-                      {domain.actA.steps.map((s) => (
-                        <li key={s}>{renderInlineCode(s)}</li>
-                      ))}
-                    </ul>
-                    <div className="kp-act-output">{renderInlineCode(domain.actA.output)}</div>
+                    <h4>Акт А · Рабочее место PM (готовая упряжка)</h4>
+                    <p className="kp-act-summary">{renderInlineCode(domain.actASummary)}</p>
+
+                    <div
+                      id={`workshop-act-a-${id}`}
+                      hidden={!workshopDetailsOpen}
+                      className="kp-details-panel kp-act-details"
+                    >
+                      <ul className="kp-bullet-list">
+                        {domain.actASteps.map((s) => (
+                          <li key={s}>{renderInlineCode(s)}</li>
+                        ))}
+                      </ul>
+                      <div className="kp-act-output">{renderInlineCode(domain.actAOutput)}</div>
+                    </div>
                   </div>
 
                   <div className="kp-act-box">
-                    <h4>{domain.actB.title}</h4>
-                    <div className="kp-tracks-mini">
-                      <div className="kp-track-pill">
-                        <strong>Трек «PM-Архитектор» (без кода)</strong>
-                        <span>{renderInlineCode(domain.actB.architectTrack)}</span>
+                    <h4>Акт Б · Встроенный ассистент и приёмка</h4>
+                    <p className="kp-act-summary">{renderInlineCode(domain.actBSummary)}</p>
+
+                    <div
+                      id={`workshop-act-b-${id}`}
+                      hidden={!workshopDetailsOpen}
+                      className="kp-details-panel kp-act-details"
+                    >
+                      <div className="kp-tracks-mini">
+                        <div className="kp-track-pill">
+                          <strong>Трек «PM-Архитектор» (без кода)</strong>
+                          <span>{renderInlineCode(domain.architectTrack)}</span>
+                        </div>
+                        <div className="kp-track-pill">
+                          <strong>Трек «PM-Практик» (упряжка / SDK / Playwright)</strong>
+                          <span>{renderInlineCode(domain.practitionerTrack)}</span>
+                        </div>
                       </div>
-                      <div className="kp-track-pill">
-                        <strong>Трек «PM-Практик» (упряжка / SDK)</strong>
-                        <span>{renderInlineCode(domain.actB.practitionerTrack)}</span>
-                      </div>
+                      <div className="kp-evil-title">Примеры «злых» тестов Golden Dataset</div>
+                      <ul className="kp-bullet-list">
+                        {domain.evilCases.map((c) => (
+                          <li key={c}>{renderInlineCode(c)}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <div className="kp-evil-title">Примеры «злых» кейсов Golden Dataset</div>
-                    <ul className="kp-bullet-list" style={{ marginBottom: 0 }}>
-                      {domain.actB.evilCases.map((c) => (
-                        <li key={c}>{renderInlineCode(c)}</li>
-                      ))}
-                    </ul>
                   </div>
                 </div>
               </div>
@@ -571,52 +733,116 @@ export function BankKp() {
           })}
         </section>
 
-        {/* Section 5: Adaptigen Pilot */}
-        <section id="adaptigen" className="kp-section">
-          <div className="kp-section-kicker">Экспериментальный контур</div>
-          <h2>{AI_PM_KP_DATA.adaptigenPilot.heading}</h2>
-          <p className="kp-section-desc">{AI_PM_KP_DATA.adaptigenPilot.lead}</p>
+        {/* Section 4: Modular Delivery Formats + Adaptigen Pilot */}
+        <section id="formats" className="kp-section">
+          <div className="kp-section-head">
+            <div>
+              <div className="kp-section-kicker">Форматы обучения</div>
+              <h2>Как собираем обучение: лекции, видео, Adaptigen и воркшопы</h2>
+              <p className="kp-section-desc">
+                Теорию выносим в короткие видео с материалами, а живое время оставляем под демо,
+                разборы вопросов (`AMA`) и совместную практику на кейсах.
+              </p>
+            </div>
+          </div>
 
-          <div className="kp-adaptigen-grid">
-            <div className="kp-panel kp-adaptigen-card">
-              <h3>Как устроено углубление на платформе</h3>
-              <ul className="kp-bullet-list">
-                {AI_PM_KP_DATA.adaptigenPilot.howItWorks.map((item) => (
-                  <li key={item}>{renderInlineCode(item)}</li>
-                ))}
-              </ul>
+          <div className="kp-formats-grid">
+            {AI_PM_KP_DATA.deliveryFormats.map((fmt) => (
+              <div key={fmt.id} className="kp-panel kp-format-card">
+                <div className="kp-format-head">
+                  <span className="kp-format-step">{fmt.step}</span>
+                  <span className="kp-format-timing">{fmt.timing}</span>
+                </div>
+                <h3>{renderInlineCode(fmt.title)}</h3>
+                <p>{renderInlineCode(fmt.summary)}</p>
+              </div>
+            ))}
+          </div>
 
-              <h3 style={{ marginTop: 18 }}>Что замеряем по итогам первой группы</h3>
-              <ul className="kp-bullet-list" style={{ marginBottom: 0 }}>
-                {AI_PM_KP_DATA.adaptigenPilot.measuredOutcomes.map((item) => (
-                  <li key={item}>{renderInlineCode(item)}</li>
-                ))}
-              </ul>
+          <div className="kp-accordions">
+            <div className="kp-panel kp-accordion-card">
+              <div className="kp-accordion-head">
+                <h3>Экспериментальный пилот в Adaptigen Learning на 1-й группе: как устроен и что замеряем</h3>
+                <button
+                  type="button"
+                  className="kp-toggle-btn"
+                  aria-expanded={adaptigenPilotOpen}
+                  aria-controls="adaptigen-pilot-panel"
+                  onClick={() => setAdaptigenPilotOpen((prev) => !prev)}
+                >
+                  {adaptigenPilotOpen ? 'Свернуть' : 'Подробнее'}
+                </button>
+              </div>
+              <div
+                id="adaptigen-pilot-panel"
+                hidden={!adaptigenPilotOpen}
+                className="kp-details-panel kp-accordion-body"
+              >
+                <div className="kp-adaptigen-cols">
+                  <div className="kp-adaptigen-sub">
+                    <h4>Механика адаптивного тренажёра</h4>
+                    <ul className="kp-bullet-list">
+                      {AI_PM_KP_DATA.adaptigenPilot.howItWorks.map((item) => (
+                        <li key={item}>{renderInlineCode(item)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="kp-adaptigen-sub">
+                    <h4>Что замеряем по итогам первой группы</h4>
+                    <ul className="kp-bullet-list">
+                      {AI_PM_KP_DATA.adaptigenPilot.measuredOutcomes.map((item) => (
+                        <li key={item}>{renderInlineCode(item)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="kp-panel kp-adaptigen-card">
-              <h3>Условия контура и информационной безопасности</h3>
-              <div className="kp-security-list">
-                {AI_PM_KP_DATA.adaptigenPilot.securityBadges.map((badge) => (
-                  <div key={badge.label} className="kp-security-item">
-                    <strong>{renderInlineCode(badge.label)}</strong>
-                    <p>{renderInlineCode(badge.detail)}</p>
-                  </div>
-                ))}
+            <div className="kp-panel kp-accordion-card">
+              <div className="kp-accordion-head">
+                <h3>Условия информационной безопасности для пилота: внешний контур, 0 данных банка и 0 ПДн</h3>
+                <button
+                  type="button"
+                  className="kp-toggle-btn"
+                  aria-expanded={adaptigenSecOpen}
+                  aria-controls="adaptigen-sec-panel"
+                  onClick={() => setAdaptigenSecOpen((prev) => !prev)}
+                >
+                  {adaptigenSecOpen ? 'Свернуть' : 'Подробнее'}
+                </button>
+              </div>
+              <div
+                id="adaptigen-sec-panel"
+                hidden={!adaptigenSecOpen}
+                className="kp-details-panel kp-accordion-body"
+              >
+                <div className="kp-security-grid">
+                  {AI_PM_KP_DATA.adaptigenPilot.securityBadges.map((badge) => (
+                    <div key={badge.label} className="kp-security-item">
+                      <strong>{renderInlineCode(badge.label)}</strong>
+                      <p>{renderInlineCode(badge.detail)}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Section 6: Packages & Flow Calculator */}
+        {/* Section 5: Packages & Flow Calculator */}
         <section id="packages" className="kp-section">
-          <div className="kp-section-kicker">Коммерческие условия</div>
-          <h2>Пакеты участия и масштабирование потоков</h2>
-          <p className="kp-section-desc">
-            Основная работа уходит на сборку программы, стенда и материалов. Чем больше пакет, тем
-            ниже ставка за встречу, а повторные потоки по готовой программе идут со скидкой{' '}
-            <span className="kp-mono">{AI_PM_KP_DATA.repeatDiscountPct}%</span>.
-          </p>
+          <div className="kp-section-head">
+            <div>
+              <div className="kp-section-kicker">Коммерческие условия</div>
+              <h2>Пакеты участия и масштабирование потоков</h2>
+              <p className="kp-section-desc">
+                Основная работа уходит на сборку программы, стенда и материалов. Чем больше пакет,
+                тем ниже ставка за встречу, а повторные потоки по готовой программе идут со скидкой{' '}
+                <span className="kp-mono">{AI_PM_KP_DATA.repeatDiscountPct}%</span>.
+              </p>
+            </div>
+          </div>
 
           <div className="kp-panel kp-flow-bar">
             <div className="kp-flow-label">
@@ -675,7 +901,7 @@ export function BankKp() {
                     </span>
                   </div>
 
-                  <p className="kp-pkg-fit">{pkg.audienceFit}</p>
+                  <p className="kp-pkg-fit">{renderInlineCode(pkg.audienceFit)}</p>
 
                   <ul className="kp-pkg-list">
                     {pkg.includes.map((item) => (
@@ -698,8 +924,8 @@ export function BankKp() {
             })}
           </div>
 
-          <div className="kp-panel kp-calc-panel" aria-live="polite">
-            <div className="kp-calc-grid">
+          <div className="kp-panel kp-calc-panel">
+            <div className="kp-calc-grid" aria-live="polite">
               <div className="kp-calc-item">
                 <span>Выбранный формат</span>
                 <strong>{pricing.pkg.name}</strong>
@@ -732,7 +958,7 @@ export function BankKp() {
             <div className="kp-calc-actions">
               <div className="kp-copy-group">
                 <button type="button" className="kp-btn kp-btn-primary" onClick={handleCopyOffer}>
-                  Скопировать расчёт и состав пакета
+                  Скопировать расчёт и выбранные модули
                 </button>
                 <span
                   role="status"
@@ -752,7 +978,7 @@ export function BankKp() {
                 rel="noopener noreferrer"
                 className="kp-btn"
               >
-                Согласовать даты на февраль–март (@deksden)
+                Согласовать модули и даты (@deksden)
               </a>
             </div>
 
