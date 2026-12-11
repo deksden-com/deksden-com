@@ -98,10 +98,6 @@ export default async function AccountPage(props: AccountPageProps) {
     new Set((identitiesData?.identities || []).map(i => i.provider))
   )
 
-  const connectedProviders = Array.from(
-    new Set((identitiesData?.identities || []).map(i => i.provider))
-  )
-
   return (
     <main className="dd-content">
       <h1>{lang === 'ru' ? 'Личный кабинет' : 'Account'}</h1>
