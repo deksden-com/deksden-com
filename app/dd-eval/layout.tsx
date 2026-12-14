@@ -37,6 +37,16 @@ export const metadata: Metadata = {
     description:
       '42 прогона по L2–L4 и 96 вердиктов 3 судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
   },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 }
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('dd_eval_report_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`
