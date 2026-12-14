@@ -1,0 +1,1402 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { EVAL_DATA, type EvalRunRow } from '../_data/eval-data'
+import { DD_EVAL_WINTER_CONFIG } from '../_lib/config'
+import { EvalShell } from './EvalShell'
+import { HoverTooltip, type TooltipState } from './HoverTooltip'
+import { Term } from './Term'
+
+type TabKey = 'overview' | 'resources' | 'aspects' | 'cards'
+type JudgeKey = 'consensus' | 'claude' | 'codex' | 'agy'
+type SortKey = 'label' | 'score' | 'duration' | 'uncached' | 'output' | 'works'
+
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const mean = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0)
+const safeMean = (arr: Array<number | null | undefined>) => {
+  const nums = arr.filter(isNum)
+  return nums.length ? mean(nums) : null
+}
+const fmtDur = (s: number | null | undefined) => (isNum(s) ? `${(s / 60).toFixed(1)}м` : 'n/a')
+const fmtK = (n: number | null | undefined) =>
+  !isNum(n) ? 'n/a' : n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1000)}k`
+const isRowPass = (r: EvalRunRow) =>
+  isNum(r.cp) && isNum(r.ct) && r.ct > 0 ? r.cp === r.ct : r.pass === true
+const fmtChk = (r: EvalRunRow) => {
+  const ok = isRowPass(r)
+  if (isNum(r.cp) && isNum(r.ct) && r.ct > 0) return ok ? `PASS ${r.cp}/${r.ct}` : `FAIL ${r.cp}/${r.ct}`
+  return ok ? 'PASS' : 'FAIL'
+}
+
+const PROFILES = [
+  { id: 'all', label: 'Все 10' },
+  { id: 'codex-astra-xhigh', label: 'Astra 6.2 xhigh' },
+  { id: 'codex-astra-63-high', label: 'Astra 6.3 high' },
+  { id: 'codex-sol-only', label: 'Sol only' },
+  { id: 'codex-sol-terra', label: 'Sol + Terra' },
+  { id: 'codex-terra-only', label: 'Terra only' },
+  { id: 'codex-sol-luna', label: 'Sol + Luna' },
+  { id: 'codex-luna-only', label: 'Luna only' },
+  { id: 'agy-neon-only', label: 'Neon only' },
+  { id: 'agy-neon-hydrogen', label: 'Neon + Hydrogen' },
+  { id: 'agy-hydrogen-only', label: 'Hydrogen only' },
+]
+
+interface EvalDashboardClientProps {
+  heroImageSrc?: string | null
+  flowsTriptychSrc?: string | null
+}
+
+export function EvalDashboardClient({
+  heroImageSrc,
+  flowsTriptychSrc,
+}: EvalDashboardClientProps) {
+  const [tab, setTab] = useState<TabKey>('overview')
+  const [ctier, setCtier] = useState<'all' | 'L2' | 'L3' | 'L4'>('all')
+  const [includeArchive, setIncludeArchive] = useState(false)
+  const [vendor, setVendor] = useState<'all' | 'codex' | 'agy'>('all')
+  const [flow, setFlow] = useState<'all' | 'sdlc-deep' | 'sdlc-free' | 'sdlc-balanced'>('all')
+  const [tier, setTier] = useState<string>('all')
+  const [profile, setProfile] = useState<string>('all')
+  const [judge, setJudge] = useState<JudgeKey>('consensus')
+  const [sortKey, setSortKey] = useState<SortKey>('score')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  const [tokMode, setTokMode] = useState<'uncached' | 'output' | 'cachePct' | 'efficiency'>('uncached')
+  const [px, setPx] = useState<'dur' | 'uncached' | 'output' | 'works'>('dur')
+  const [agroup, setAgroup] = useState<'cells' | 'ctier' | 'vendor' | 'flow' | 'profile'>('cells')
+  const [showHelp, setShowHelp] = useState(false)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [openCards, setOpenCards] = useState<Record<string, boolean>>({})
+  const [tip, setTip] = useState<TooltipState | null>(null)
+  const [compareKeys, setCompareKeys] = useState<string[]>([
+    'wave4-astra::profile_codex-astra-xhigh_sdlc-free',
+    'wave6b-astra63-free::profile_codex-astra-63-high_sdlc-free',
+    'wave2-codex::profile_codex-sol-luna_sdlc-deep',
+  ])
+
+  const getScore = (r: EvalRunRow): number | null => {
+    if (judge === 'claude') return r.c
+    if (judge === 'codex') return r.g
+    if (judge === 'agy') return r.a
+    return isNum(r.cons) ? r.cons : r.c
+  }
+
+  const filterRows = (ignoreCtier = false) =>
+    EVAL_DATA.canonical.filter((r) => {
+      if (!includeArchive && r.arch) return false
+      if (!ignoreCtier && ctier !== 'all' && r.ctier !== ctier) return false
+      if (vendor !== 'all' && r.h !== vendor) return false
+      if (flow !== 'all' && r.fl !== flow) return false
+      if (tier !== 'all' && r.ti !== tier) return false
+      if (profile !== 'all' && r.pr !== profile) return false
+      if (judge === 'codex' && !isNum(r.g)) return false
+      if (judge === 'agy' && !isNum(r.a)) return false
+      return true
+    })
+
+  const rows = useMemo(
+    () => filterRows(false),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ctier, includeArchive, vendor, flow, tier, profile, judge]
+  )
+
+  const tierSummaryRows = useMemo(
+    () => filterRows(true),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [includeArchive, vendor, flow, tier, profile, judge]
+  )
+
+  const sortedRows = useMemo(() => {
+    const dir = sortDir === 'asc' ? 1 : -1
+    return [...rows].sort((a, b) => {
+      if (sortKey === 'label') return dir * `${a.ctier}:${a.l}`.localeCompare(`${b.ctier}:${b.l}`)
+      const mapVal = (r: EvalRunRow) => {
+        if (sortKey === 'duration') return r.dur ?? -1
+        if (sortKey === 'uncached') return r.unc ?? -1
+        if (sortKey === 'output') return r.out ?? -1
+        if (sortKey === 'works') return r.w ?? -1
+        return getScore(r) ?? -1
+      }
+      return dir * (mapVal(a) - mapVal(b))
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, sortKey, sortDir, judge])
+
+  const archCount = EVAL_DATA.canonical.filter((r) => r.arch).length
+
+  const makeTipHandlers = (title: string, lines: string[]) => ({
+    'data-has-tip': '1',
+    tabIndex: 0,
+    onMouseEnter: (e: React.MouseEvent) => setTip({ x: e.clientX, y: e.clientY, title, lines }),
+    onMouseMove: (e: React.MouseEvent) => setTip({ x: e.clientX, y: e.clientY, title, lines }),
+    onMouseLeave: () => setTip(null),
+    onFocus: (e: React.FocusEvent<SVGElement | HTMLElement>) => {
+      const r = e.currentTarget.getBoundingClientRect()
+      setTip({ x: r.left + r.width / 2, y: r.bottom, title, lines })
+    },
+    onBlur: () => setTip(null),
+    onKeyDown: (e: React.KeyboardEvent<SVGElement | HTMLElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        const r = e.currentTarget.getBoundingClientRect()
+        setTip({ x: r.left + r.width / 2, y: r.bottom, title, lines })
+      } else if (e.key === 'Escape') {
+        setTip(null)
+      }
+    },
+    onClick: (e: React.MouseEvent) => {
+      e.stopPropagation()
+      setTip({ x: e.clientX, y: e.clientY, title, lines })
+    },
+  })
+
+  const ariaSortOf = (k: SortKey): 'ascending' | 'descending' | 'none' =>
+    sortKey === k ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
+
+  const rowTipLines = (r: EvalRunRow): string[] => {
+    const sc = getScore(r)
+    const jLine =
+      isNum(r.g) && isNum(r.a)
+        ? `C/G/A: ${r.c}/${r.g}/${r.a} (Δ ${r.sp})`
+        : `Claude (1J): ${r.c}`
+    return [
+      `Балл: ${isNum(sc) ? sc.toFixed(1) : 'n/a'} · ${jLine}`,
+      `Чеки: ${fmtChk(r)} · Время: ${fmtDur(r.dur)} · ${r.w}w / ${r.rep}r`,
+      `Uncached: ${fmtK(r.unc)} · Out: ${fmtK(r.out)} · Cache: ${isNum(r.chp) ? `${r.chp}%` : 'n/a'}`,
+    ]
+  }
+
+  const toggleSort = (k: SortKey) => {
+    if (sortKey === k) setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))
+    else {
+      setSortKey(k)
+      setSortDir(k === 'label' ? 'asc' : 'desc')
+    }
+  }
+
+  const toggleCompare = (k: string) => {
+    setCompareKeys((prev) => {
+      if (prev.includes(k)) {
+        return prev.length > 1 ? prev.filter((x) => x !== k) : prev
+      }
+      const next = prev.length >= 3 ? [...prev.slice(1), k] : [...prev, k]
+      return next
+    })
+  }
+
+  const best = useMemo(
+    () => [...rows].sort((a, b) => (getScore(b) ?? -1) - (getScore(a) ?? -1))[0],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rows, judge]
+  )
+
+  return (
+    <EvalShell
+      activePage="eval"
+      heroImageSrc={heroImageSrc}
+      heroImageAlt="Зимний стенд dd-eval 2026: матрица L2–L4"
+      showHelp={showHelp}
+      onToggleHelp={() => setShowHelp((v) => !v)}
+    >
+      {/* Hero Header Card */}
+      <section className="ev-card ev-stack">
+        <div className="ev-row">
+          <span className="ev-badge ev-soft-primary">Все эвалы (L2 · L3 · L4)</span>
+          <span className="ev-badge ev-soft-muted ev-badge-wrap">33 активные ячейки (+{archCount} архивных = 42)</span>
+          <span className="ev-badge ev-soft-success">110 вердиктов судей</span>
+        </div>
+        <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
+          Зимние бенчмарки <Term id="dd-eval">dd-eval</Term> (L2 · L3 · L4): модели, упряжки{' '}
+          <Term id="codex">Codex</Term> / <Term id="agy">Agy</Term> и методологии <Term id="dd-flow">SDLC</Term>
+        </h1>
+        <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 900, fontSize: 13.5 }}>
+          Сводные испытания LLM-пайплайнов на полностековом репозитории <Term id="dd-tasks">dd-tasks</Term>{' '}
+          с <Term id="hitl">HITL</Term>-спецификациями и гонками <Term id="for-update">FOR UPDATE</Term>:
+          4 прогона <Term id="l2">L2</Term>, 4 прогона <Term id="l3">L3</Term> и 25 актуальных L4-ячеек{' '}
+          <Term id="l4">L4</Term> (Codex в <Term id="shared-fork">shared-fork</Term>, Agy в{' '}
+          <Term id="per-work-reuse">per-work-reuse</Term>; <Term id="sdlc-deep">deep</Term>,{' '}
+          <Term id="sdlc-free">free</Term>, <Term id="sdlc-balanced">balanced</Term> и новая волна{' '}
+          <code>gpt-6.1-terra</code> + <code>sol+terra</code>). Для офлайн-изучения доступны{' '}
+          <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+            полный PDF-отчёт
+          </a>{' '}
+          и{' '}
+          <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.matrixXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+            таблица XLSX с формулами
+          </a>
+          .
+        </p>
+
+        {/* Filter Bar */}
+        <div className="ev-card ev-card-sm ev-stack" style={{ background: 'var(--ev-bg)' }}>
+          <div className="ev-between" style={{ alignItems: 'center' }}>
+            <div className="ev-row">
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Уровень:</span>
+              {(['all', 'L2', 'L3', 'L4'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`ev-pill ev-pill-compact ${ctier === t ? 'active' : ''}`}
+                  onClick={() => setCtier(t)}
+                >
+                  {t === 'all' ? `Все (${includeArchive ? EVAL_DATA.canonical.length : EVAL_DATA.canonical.length - archCount})` : t}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`ev-pill ev-pill-compact ${includeArchive ? 'active' : ''}`}
+                onClick={() => setIncludeArchive((v) => !v)}
+              >
+                {includeArchive ? `Архив +${archCount} вкл.` : 'Архив скрыт'}
+              </button>
+            </div>
+            <button
+              type="button"
+              className="ev-pill ev-pill-compact ev-mobile-only"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+            >
+              {mobileFiltersOpen ? 'Скрыть фильтры ▲' : 'Ещё фильтры ▼'}
+            </button>
+          </div>
+
+          <div className={`ev-stack ev-filter-body ${mobileFiltersOpen ? '' : 'is-collapsed-mobile'}`} style={{ gap: 8 }}>
+            <div className="ev-row">
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Упряжка:</span>
+              {(['all', 'codex', 'agy'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={`ev-pill ev-pill-compact ${vendor === v ? 'active' : ''}`}
+                  onClick={() => setVendor(v)}
+                >
+                  {v === 'all' ? 'Все' : v === 'codex' ? 'Codex' : 'Agy'}
+                </button>
+              ))}
+              <span style={{ color: 'var(--ev-muted)' }}>|</span>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Флоу:</span>
+              {(['all', 'sdlc-deep', 'sdlc-free', 'sdlc-balanced'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className={`ev-pill ev-pill-compact ${flow === f ? 'active' : ''}`}
+                  onClick={() => setFlow(f)}
+                >
+                  {f === 'all' ? 'Все' : f}
+                </button>
+              ))}
+              <span style={{ color: 'var(--ev-muted)' }}>|</span>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Класс:</span>
+              {[
+                ['all', 'Все'],
+                ['astra', 'Astra'],
+                ['solo-senior', 'Senior solo'],
+                ['hybrid', 'Hybrid'],
+                ['solo-junior', 'Junior solo'],
+              ].map(([k, lbl]) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`ev-pill ev-pill-compact ${tier === k ? 'active' : ''}`}
+                  onClick={() => setTier(k)}
+                >
+                  {lbl}
+                </button>
+              ))}
+              <span className="ev-row" style={{ marginLeft: 'auto', gap: 6 }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ev-muted)' }}>
+                  <Term id="judge">Судья</Term>:
+                </span>
+                <select
+                  value={judge}
+                  onChange={(e) => setJudge(e.target.value as JudgeKey)}
+                  className="ev-select"
+                  aria-label="Выбор судьи"
+                >
+                  <option value="consensus">Консенсус Avg(C,G,A)</option>
+                  <option value="claude">Claude (нейтрал)</option>
+                  <option value="codex">Codex (gpt-6.2-sol)</option>
+                  <option value="agy">Agy (gemini-4-neon)</option>
+                </select>
+              </span>
+            </div>
+
+            <div className="ev-row">
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Модели:</span>
+              {PROFILES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`ev-pill ev-pill-compact ${profile === p.id ? 'active' : ''}`}
+                  onClick={() => setProfile(p.id)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* 5 Dynamic KPIs */}
+        {!rows.length ? (
+          <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
+            Нет ячеек под выбранный фильтр — ослабьте фильтры выше (для оптики Codex/Agy выберите L4).
+          </div>
+        ) : (
+          <div className="ev-grid-5">
+            <div className="ev-card ev-card-sm">
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Лидер выборки ({rows.length} яч.)</div>
+              <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ev-primary)' }}>
+                {best ? getScore(best)?.toFixed(1) : 'n/a'}
+              </div>
+              <div style={{ fontSize: 12, fontWeight: 600 }}>
+                [{best?.ctier}] {best?.l}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                Среднее: {safeMean(rows.map(getScore))?.toFixed(1) ?? 'n/a'}
+              </div>
+            </div>
+
+            <div className="ev-card ev-card-sm">
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Проходимость чеков</div>
+              <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ev-success)' }}>
+                {rows.filter(isRowPass).length} / {rows.length}
+              </div>
+              <div style={{ fontSize: 12 }}>
+                {((rows.filter(isRowPass).length / rows.length) * 100).toFixed(1)}% зелёных
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                <Term id="repairs">Repairs</Term> в ср.: {(safeMean(rows.map((r) => r.rep)) ?? 0).toFixed(2)}
+              </div>
+            </div>
+
+            <div className="ev-card ev-card-sm">
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Среднее время</div>
+              <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700 }}>
+                {(() => {
+                  const m = safeMean(rows.map((r) => r.dur / 60))
+                  return m != null ? `${m.toFixed(1)} мин` : 'n/a'
+                })()}
+              </div>
+              <div style={{ fontSize: 12 }}>
+                Мин: {(Math.min(...rows.map((r) => r.dur)) / 60).toFixed(1)}м · Макс:{' '}
+                {(Math.max(...rows.map((r) => r.dur)) / 60).toFixed(1)}м
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                {safeMean(rows.map((r) => r.mpw))?.toFixed(2) ?? '—'} мин/work
+              </div>
+            </div>
+
+            <div className="ev-card ev-card-sm">
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                <Term id="uncached-input">Uncached</Term> / Output
+              </div>
+              <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ev-warning)' }}>
+                {fmtK(safeMean(rows.map((r) => r.unc)))}{' '}
+                <span style={{ fontSize: 13, fontWeight: 400 }}>/ {fmtK(safeMean(rows.map((r) => r.out)))}</span>
+              </div>
+              <div style={{ fontSize: 12 }}>
+                <Term id="cache-hit">Cache Hit</Term>: {safeMean(rows.map((r) => r.chp))?.toFixed(1) ?? 'n/a'}%
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                Замерено у {rows.filter((r) => isNum(r.unc)).length}/{rows.length} яч.
+              </div>
+            </div>
+
+            <div className="ev-card ev-card-sm">
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                Среднее число <Term id="works">работ</Term>
+              </div>
+              <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700 }}>
+                {safeMean(rows.map((r) => r.w))?.toFixed(1) ?? 'n/a'}
+              </div>
+              <div style={{ fontSize: 12 }}>
+                Code-воркеров: {safeMean(rows.map((r) => r.cw))?.toFixed(1) ?? 'n/a'}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                План-ревью в ср.: {safeMean(rows.map((r) => r.sw?.planReview))?.toFixed(1) ?? 'n/a'}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Main Tabs */}
+      <nav className="ev-tabs" role="tablist">
+        {(
+          [
+            ['overview', '1. Лидерборд и дуэли'],
+            ['resources', '2. Ресурсы: Время · Токены · Воркеры'],
+            ['aspects', '3. Аспекты и сравнение 2–3 ячеек'],
+            ['cards', `4. Карточки (${rows.length}) и L2→L3→L4`],
+          ] as Array<[TabKey, string]>
+        ).map(([k, lbl]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className={`ev-tab ${tab === k ? 'active' : ''}`}
+            onClick={() => setTab(k)}
+          >
+            {lbl}
+          </button>
+        ))}
+      </nav>
+
+      {/* TAB 1 */}
+      {tab === 'overview' && (
+        <div className="ev-stack">
+          {/* Tier Summary */}
+          <section className="ev-card ev-stack">
+            <div className="ev-between">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>Сводка по уровням сложности (L2 · L3 · L4)</h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                  Клик по строке фильтрует дашборд. На <Term id="l2">L2</Term>/<Term id="l3">L3</Term> — 1{' '}
+                  <Term id="judge">судья</Term> (Claude), на <Term id="l4">L4</Term> — <Term id="consensus">консенсус 3 судей</Term>.
+                </p>
+              </div>
+            </div>
+            <div className="ev-scroll-x">
+              <table className="ev-table">
+                <thead>
+                  <tr>
+                    <th>Уровень</th>
+                    <th style={{ textAlign: 'right' }}>Ячеек</th>
+                    <th style={{ textAlign: 'right' }}>PASS</th>
+                    <th style={{ textAlign: 'right' }}>Ср. балл</th>
+                    <th style={{ textAlign: 'right' }}>Ср. Works</th>
+                    <th style={{ textAlign: 'right' }}>Ср. Время</th>
+                    <th style={{ textAlign: 'right' }}>Ср. Uncached In</th>
+                    <th style={{ textAlign: 'right' }}>Ср. Output</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(
+                    [
+                      ['L2', 'L2 · task-priority-filter-v3'],
+                      ['L3', 'L3 · workspace-roles-and-members-v3'],
+                      ['L4', 'L4 · workspace-invitations-v3'],
+                    ] as Array<['L2' | 'L3' | 'L4', string]>
+                  ).map(([id, title]) => {
+                    const sub = tierSummaryRows.filter((r) => r.ctier === id)
+                    if (!sub.length) return null
+                    const passN = sub.filter(isRowPass).length
+                    return (
+                      <tr
+                        key={id}
+                        tabIndex={0}
+                        style={{
+                          cursor: 'pointer',
+                          background: ctier === id ? 'color-mix(in srgb, var(--ev-primary) 10%, transparent)' : undefined,
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            setCtier((prev) => (prev === id ? 'all' : id))
+                          }
+                        }}
+                        onClick={() => setCtier((prev) => (prev === id ? 'all' : id))}
+                      >
+                        <td style={{ fontWeight: 600 }}>{title}</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{sub.length}</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{passN}/{sub.length}</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right', fontWeight: 700, color: 'var(--ev-primary)' }}>
+                          {safeMean(sub.map(getScore))?.toFixed(1) ?? 'n/a'}
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>
+                          {safeMean(sub.map((r) => r.w))?.toFixed(1) ?? 'n/a'}
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>
+                          {fmtDur(safeMean(sub.map((r) => r.dur)))}
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>
+                          {fmtK(safeMean(sub.map((r) => r.unc)))}
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>
+                          {fmtK(safeMean(sub.map((r) => r.out)))}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Leaderboard */}
+          <section className="ev-card ev-stack">
+            <div className="ev-between">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>Сводная таблица прогонов (сортировка и сравнение)</h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                  Клик по строке открывает карточку ячейки. Отметьте 2–3 чекбокса для сравнения во вкладке 3.
+                </p>
+              </div>
+              <button type="button" className="ev-pill ev-pill-compact" onClick={() => setShowHelp((v) => !v)}>
+                ? Как читать
+              </button>
+            </div>
+            {showHelp && (
+              <div className="ev-help-box">
+                <div>
+                  <strong>Формула:</strong> <Term id="combined">Combined</Term> = 0.6 × <Term id="outcome">Outcome</Term>{' '}
+                  + 0.4 × <Term id="flow-score">Flow</Term>. <Term id="uncached-input">Uncached</Term> очищен от кэш-перекоса
+                  между <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>.
+                </div>
+                <div>
+                  <strong>Звёздочка `*` у токенов:</strong> у прогонов после транзиентного <code>exit 124</code> ретрая{' '}
+                  <code>dd-eval</code> обнулил <code>usage</code> в <code>report.json</code>, поэтому показан точный минимум
+                  по завершённым ходам в <code>coordinator.sqlite</code>.
+                </div>
+              </div>
+            )}
+            <div className="ev-scroll-x">
+              <table className="ev-table">
+                <thead>
+                  <tr>
+                    <th>Сравн.</th>
+                    <th>#</th>
+                    <th aria-sort={ariaSortOf('label')}>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('label')}>Профиль @ Флоу</button>
+                    </th>
+                    <th>Чеки</th>
+                    <th aria-sort={ariaSortOf('score')} style={{ textAlign: 'right' }}>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('score')}>Балл</button>
+                    </th>
+                    <th style={{ textAlign: 'right' }}>C / G / A (Δ)</th>
+                    <th aria-sort={ariaSortOf('duration')} style={{ textAlign: 'right' }}>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('duration')}>Время</button>
+                    </th>
+                    <th aria-sort={ariaSortOf('uncached')} style={{ textAlign: 'right' }}>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('uncached')}>Uncached In</button>
+                    </th>
+                    <th aria-sort={ariaSortOf('output')} style={{ textAlign: 'right' }}>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('output')}>Output</button>
+                    </th>
+                    <th aria-sort={ariaSortOf('works')} style={{ textAlign: 'right' }}>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('works')}>W / Rep</button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedRows.map((r, idx) => {
+                    const sc = getScore(r)
+                    const pass = isRowPass(r)
+                    const star = r.um !== 'official' && isNum(r.unc) ? '*' : ''
+                    return (
+                      <tr
+                        key={r.k}
+                        tabIndex={0}
+                        style={{ cursor: 'pointer' }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            setOpenCards((prev) => ({ ...prev, [r.k]: true }))
+                            setTab('cards')
+                          }
+                        }}
+                        onClick={() => {
+                          setOpenCards((prev) => ({ ...prev, [r.k]: true }))
+                          setTab('cards')
+                        }}
+                      >
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={compareKeys.includes(r.k)}
+                            onChange={() => toggleCompare(r.k)}
+                            aria-label={`Сравнить ${r.l}`}
+                          />
+                        </td>
+                        <td className="ev-tabular" style={{ color: 'var(--ev-muted)' }}>{idx + 1}</td>
+                        <td>
+                          <div className="ev-row" style={{ gap: 5 }}>
+                            <span className={`ev-badge ${r.ctier === 'L4' ? 'ev-soft-primary' : r.ctier === 'L3' ? 'ev-soft-warning' : 'ev-soft-muted'}`}>
+                              {r.ctier}
+                            </span>
+                            {r.arch && <span className="ev-badge ev-soft-error">Архив</span>}
+                            <strong>{r.l}</strong>
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>{r.wv} · {r.m}</div>
+                        </td>
+                        <td>
+                          <span className={`ev-badge ${pass ? 'ev-soft-success' : 'ev-soft-error'}`}>{fmtChk(r)}</span>
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right', fontWeight: 700, fontSize: 13 }}>
+                          {isNum(sc) ? sc.toFixed(1) : 'n/a'}
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right', color: 'var(--ev-muted)' }}>
+                          {isNum(r.g) && isNum(r.a) ? `${r.c}/${r.g}/${r.a} (${r.sp})` : `${r.c} (1J)`}
+                        </td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtDur(r.dur)}</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.unc)}{star}</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.out)}{star}</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.w} / {r.rep}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="ev-between" style={{ alignItems: 'center', fontSize: 12 }}>
+              <span style={{ color: 'var(--ev-muted)' }}>Показано {sortedRows.length} ячеек.</span>
+              <button type="button" className="ev-pill ev-soft-primary" onClick={() => setTab('aspects')}>
+                Сравнить выбранные ({compareKeys.length}) →
+              </button>
+            </div>
+          </section>
+
+          {/* Whisker + Highlights */}
+          <section className="ev-grid-2">
+            <div className="ev-card ev-stack">
+              <h2 style={{ fontSize: 15.5 }}>
+                Ключевые выводы зимней серии (Terra + <Term id="sdlc-balanced">Balanced</Term>)
+              </h2>
+              <div className="ev-grid-2" style={{ gap: 10 }}>
+                <div className="ev-card ev-card-sm">
+                  <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
+                    #2 на L4: codex-sol-terra@balanced
+                  </div>
+                  <div style={{ fontSize: 12.5 }}>
+                    <strong>90.1 Claude / 94.1 3J</strong>, 8/8 чеков, 0 ремонтов и{' '}
+                    <strong>−64% Uncached In</strong> к <code>sol-luna@deep</code> (790k vs 2.22M).
+                  </div>
+                </div>
+                <div className="ev-card ev-card-sm">
+                  <div style={{ fontWeight: 700, color: 'var(--ev-success)', marginBottom: 4 }}>
+                    Agy + sdlc-balanced = 0 ремонтов
+                  </div>
+                  <div style={{ fontSize: 12.5 }}>
+                    <code>agy-hydrogen-only</code> взяла <strong>90.9</strong> на L2 и <strong>89.8</strong> на L4 с
+                    минимальным графом (10–14 работ) и на 25% быстрее Codex.
+                  </div>
+                </div>
+                <div className="ev-card ev-card-sm">
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Astra 6.2 vs Astra 6.3</div>
+                  <div style={{ fontSize: 12.5 }}>
+                    В <Term id="sdlc-free">sdlc-free</Term> качество паритетное (94.4 vs 94.1 3J), но{' '}
+                    <code>6.3 high</code> экономит <strong>31.6%</strong> uncached (670k) и быстрее в deep на 33 мин.
+                  </div>
+                </div>
+                <div className="ev-card ev-card-sm">
+                  <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
+                    Честные 7/8 сбои волны Terra
+                  </div>
+                  <div style={{ fontSize: 12.5 }}>
+                    В <code>sol-terra@free</code> 1 Vitest-тест превысил 5000ms (5426ms); в{' '}
+                    <code>terra-only@balanced</code> <code>core.spec.ts</code> поймал race в{' '}
+                    <code>WorkspaceApp.tsx</code>.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="ev-card ev-stack">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>
+                  Разброс оценок <Term id="whisker">Min–Max Whisker</Term>
+                </h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                  Наведите (на телефоне — нажмите) на любую строку для точных оценок.
+                </p>
+              </div>
+              {rows.length > 0 && (
+                <div className="ev-scroll-x">
+                  {(() => {
+                    const list = [...rows].sort((a, b) => (getScore(b) ?? -1) - (getScore(a) ?? -1))
+                    const w = 700
+                    const h = list.length * 28 + 38
+                    const ml = 268
+                    const mr = 48
+                    const mt = 10
+                    const sx = (v: number) => ml + ((Math.max(58, v) - 58) / 42) * (w - ml - mr)
+                    return (
+                      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', minWidth: 500, height: 'auto' }}>
+                        {[60, 70, 80, 90, 100].map((t) => (
+                          <g key={t}>
+                            <line x1={sx(t)} y1={mt} x2={sx(t)} y2={h - 22} stroke="var(--ev-border)" strokeDasharray="3,3" />
+                            <text x={sx(t)} y={h - 6} textAnchor="middle" fill="var(--ev-muted)" fontSize="11">{t}</text>
+                          </g>
+                        ))}
+                        {list.map((r, i) => {
+                          const cy = mt + i * 28 + 14
+                          const vals = [r.c, r.g, r.a].filter(isNum)
+                          const sc = getScore(r)
+                          return (
+                            <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
+                              <rect x={0} y={cy - 12} width={w} height={24} fill="transparent" />
+                              <text x={ml - 8} y={cy + 4} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
+                                [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                              </text>
+                              {vals.length > 1 && (
+                                <line
+                                  x1={sx(Math.min(...vals))}
+                                  y1={cy}
+                                  x2={sx(Math.max(...vals))}
+                                  y2={cy}
+                                  stroke="var(--ev-muted)"
+                                  strokeWidth="2.4"
+                                  opacity="0.5"
+                                />
+                              )}
+                              {isNum(r.c) && <circle cx={sx(r.c)} cy={cy} r="4" fill="var(--ev-chart-1)" />}
+                              {isNum(r.g) && <circle cx={sx(r.g)} cy={cy} r="4" fill="var(--ev-chart-2)" />}
+                              {isNum(r.a) && <circle cx={sx(r.a)} cy={cy} r="4" fill="var(--ev-chart-3)" />}
+                              {isNum(sc) && (
+                                <>
+                                  <polygon
+                                    points={`${sx(sc)},${cy - 5.5} ${sx(sc) + 5.5},${cy} ${sx(sc)},${cy + 5.5} ${sx(sc) - 5.5},${cy}`}
+                                    fill="var(--ev-primary)"
+                                  />
+                                  <text x={w - mr + 8} y={cy + 4} fill="var(--ev-fg)" fontSize="11" fontWeight="700">
+                                    {sc.toFixed(1)}
+                                  </text>
+                                </>
+                              )}
+                            </g>
+                          )
+                        })}
+                      </svg>
+                    )
+                  })()}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 2: Resources */}
+      {tab === 'resources' && (
+        <div className="ev-stack">
+          {flowsTriptychSrc && (
+            <div className="ev-hero-visual">
+              <img src={flowsTriptychSrc} alt="Сравнение графов sdlc-deep, sdlc-free и sdlc-balanced" className="ev-hero-img" />
+            </div>
+          )}
+
+          {/* Stage durations */}
+          <section className="ev-card ev-stack">
+            <div className="ev-between">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>1. Разбивка времени по стадиям (`specify` / `plan` / `plan-review` / `code`)</h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                  Суммарное время воркеров на каждой стадии в минутах (на параллельных волнах сумма сегментов больше wall-clock времени у метки справа).
+                </p>
+              </div>
+              <div className="ev-row" style={{ fontSize: 11.5 }}>
+                <span><span style={{ display: 'inline-block', width: 10, height: 10, background: 'var(--ev-chart-1)', borderRadius: 2, marginRight: 4 }} />specify</span>
+                <span><span style={{ display: 'inline-block', width: 10, height: 10, background: 'var(--ev-chart-4)', borderRadius: 2, marginRight: 4 }} />plan</span>
+                <span><span style={{ display: 'inline-block', width: 10, height: 10, background: 'var(--ev-chart-5)', borderRadius: 2, marginRight: 4 }} />plan-review</span>
+                <span><span style={{ display: 'inline-block', width: 10, height: 10, background: 'var(--ev-chart-2)', borderRadius: 2, marginRight: 4 }} />code</span>
+              </div>
+            </div>
+            <div className="ev-scroll-x">
+              {(() => {
+                const list = [...rows].sort((a, b) => a.dur - b.dur)
+                if (!list.length) return null
+                const rowSegTotalMin = (r: EvalRunRow) =>
+                  r.sd ? (r.sd.specify + r.sd.plan + r.sd.planReview + r.sd.code) / 60 : r.dur / 60
+                const w = 960
+                const h = list.length * 28 + 38
+                const ml = 268
+                const mr = 86
+                const mt = 10
+                const maxM = Math.max(30, Math.ceil(Math.max(...list.map((r) => Math.max(r.dur / 60, rowSegTotalMin(r)))) / 15) * 15)
+                const pw = w - ml - mr
+                const sx = (m: number) => ml + (m / maxM) * pw
+                const sw = (m: number) => (m / maxM) * pw
+                return (
+                  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', minWidth: 640, height: 'auto' }}>
+                    {Array.from({ length: Math.floor(maxM / 30) + 1 }, (_, i) => i * 30).map((t) => (
+                      <g key={t}>
+                        <line x1={sx(t)} y1={mt} x2={sx(t)} y2={h - 22} stroke="var(--ev-border)" strokeDasharray="3,3" />
+                        <text x={sx(t)} y={h - 6} textAnchor="middle" fill="var(--ev-muted)" fontSize="11">{t}м</text>
+                      </g>
+                    ))}
+                    {list.map((r, i) => {
+                      const y = mt + i * 28 + 5
+                      let cx = ml
+                      const segs = r.sd
+                        ? [
+                            [r.sd.specify / 60, 'var(--ev-chart-1)'],
+                            [r.sd.plan / 60, 'var(--ev-chart-4)'],
+                            [r.sd.planReview / 60, 'var(--ev-chart-5)'],
+                            [r.sd.code / 60, 'var(--ev-chart-2)'],
+                          ]
+                        : [[r.dur / 60, 'var(--ev-muted)']]
+                      const lines = r.sd
+                        ? [
+                            `Всего: ${fmtDur(r.dur)} (${r.mpw} мин/work)`,
+                            `Specify ${(r.sd.specify / 60).toFixed(1)}м · Plan ${(r.sd.plan / 60).toFixed(1)}м`,
+                            `Review ${(r.sd.planReview / 60).toFixed(1)}м · Code ${(r.sd.code / 60).toFixed(1)}м`,
+                          ]
+                        : [`Всего: ${fmtDur(r.dur)} (${r.w} works)`]
+                      return (
+                        <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, lines)}>
+                          <text x={ml - 8} y={y + 13} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
+                            [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                          </text>
+                          {segs.map(([m, col], si) => {
+                            const bw = Math.max(1.5, sw(m as number))
+                            const x0 = cx
+                            cx += bw
+                            return <rect key={si} x={x0} y={y} width={bw} height={17} rx={2} fill={col as string} opacity={r.sd ? 0.92 : 0.45} />
+                          })}
+                          <text x={cx + 6} y={y + 13} fill="var(--ev-fg)" fontSize="11" fontWeight="600">{fmtDur(r.dur)}</text>
+                        </g>
+                      )
+                    })}
+                  </svg>
+                )
+              })()}
+            </div>
+          </section>
+
+          {/* Tokens & Workers */}
+          <div className="ev-grid-2">
+            <section className="ev-card ev-stack">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>
+                  2. Нормализованные токены (<Term id="uncached-input">Uncached</Term> / Output / <Term id="cache-hit">Cache</Term>)
+                </h2>
+              </div>
+              <div className="ev-row">
+                {(
+                  [
+                    ['uncached', 'Uncached In (K)'],
+                    ['output', 'Output (K)'],
+                    ['cachePct', 'Cache Hit (%)'],
+                    ['efficiency', 'Балл / 1M Unc'],
+                  ] as const
+                ).map(([m, lbl]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`ev-pill ev-pill-compact ${tokMode === m ? 'active' : ''}`}
+                    onClick={() => setTokMode(m)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+              <div className="ev-scroll-x">
+                {(() => {
+                  const valFn = (r: EvalRunRow): number | null => {
+                    if (tokMode === 'uncached') return isNum(r.unc) ? r.unc / 1000 : null
+                    if (tokMode === 'output') return isNum(r.out) ? r.out / 1000 : null
+                    if (tokMode === 'cachePct') return isNum(r.chp) ? r.chp : null
+                    const sc = getScore(r)
+                    return isNum(r.unc) && r.unc > 0 && isNum(sc) ? sc / (r.unc / 1e6) : null
+                  }
+                  const list = rows.filter((r) => isNum(valFn(r))).sort((a, b) => (valFn(b) ?? 0) - (valFn(a) ?? 0))
+                  if (!list.length) return <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>Нет замеров токенов в выборке.</div>
+                  const maxV = tokMode === 'cachePct' ? 100 : Math.ceil(Math.max(...list.map((r) => valFn(r) ?? 0)) * 1.12)
+                  const w = 610
+                  const h = list.length * 26 + 24
+                  const ml = 268
+                  const mr = 75
+                  const sw = (v: number) => (v / maxV) * (w - ml - mr)
+                  return (
+                    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', minWidth: 460, height: 'auto' }}>
+                      {list.map((r, i) => {
+                        const y = 8 + i * 26
+                        const v = valFn(r) ?? 0
+                        const lblV = tokMode === 'cachePct' ? `${v.toFixed(1)}%` : tokMode === 'efficiency' ? `${v.toFixed(1)}` : `${Math.round(v)}k`
+                        return (
+                          <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
+                            <text x={ml - 8} y={y + 12} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
+                              [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                            </text>
+                            <rect
+                              x={ml}
+                              y={y}
+                              width={Math.max(3, sw(v))}
+                              height={15}
+                              rx={3}
+                              fill={r.h === 'agy' ? 'var(--ev-chart-3)' : 'var(--ev-chart-1)'}
+                              opacity={0.88}
+                            />
+                            <text x={ml + Math.max(3, sw(v)) + 6} y={y + 12} fill="var(--ev-fg)" fontSize="11" fontWeight="600">
+                              {lblV}{r.um !== 'official' && tokMode !== 'cachePct' ? '*' : ''}
+                            </text>
+                          </g>
+                        )
+                      })}
+                    </svg>
+                  )
+                })()}
+              </div>
+            </section>
+
+            <section className="ev-card ev-stack">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>
+                  3. Оркестрация (<Term id="works">Works</Term> / <Term id="repairs">Repairs</Term>)
+                </h2>
+              </div>
+              <div className="ev-scroll-x">
+                {(() => {
+                  const list = [...rows].sort((a, b) => b.w - a.w)
+                  if (!list.length) return null
+                  const maxW = Math.max(...list.map((r) => r.w)) + 4
+                  const w = 610
+                  const h = list.length * 26 + 24
+                  const ml = 268
+                  const mr = 95
+                  const sw = (v: number) => (v / maxW) * (w - ml - mr)
+                  return (
+                    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', minWidth: 460, height: 'auto' }}>
+                      {list.map((r, i) => {
+                        const y = 8 + i * 26
+                        const col = r.fl === 'sdlc-deep' ? 'var(--ev-chart-5)' : r.fl === 'sdlc-balanced' ? 'var(--ev-chart-3)' : 'var(--ev-chart-2)'
+                        return (
+                          <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
+                            <text x={ml - 8} y={y + 12} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
+                              [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                            </text>
+                            <rect x={ml} y={y} width={Math.max(4, sw(r.w))} height={15} rx={3} fill={col} opacity={0.88} />
+                            <text x={ml + Math.max(4, sw(r.w)) + 6} y={y + 12} fill="var(--ev-fg)" fontSize="11">
+                              {r.w}w · {r.rep}r ({r.mpw}м/w)
+                            </text>
+                          </g>
+                        )
+                      })}
+                    </svg>
+                  )
+                })()}
+              </div>
+            </section>
+          </div>
+
+          {/* Pareto Scatter */}
+          <section className="ev-card ev-stack">
+            <div className="ev-between">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>4. <Term id="pareto">График Парето</Term>: Качество vs Затраты</h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                  Квадраты = <code>sdlc-deep</code>, ромбы = <code>sdlc-balanced</code>, круги = <code>sdlc-free</code>. Чем левее и выше — тем эффективнее.
+                </p>
+              </div>
+              <div className="ev-row">
+                {(
+                  [
+                    ['dur', 'Время (м)'],
+                    ['uncached', 'Uncached In (M)'],
+                    ['output', 'Output (K)'],
+                    ['works', 'Works (шт)'],
+                  ] as const
+                ).map(([m, lbl]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`ev-pill ev-pill-compact ${px === m ? 'active' : ''}`}
+                    onClick={() => setPx(m)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="ev-scroll-x">
+              {(() => {
+                const xFn = (r: EvalRunRow): number | null =>
+                  px === 'dur' ? r.dur / 60 : px === 'uncached' ? (isNum(r.unc) ? r.unc / 1e6 : null) : px === 'output' ? (isNum(r.out) ? r.out / 1000 : null) : r.w
+                const pts = rows.filter((r) => isNum(xFn(r)) && isNum(getScore(r)))
+                if (!pts.length) return <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>Нет точек для выбранной оси.</div>
+                const maxX = Math.max(...pts.map((r) => xFn(r) ?? 0)) * 1.12
+                const minY = Math.min(58, Math.floor(Math.min(...pts.map((r) => getScore(r) ?? 80)) / 5) * 5)
+                const w = 860
+                const h = 340
+                const ml = 50
+                const mr = 24
+                const mt = 18
+                const mb = 42
+                const pw = w - ml - mr
+                const ph = h - mt - mb
+                const sx = (v: number) => ml + (v / maxX) * pw
+                const sy = (v: number) => mt + ph - ((Math.max(minY, v) - minY) / (100 - minY)) * ph
+                return (
+                  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', minWidth: 560, height: 'auto' }}>
+                    {[60, 70, 80, 90, 100]
+                      .filter((y) => y >= minY)
+                      .map((y) => (
+                        <g key={y}>
+                          <line x1={ml} y1={sy(y)} x2={w - mr} y2={sy(y)} stroke="var(--ev-border)" strokeDasharray="3,3" />
+                          <text x={ml - 8} y={sy(y) + 4} textAnchor="end" fill="var(--ev-muted)" fontSize="11">{y}</text>
+                        </g>
+                      ))}
+                    {[0, 1, 2, 3, 4, 5].map((i) => {
+                      const vx = (maxX / 5) * i
+                      return (
+                        <g key={i}>
+                          <line x1={sx(vx)} y1={mt} x2={sx(vx)} y2={h - mb} stroke="var(--ev-border)" strokeDasharray="3,3" />
+                          <text x={sx(vx)} y={h - 20} textAnchor="middle" fill="var(--ev-muted)" fontSize="11">
+                            {px === 'uncached' ? vx.toFixed(1) : Math.round(vx)}
+                          </text>
+                        </g>
+                      )
+                    })}
+                    {pts.map((r) => {
+                      const cx = sx(xFn(r) ?? 0)
+                      const cy = sy(getScore(r) ?? 0)
+                      const col = r.h === 'agy' ? 'var(--ev-chart-3)' : 'var(--ev-chart-1)'
+                      const yv = getScore(r) ?? 0
+                      const flipLeft = cx > w - mr - 125
+                      return (
+                        <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
+                          <circle cx={cx} cy={cy} r={12} fill="transparent" />
+                          {r.fl === 'sdlc-deep' ? (
+                            <rect x={cx - 5.5} y={cy - 5.5} width={11} height={11} rx={2} fill={col} stroke="var(--ev-card)" strokeWidth="1.5" />
+                          ) : r.fl === 'sdlc-balanced' ? (
+                            <polygon points={`${cx},${cy - 7} ${cx + 7},${cy} ${cx},${cy + 7} ${cx - 7},${cy}`} fill={col} stroke="var(--ev-card)" strokeWidth="1.5" />
+                          ) : (
+                            <circle cx={cx} cy={cy} r={6} fill={col} stroke="var(--ev-card)" strokeWidth="1.5" />
+                          )}
+                          {(yv >= 92 || yv <= 75) && (
+                            <text
+                              x={flipLeft ? cx - 9 : cx + 9}
+                              y={cy + 4}
+                              textAnchor={flipLeft ? 'end' : 'start'}
+                              fill="var(--ev-fg)"
+                              fontSize="11"
+                            >
+                              {r.pr.replace('codex-', '').replace('agy-', '')}@{r.fl.replace('sdlc-', '')}
+                            </text>
+                          )}
+                        </g>
+                      )
+                    })}
+                    <text x={w - mr} y={mt + 12} textAnchor="end" fill="var(--ev-muted)" fontSize="11">
+                      ■ deep · ◆ balanced · ● free · Синий = Codex · Зелёный = Agy
+                    </text>
+                  </svg>
+                )
+              })()}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 3: Aspects & Compare */}
+      {tab === 'aspects' && (
+        <div className="ev-stack">
+          <section className="ev-card ev-stack">
+            <div className="ev-between">
+              <div>
+                <h2 style={{ fontSize: 15.5 }}>1. Тепловая карта 20 критериев качества (Specify · Plan · Code)</h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                  Доступна для {rows.filter((r) => r.rb).length} из {rows.length} отфильтрованных ячеек.
+                </p>
+              </div>
+              <div className="ev-row">
+                {(
+                  [
+                    ['cells', 'По ячейкам'],
+                    ['ctier', 'По L2/L3/L4'],
+                    ['vendor', 'По упряжкам'],
+                    ['flow', 'Deep/Free/Bal'],
+                    ['profile', 'По моделям'],
+                  ] as const
+                ).map(([k, lbl]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`ev-pill ev-pill-compact ${agroup === k ? 'active' : ''}`}
+                    onClick={() => setAgroup(k)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="ev-scroll-x">
+              {(() => {
+                const rich = rows.filter((r) => r.rb)
+                if (!rich.length) return <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>Нет детальной рубрики для выбранных ячеек.</div>
+                let cols: Array<{ key: string; name: string; full: string; vals: Record<string, number | null> }> = []
+                if (agroup === 'cells') {
+                  cols = [...rich]
+                    .sort((a, b) => (getScore(b) ?? -1) - (getScore(a) ?? -1))
+                    .map((r) => ({
+                      key: r.k,
+                      name: `${r.ctier}:${r.pr.replace('codex-', '').replace('agy-', '')}@${r.fl.replace('sdlc-', '')}`,
+                      full: `[${r.ctier}] ${r.l}`,
+                      vals: r.rb || {},
+                    }))
+                } else if (agroup === 'ctier') {
+                  (['L2', 'L3', 'L4'] as const).forEach((t) => {
+                    const sub = rich.filter((r) => r.ctier === t)
+                    if (!sub.length) return
+                    const vals: Record<string, number | null> = {}
+                    EVAL_DATA.rubricMeta.forEach((m) => (vals[m.id] = safeMean(sub.map((x) => x.rb?.[m.id]))))
+                    cols.push({ key: t, name: `${t} (${sub.length})`, full: `${t} (${sub.length})`, vals })
+                  })
+                } else if (agroup === 'vendor') {
+                  (['codex', 'agy'] as const).forEach((h) => {
+                    const sub = rich.filter((r) => r.h === h)
+                    if (!sub.length) return
+                    const vals: Record<string, number | null> = {}
+                    EVAL_DATA.rubricMeta.forEach((m) => (vals[m.id] = safeMean(sub.map((x) => x.rb?.[m.id]))))
+                    cols.push({ key: h, name: `${h} (${sub.length})`, full: h.toUpperCase(), vals })
+                  })
+                } else if (agroup === 'flow') {
+                  (['sdlc-deep', 'sdlc-balanced', 'sdlc-free'] as const).forEach((fl) => {
+                    const sub = rich.filter((r) => r.fl === fl)
+                    if (!sub.length) return
+                    const vals: Record<string, number | null> = {}
+                    EVAL_DATA.rubricMeta.forEach((m) => (vals[m.id] = safeMean(sub.map((x) => x.rb?.[m.id]))))
+                    cols.push({ key: fl, name: `${fl} (${sub.length})`, full: fl, vals })
+                  })
+                } else {
+                  ;[...new Set(rich.map((r) => r.pr))].forEach((pr) => {
+                    const sub = rich.filter((r) => r.pr === pr)
+                    const vals: Record<string, number | null> = {}
+                    EVAL_DATA.rubricMeta.forEach((m) => (vals[m.id] = safeMean(sub.map((x) => x.rb?.[m.id]))))
+                    cols.push({ key: pr, name: pr.replace('codex-', '').replace('agy-', ''), full: pr, vals })
+                  })
+                }
+                const clsOf = (v: number | null | undefined) =>
+                  !isNum(v) ? 'ev-soft-muted' : v >= 9.3 ? 'ev-soft-success' : v >= 8.5 ? 'ev-soft-primary' : v >= 7.0 ? 'ev-soft-warning' : 'ev-soft-error'
+                return (
+                  <table className="ev-table">
+                    <thead>
+                      <tr>
+                        <th>Стадия · Критерий</th>
+                        {cols.map((c) => (
+                          <th key={c.key} style={{ textAlign: 'center' }}>{c.name}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {EVAL_DATA.rubricMeta.map((m) => (
+                        <tr key={m.id}>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            <span style={{ color: 'var(--ev-muted)' }}>{m.st}</span> · <strong>{m.label}</strong>
+                          </td>
+                          {cols.map((c) => {
+                            const v = c.vals[m.id]
+                            return (
+                              <td key={c.key} style={{ textAlign: 'center' }}>
+                                <span
+                                  className={`ev-badge ev-tabular ${clsOf(v)}`}
+                                  {...makeTipHandlers(c.full, [`${m.st} · ${m.label}: ${isNum(v) ? v.toFixed(2) : 'n/a'} / 10`])}
+                                >
+                                  {isNum(v) ? v.toFixed(1) : '—'}
+                                </span>
+                              </td>
+                            )
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )
+              })()}
+            </div>
+          </section>
+
+          {/* Domain traps */}
+          <section className="ev-card ev-stack">
+            <div>
+              <h2 style={{ fontSize: 15.5 }}>
+                2. Доменные ловушки: <Term id="40p01">40P01</Term>, <code>?next=</code>, 390px и <Term id="mbb-v3">MBB</Term> / <Term id="yagni">YAGNI</Term>
+              </h2>
+            </div>
+            <div className="ev-scroll-x">
+              <table className="ev-table">
+                <thead>
+                  <tr>
+                    <th>Уровень · Профиль @ Флоу</th>
+                    {EVAL_DATA.domainLabels.map((d) => (
+                      <th key={d.id} style={{ textAlign: 'center' }}>{d.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedRows
+                    .filter((r) => r.tg)
+                    .map((r) => (
+                      <tr key={r.k}>
+                        <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>
+                          [{r.ctier}] {r.l}
+                        </td>
+                        {EVAL_DATA.domainLabels.map((d) => {
+                          const n = r.tg?.[d.id] ?? 0
+                          const cls = n === 0 ? 'ev-soft-success' : n <= 2 ? 'ev-soft-primary' : n <= 5 ? 'ev-soft-warning' : 'ev-soft-error'
+                          return (
+                            <td key={d.id} style={{ textAlign: 'center' }}>
+                              <span
+                                className={`ev-badge ev-tabular ${cls}`}
+                                {...makeTipHandlers(`[${r.ctier}] ${r.l}`, [`${d.label}: ${n} упоминаний в замечаниях`])}
+                              >
+                                {n}
+                              </span>
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Side-by-side comparison */}
+          <section className="ev-card ev-stack">
+            <div>
+              <h2 style={{ fontSize: 15.5 }}>3. Сравнение 2–3 выбранных ячеек бок-о-бок</h2>
+              <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
+                Чекбоксы выбираются в таблице лидерборда во вкладке 1.
+              </p>
+            </div>
+            {(() => {
+              const sel = compareKeys
+                .map((k) => EVAL_DATA.canonical.find((r) => r.k === k))
+                .filter((x): x is EvalRunRow => Boolean(x))
+              const colors = ['var(--ev-chart-1)', 'var(--ev-chart-3)', 'var(--ev-chart-4)']
+              return (
+                <div className="ev-scroll-x">
+                  <table className="ev-table">
+                    <thead>
+                      <tr>
+                        <th>Метрика</th>
+                        {sel.map((r, i) => (
+                          <th key={r.k} style={{ color: colors[i] }}>[{r.ctier}] {r.l}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Кейс / Уровень</td>{sel.map((r) => <td key={r.k}>{r.ctier} ({r.caseId})</td>)}</tr>
+                      <tr><td>Балл (текущий судья)</td>{sel.map((r) => <td key={r.k} className="ev-tabular" style={{ fontWeight: 700 }}>{getScore(r)?.toFixed(1) ?? r.c}</td>)}</tr>
+                      <tr><td>Claude / Codex / Agy</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{isNum(r.g) && isNum(r.a) ? `${r.c} / ${r.g} / ${r.a}` : `${r.c} (1J)`}</td>)}</tr>
+                      <tr><td>Чеки</td>{sel.map((r) => <td key={r.k}>{fmtChk(r)}</td>)}</tr>
+                      <tr><td>Время</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtDur(r.dur)}</td>)}</tr>
+                      <tr><td>Uncached Input</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.unc)}{r.um !== 'official' && isNum(r.unc) ? '*' : ''}</td>)}</tr>
+                      <tr><td>Output (Cache%)</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.out)}{r.um !== 'official' && isNum(r.out) ? '*' : ''} ({isNum(r.chp) ? `${r.chp}%` : 'n/a'})</td>)}</tr>
+                      <tr><td>Works / Repairs</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{r.w} / {r.rep}</td>)}</tr>
+                    </tbody>
+                  </table>
+                </div>
+              )
+            })()}
+          </section>
+        </div>
+      )}
+
+      {/* TAB 4: Cards & Ladder */}
+      {tab === 'cards' && (
+        <div className="ev-stack">
+          <div className="ev-card ev-card-sm ev-between" style={{ alignItems: 'center' }}>
+            <strong style={{ fontSize: 13 }}>Подробные карточки ({sortedRows.length} ячеек)</strong>
+            <div className="ev-row">
+              <button
+                type="button"
+                className="ev-pill ev-pill-compact"
+                onClick={() => setOpenCards(Object.fromEntries(sortedRows.map((r) => [r.k, true])))}
+              >
+                Развернуть все
+              </button>
+              <button
+                type="button"
+                className="ev-pill ev-pill-compact"
+                onClick={() => setOpenCards({})}
+              >
+                Свернуть все
+              </button>
+            </div>
+          </div>
+
+          {sortedRows.map((r) => (
+            <details
+              key={r.k}
+              className="ev-card ev-card-sm ev-details"
+              open={Boolean(openCards[r.k])}
+              onToggle={(e) => {
+                const isOpen = (e.currentTarget as HTMLDetailsElement).open
+                setOpenCards((prev) => ({ ...prev, [r.k]: isOpen }))
+              }}
+            >
+              <summary className="ev-between" style={{ alignItems: 'center' }}>
+                <div className="ev-row" style={{ gap: 6 }}>
+                  <span className="ev-chevron">▶</span>
+                  <span className={`ev-badge ${r.ctier === 'L4' ? 'ev-soft-primary' : r.ctier === 'L3' ? 'ev-soft-warning' : 'ev-soft-muted'}`}>
+                    {r.ctier}
+                  </span>
+                  {r.arch && <span className="ev-badge ev-soft-error">Архив</span>}
+                  <strong style={{ fontSize: 13 }}>{r.l}</strong>
+                  <span className={`ev-badge ${isRowPass(r) ? 'ev-soft-success' : 'ev-soft-error'}`}>{fmtChk(r)}</span>
+                </div>
+                <div className="ev-row ev-tabular" style={{ fontSize: 12 }}>
+                  <span>
+                    {isNum(r.g) && isNum(r.a) ? `3J: ${r.cons.toFixed(1)} (${r.c}/${r.g}/${r.a})` : `Claude: ${r.c.toFixed(1)}`}
+                  </span>
+                  <span>· {fmtDur(r.dur)}</span>
+                  <span>· {fmtK(r.unc)}{r.um !== 'official' && isNum(r.unc) ? '*' : ''} unc</span>
+                </div>
+              </summary>
+              <div className="ev-stack" style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--ev-border)', fontSize: 12.5 }}>
+                <p style={{ margin: 0 }}>{r.note}</p>
+                <div className="ev-grid-4">
+                  <div className="ev-card ev-card-sm">
+                    <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Claude</div>
+                    <strong>{r.c} ({r.cO}/{r.cF})</strong>
+                  </div>
+                  <div className="ev-card ev-card-sm">
+                    <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Codex</div>
+                    <strong>{isNum(r.g) ? `${r.g} (${r.gO}/${r.gF})` : '1J кейс'}</strong>
+                  </div>
+                  <div className="ev-card ev-card-sm">
+                    <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Agy</div>
+                    <strong>{isNum(r.a) ? `${r.a} (${r.aO}/${r.aF})` : '1J кейс'}</strong>
+                  </div>
+                  <div className="ev-card ev-card-sm">
+                    <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Оркестрация</div>
+                    <strong>{r.w}w · {r.rep}r · Cache {isNum(r.chp) ? `${r.chp}%` : 'n/a'}</strong>
+                  </div>
+                </div>
+              </div>
+            </details>
+          ))}
+
+          <section className="ev-card ev-stack">
+            <h2 style={{ fontSize: 15.5 }}>Лестница сложности L2 → L3 → L4 (по нейтральному Claude)</h2>
+            <div className="ev-scroll-x">
+              <table className="ev-table">
+                <thead>
+                  <tr>
+                    <th>Уровень / Кейс</th>
+                    <th>Модель / Профиль</th>
+                    <th>Флоу</th>
+                    <th style={{ textAlign: 'right' }}>Claude (O/F)</th>
+                    <th style={{ textAlign: 'right' }}>Чеки</th>
+                    <th style={{ textAlign: 'right' }}>W / R</th>
+                    <th style={{ textAlign: 'right' }}>Время</th>
+                    <th style={{ textAlign: 'right' }}>Uncached</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EVAL_DATA.l2l3.map((r, i) => (
+                    <tr key={i}>
+                      <td style={{ fontWeight: 600 }}>{r.tier} · {r.caseId}</td>
+                      <td>{r.model}</td>
+                      <td>{r.flow}</td>
+                      <td className="ev-tabular" style={{ textAlign: 'right', fontWeight: 700 }}>{r.c.toFixed(1)} ({r.o}/{r.f})</td>
+                      <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.chk}</td>
+                      <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.w} / {r.rep}</td>
+                      <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtDur(r.dur)}</td>
+                      <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.unc)}{r.tier === 'L3' && r.model === 'codex-sol-luna' ? '*' : ''}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+
+      <HoverTooltip tip={tip} onClose={() => setTip(null)} />
+    </EvalShell>
+  )
+}

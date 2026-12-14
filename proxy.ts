@@ -39,6 +39,9 @@ export async function proxy(request: NextRequest) {
     pathname === '/ai-pm-kp' ||
     pathname.startsWith('/ai-pm-kp/')
 
+  const isPublicStandalonePath =
+    pathname === '/dd-eval' || pathname.startsWith('/dd-eval/')
+
   if (host === 'www.deksden.com') {
     const nextUrl = request.nextUrl.clone()
     nextUrl.host = 'deksden.com'
@@ -56,6 +59,10 @@ export async function proxy(request: NextRequest) {
     const privateResponse = NextResponse.next({ request })
     privateResponse.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
     return privateResponse
+  }
+
+  if (isPublicStandalonePath) {
+    return NextResponse.next({ request })
   }
 
   const response =
