@@ -206,23 +206,23 @@ export function EvalDashboardClient({
           <span className="ev-badge ev-soft-success">110 вердиктов судей</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
-          Зимние бенчмарки <Term id="dd-eval">dd-eval</Term> (L2 · L3 · L4): модели, упряжки{' '}
-          <Term id="codex">Codex</Term> / <Term id="agy">Agy</Term> и методологии <Term id="dd-flow">SDLC</Term>
+          Зимние замеры <Term id="dd-eval">dd-eval</Term> (L2–L4): модели, упряжки{' '}
+          <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>, потоки <Term id="dd-flow">SDLC</Term>
         </h1>
         <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 900, fontSize: 13.5 }}>
-          Сводные испытания LLM-пайплайнов на полностековом репозитории <Term id="dd-tasks">dd-tasks</Term>{' '}
-          с <Term id="hitl">HITL</Term>-спецификациями и гонками <Term id="for-update">FOR UPDATE</Term>:
-          4 прогона <Term id="l2">L2</Term>, 4 прогона <Term id="l3">L3</Term> и 25 актуальных L4-ячеек{' '}
-          <Term id="l4">L4</Term> (Codex в <Term id="shared-fork">shared-fork</Term>, Agy в{' '}
-          <Term id="per-work-reuse">per-work-reuse</Term>; <Term id="sdlc-deep">deep</Term>,{' '}
-          <Term id="sdlc-free">free</Term>, <Term id="sdlc-balanced">balanced</Term> и новая волна{' '}
-          <code>gpt-6.1-terra</code> + <code>sol+terra</code>). Для офлайн-изучения доступны{' '}
+          Проверял пайплайны на учебном full-stack проекте <Term id="dd-tasks">dd-tasks</Term> со стадией{' '}
+          <Term id="hitl">HITL</Term> и гонками в БД через <Term id="for-update">FOR UPDATE</Term>. В выборке 4 прогона{' '}
+          <Term id="l2">L2</Term>, 4 прогона <Term id="l3">L3</Term> и 25 актуальных прогонов <Term id="l4">L4</Term>:
+          Codex в режиме <Term id="shared-fork">shared-fork</Term>, Agy в режиме{' '}
+          <Term id="per-work-reuse">per-work-reuse</Term>, три схемы (<Term id="sdlc-deep">deep</Term>,{' '}
+          <Term id="sdlc-free">free</Term>, <Term id="sdlc-balanced">balanced</Term>) и волна на{' '}
+          <code>gpt-6.1-terra</code> и <code>sol+terra</code>. Если удобнее смотреть офлайн — можно скачать{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
             полный PDF-отчёт
           </a>{' '}
-          и{' '}
+          или{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.matrixXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            таблица XLSX с формулами
+            таблицу XLSX с формулами
           </a>
           .
         </p>
@@ -339,7 +339,7 @@ export function EvalDashboardClient({
         {/* 5 Dynamic KPIs */}
         {!rows.length ? (
           <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-            Нет ячеек под выбранный фильтр — ослабьте фильтры выше (для оптики Codex/Agy выберите L4).
+            Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (оценки Codex и Agy есть только на L4).
           </div>
         ) : (
           <div className="ev-grid-5">
@@ -357,7 +357,7 @@ export function EvalDashboardClient({
             </div>
 
             <div className="ev-card ev-card-sm">
-              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Проходимость чеков</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Доля зелёных чеков</div>
               <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ev-success)' }}>
                 {rows.filter(isRowPass).length} / {rows.length}
               </div>
@@ -545,9 +545,10 @@ export function EvalDashboardClient({
                   между <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>.
                 </div>
                 <div>
-                  <strong>Звёздочка `*` у токенов:</strong> у прогонов после транзиентного <code>exit 124</code> ретрая{' '}
-                  <code>dd-eval</code> обнулил <code>usage</code> в <code>report.json</code>, поэтому показан точный минимум
-                  по завершённым ходам в <code>coordinator.sqlite</code>.
+                  <strong>Звёздочка <code>*</code> у токенов:</strong> после транзиентного ретрая{' '}
+                  <code>exit 124</code> раннер <code>dd-eval</code> обнулил <code>usage</code> в{' '}
+                  <code>report.json</code>, поэтому здесь указан минимум по завершённым ходам в{' '}
+                  <code>coordinator.sqlite</code>.
                 </div>
               </div>
             )}
@@ -651,7 +652,7 @@ export function EvalDashboardClient({
           <section className="ev-grid-2">
             <div className="ev-card ev-stack">
               <h2 style={{ fontSize: 15.5 }}>
-                Ключевые выводы зимней серии (Terra + <Term id="sdlc-balanced">Balanced</Term>)
+                Главное за зиму: волна Terra и <Term id="sdlc-balanced">Balanced</Term>
               </h2>
               <div className="ev-grid-2" style={{ gap: 10 }}>
                 <div className="ev-card ev-card-sm">
@@ -659,8 +660,8 @@ export function EvalDashboardClient({
                     #2 на L4: codex-sol-terra@balanced
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    <strong>90.1 Claude / 94.1 3J</strong>, 8/8 чеков, 0 ремонтов и{' '}
-                    <strong>−64% Uncached In</strong> к <code>sol-luna@deep</code> (790k vs 2.22M).
+                    <strong>90.1 от Claude / 94.1 в 3J</strong>, 8/8 чеков, 0 ремонтов и на{' '}
+                    <strong>64% меньше Uncached In</strong>, чем у <code>sol-luna@deep</code> (790k против 2.22M).
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
@@ -668,24 +669,25 @@ export function EvalDashboardClient({
                     Agy + sdlc-balanced = 0 ремонтов
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    <code>agy-hydrogen-only</code> взяла <strong>90.9</strong> на L2 и <strong>89.8</strong> на L4 с
-                    минимальным графом (10–14 работ) и на 25% быстрее Codex.
+                    <code>agy-hydrogen-only</code> набрала <strong>90.9</strong> на L2 и <strong>89.8</strong> на L4,
+                    уложилась в 10–14 работ и сработала на 25% быстрее Codex.
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
-                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Astra 6.2 vs Astra 6.3</div>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Astra 6.2 против Astra 6.3</div>
                   <div style={{ fontSize: 12.5 }}>
-                    В <Term id="sdlc-free">sdlc-free</Term> качество паритетное (94.4 vs 94.1 3J), но{' '}
-                    <code>6.3 high</code> экономит <strong>31.6%</strong> uncached (670k) и быстрее в deep на 33 мин.
+                    В <Term id="sdlc-free">sdlc-free</Term> баллы почти одинаковые (94.4 и 94.1 в 3J), но{' '}
+                    <code>6.3 high</code> тратит на <strong>31.6%</strong> меньше uncached-токенов (670k) и в deep
+                    проходит быстрее на 33 минуты.
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
                   <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
-                    Честные 7/8 сбои волны Terra
+                    Два сбоя 7/8 в волне Terra
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    В <code>sol-terra@free</code> 1 Vitest-тест превысил 5000ms (5426ms); в{' '}
-                    <code>terra-only@balanced</code> <code>core.spec.ts</code> поймал race в{' '}
+                    В <code>sol-terra@free</code> один тест Vitest вылетел за 5000ms (5426ms). В{' '}
+                    <code>terra-only@balanced</code> <code>core.spec.ts</code> поймал гонку в{' '}
                     <code>WorkspaceApp.tsx</code>.
                   </div>
                 </div>
@@ -780,7 +782,10 @@ export function EvalDashboardClient({
           <section className="ev-card ev-stack">
             <div className="ev-between">
               <div>
-                <h2 style={{ fontSize: 15.5 }}>1. Разбивка времени по стадиям (`specify` / `plan` / `plan-review` / `code`)</h2>
+                <h2 style={{ fontSize: 15.5 }}>
+                  1. Время по стадиям (<code>specify</code> / <code>plan</code> / <code>plan-review</code> /{' '}
+                  <code>code</code>)
+                </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
                   Суммарное время воркеров на каждой стадии в минутах (на параллельных волнах сумма сегментов больше wall-clock времени у метки справа).
                 </p>
@@ -1246,7 +1251,7 @@ export function EvalDashboardClient({
           {/* Side-by-side comparison */}
           <section className="ev-card ev-stack">
             <div>
-              <h2 style={{ fontSize: 15.5 }}>3. Сравнение 2–3 выбранных ячеек бок-о-бок</h2>
+              <h2 style={{ fontSize: 15.5 }}>3. Сравнение 2–3 выбранных ячеек рядом</h2>
               <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
                 Чекбоксы выбираются в таблице лидерборда во вкладке 1.
               </p>

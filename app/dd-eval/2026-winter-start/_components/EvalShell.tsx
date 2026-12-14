@@ -84,10 +84,11 @@ export function EvalShell({
         <div className="ev-tg-bar">
           <div className="ev-tg-inner">
             <div>
-              <strong>Зимний срез 2026:</strong> разбор{' '}
+              <strong>Зима 2026:</strong> разбор{' '}
               <Term id="dd-eval">dd-eval</Term> (упряжки <Term id="codex">Codex</Term> и{' '}
-              <Term id="agy">Agy</Term>, кейсы <Term id="l2">L2</Term>–<Term id="l4">L4</Term> и{' '}
-              <Term id="judge">судьи</Term>) — в Telegram-канале автора.
+              <Term id="agy">Agy</Term>, задачи <Term id="l2">L2</Term>–<Term id="l4">L4</Term> и{' '}
+              <Term id="judge">судьи</Term>) в Telegram{' '}
+              <code>{DD_EVAL_WINTER_CONFIG.TELEGRAM_HANDLE}</code>.
             </div>
             <a
               href={DD_EVAL_WINTER_CONFIG.TELEGRAM_POST_URL}
@@ -208,9 +209,9 @@ function WinterBlueprintBanner({ activePage }: { activePage: 'eval' | 'judge' })
           <strong style={{ color: 'var(--ev-fg)' }}>
             {activePage === 'eval'
               ? 'dd-eval · Зима 2026 · Изолированные ворктри L2–L4'
-              : 'dd-eval · Зима 2026 · Калибровка судей (96 вердиктов)'}
+              : 'dd-eval · Зима 2026 · Сравнение судей (96 вердиктов)'}
           </strong>{' '}
-          — подсказка: наведите на любой <span style={{ borderBottom: '1.5px dotted var(--ev-primary)' }}>подчёркнутый термин</span> (на телефоне — тап) для определения.
+          — наведите на <span style={{ borderBottom: '1.5px dotted var(--ev-primary)' }}>подчёркнутый термин</span> (на телефоне нажмите), чтобы посмотреть определение.
         </div>
         <span className="ev-badge ev-soft-primary">v3 · Winter Benchmark</span>
       </div>

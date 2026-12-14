@@ -26,16 +26,16 @@ const siteUrl = getSiteUrl()
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'dd-eval · Зима 2026 | Бенчмарки агентных систем — Deksden',
+  title: 'dd-eval · Зима 2026 | Бенчмарки ИИ-пайплайнов — Deksden',
   description:
-    'Интерактивные результаты зимних бенчмарков агентных систем dd-eval: L2/L3/L4-матрицы, упряжки Codex и Agy, потоки SDLC и калибровка 3 судей.',
+    'Результаты зимних прогонов dd-eval на задачах L2–L4: сравнение моделей Codex и Agy, потоков SDLC и трёх LLM-судей.',
   openGraph: {
     type: 'article',
     locale: 'ru_RU',
     siteName: 'Deksden',
-    title: 'dd-eval · Зима 2026 — Бенчмарки моделей, упряжек и судей',
+    title: 'dd-eval · Зима 2026 — Замеры моделей, упряжек и судей',
     description:
-      '42 прогона по L2–L4 и 96 вердиктов 3 судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
+      '42 прогона на задачах L2–L4 и 96 вердиктов трёх судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
   },
   icons: {
     icon: [

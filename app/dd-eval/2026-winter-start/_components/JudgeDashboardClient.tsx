@@ -144,30 +144,30 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     return [
       {
         title: 'Claude (нейтральный)',
-        badge: 'Эталон арбитра',
+        badge: 'Базовая линейка',
         badgeCls: 'ev-soft-success',
         k: 'c' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[0],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[0],
-        desc: 'Нулевой семейный перекос, минимальный разброс шкалы и строгое обнуление при пустом HEAD.',
+        desc: 'Не подыгрывает ни одной ветке моделей, держит ровную шкалу и жёстко режет балл, если код не попал в HEAD.',
       },
       {
         title: 'Codex (gpt-6.2-sol xhigh)',
-        badge: 'Лучший баг-хантер',
+        badge: 'Самый дотошный',
         badgeCls: 'ev-soft-primary',
         k: 'g' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[1],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[1],
-        desc: 'Находит вдвое больше тонких дефектов, но мягче штрафует провалы (меньше Gap) и сдвигает +1.9..+3.3 п. GPT.',
+        desc: 'Находит вдвое больше мелких недочётов, мягче наказывает за падения (меньше Gap) и докидывает +1.9..+3.3 п. своим GPT-моделям.',
       },
       {
         title: 'Agy (gemini-4-neon-xhigh)',
-        badge: 'Макс. PASS–FAIL Gap',
+        badge: 'Макс. Gap PASS–FAIL',
         badgeCls: 'ev-soft-warning',
         k: 'a' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[2],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[2],
-        desc: 'Отличное бинарное отделение PASS/FAIL (31/32 согласия с Claude), но +2.3 п. Self-Bias к Gemini.',
+        desc: 'Хорошо отделяет провалы от рабочих решений (31 из 32 совпадений с Claude), но своим Gemini ставит на +2.3 п. больше.',
       },
     ].map((item) => {
       const pv = pass.map((r) => r[item.k])
@@ -214,16 +214,16 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           Кто и как судил <Term id="l4">L4</Term>-матрицу: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
         </h1>
         <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 900, fontSize: 13.5 }}>
-          Мета-оценка трёх <Term id="judge">LLM-судей</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code>,{' '}
-          <code>agy:gemini-4-neon-xhigh</code>) по <Term id="discrimination-gap">разделению PASS/FAIL</Term>,{' '}
-          <Term id="self-bias">Self-Bias</Term>, <Term id="spearman">ранговым корреляциям</Term> и глубине поиска багов.
-          Скачать офлайн:{' '}
+          Сравниваю трёх <Term id="judge">LLM-судей</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code> и{' '}
+          <code>agy:gemini-4-neon-xhigh</code>): как они разделяют{' '}
+          <Term id="discrimination-gap">PASS и FAIL</Term>, сколько накидывают «своим» (<Term id="self-bias">Self-Bias</Term>),
+          как совпадают по <Term id="spearman">рангам</Term> и насколько глубоко роют баги. Офлайн-версии:{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgePdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
             отчёт PDF
           </a>{' '}
           и{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgesXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            XLSX с формулами калибровки
+            таблица XLSX с формулами
           </a>
           .
         </p>
@@ -446,7 +446,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           <section className="ev-card ev-stack">
             <div>
               <h2 style={{ fontSize: 15.5 }}>
-                Квантификация <Term id="self-bias">Self-Bias</Term> относительно нейтрального Claude
+                Насколько судьи подыгрывают «своим» (<Term id="self-bias">Self-Bias</Term> к Claude)
               </h2>
             </div>
             <div className="ev-scroll-x">
@@ -554,7 +554,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           </div>
 
           <section className="ev-card ev-stack">
-            <h2 style={{ fontSize: 15.5 }}>Профиль найденных дефектов по критичности и атрибуции</h2>
+            <h2 style={{ fontSize: 15.5 }}>Сколько дефектов нашли судьи и кому их отнесли</h2>
             <div className="ev-scroll-x">
               {(() => {
                 const items = JUDGE_DATA.defBreakdown[slice]
@@ -706,7 +706,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       {tab === 'cases' && (
         <div className="ev-stack">
           <div className="ev-card ev-card-sm ev-between" style={{ alignItems: 'center' }}>
-            <strong style={{ fontSize: 13 }}>Фактологический аудит 8 споров судей</strong>
+            <strong style={{ fontSize: 13 }}>Разбор 8 спорных кейсов</strong>
             <div className="ev-row">
               <button
                 type="button"
@@ -742,10 +742,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 </div>
               </summary>
               <div className="ev-stack" style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--ev-border)', fontSize: 12.5 }}>
-                <p style={{ margin: 0 }}>
-                  {cs.summary} (включая <Term id="40p01">40P01</Term>, <Term id="head">HEAD</Term> и{' '}
-                  <Term id="essential-gate">essential-гейт</Term>).
-                </p>
+                <p style={{ margin: 0 }}>{cs.summary}</p>
                 <div className="ev-grid-3">
                   <div className="ev-card ev-card-sm">
                     <strong style={{ color: 'var(--ev-chart-1)' }}>Claude</strong>

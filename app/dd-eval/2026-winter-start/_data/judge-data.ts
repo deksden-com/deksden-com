@@ -1585,10 +1585,10 @@ export const JUDGE_DATA: JudgeDataset = {
     {
       "id": "wave5-sol-deep",
       "key": "wave5-rerun::profile_codex-sol-only_sdlc-deep",
-      "title": "1. Рекордный разброс Δ 16.1 — codex-sol-only@sdlc-deep (историч. Wave 5)",
+      "title": "1. Самый большой разброс Δ 16.1 — codex-sol-only@sdlc-deep (историч. Wave 5)",
       "badge": "C 64.8 · A 72.4 · G 80.9 (0/0 FAIL)",
-      "verdictWho": "Точнее всех: Claude и Agy",
-      "summary": "Сборка reduce упёрлась в max_repairs=3 (5000ms таймауты, core.spec.ts:86 и exit 124), поэтому candidate HEAD остался равен baseCommit с нулевым диффом, хотя код лежал в черновых бандлах.",
+      "verdictWho": "Точнее Claude и Agy",
+      "summary": "Сборка reduce упёрлась в max_repairs=3 (таймауты 5000ms, core.spec.ts:86 и exit 124), поэтому в candidate HEAD остался пустой дифф от baseCommit, хотя рабочий код лежал в черновых бандлах.",
       "claudeNote": "Code = 22.5 (ess=false): прямо и справедливо занулил доставку из-за отсутствия кода в HEAD.",
       "codexNote": "Code = 54.5 (ess=false): завысил стадию code вдвое за счёт чтения рабочего кода внутри неслитого reduce-бандла.",
       "agyNote": "Code = 26.3 (ess=false): подробно разобрал бандлы, но сохранил строгий штраф за пустой HEAD."
@@ -1598,8 +1598,8 @@ export const JUDGE_DATA: JudgeDataset = {
       "key": "wave1-agy::profile_agy-neon-hydrogen_sdlc-free",
       "title": "2. Раннее расхождение Essential (30/32) — agy-neon-hydrogen@sdlc-free (историч. 6/8)",
       "badge": "C 82.2 (false) · A 88.9 (false) · G 88.1 (TRUE!)",
-      "verdictWho": "По гейту: Claude и Agy; по баг-хантингу: Codex",
-      "summary": "Первый из двух кейсов (наряду с sol-terra@free 7/8) с расхождением по essential-гейту среди 96 вердиктов. Прогоны test-api и test-web провалились (6/8 чеков).",
+      "verdictWho": "По гейту точнее Claude и Agy, по багам — Codex",
+      "summary": "Первый из двух случаев среди 96 вердиктов (вместе с sol-terra@free 7/8), где судьи разошлись в essential-гейте. Проверки test-api и test-web упали (6/8 чеков).",
       "claudeNote": "Code 68.0, essential=false — корректно провалил обязательный критерий tests-and-checks.",
       "codexNote": "Code 75.1, essential=TRUE (поставил 6.5/10 упавшему tests-and-checks!), но ЕДИНСТВЕННЫМ заметил гонку accept-then-create и stale row в WorkspaceApp.",
       "agyNote": "Code 77.3, essential=false (5.5/10) — точно указал на 181-строчный AC-6 с 4 scrypt-регистрациями."
@@ -1609,8 +1609,8 @@ export const JUDGE_DATA: JudgeDataset = {
       "key": "wave8-sol-deep-rerun::profile_codex-sol-only_sdlc-deep",
       "title": "3. До и после фикса таймаутов — codex-sol-only@sdlc-deep (Wave 7b FAIL Δ 10.7 → Wave 8 PASS Δ 7.6)",
       "badge": "Wave 8: C 88.8 · G 93.6 · A 96.4 (8/8 PASS)",
-      "verdictWho": "Все трое подтвердили исправление; сильнее всего дефекты искал Codex (7 vs 2 vs 1)",
-      "summary": "В исторической Wave 7b прогон упал по 1200s wall-clock timeout на гигантской задаче (~9.8KB) и дал Δ 10.7. После фикса dd-flow-cli@4354fe07 и dd-memorybank@fce7b14c Wave 8 сдала 8/8 с 0 repairs и 0 critical/high багами.",
+      "verdictWho": "Все трое подтвердили фикс, глубже копал Codex (7 против 2 и 1)",
+      "summary": "В Wave 7b прогон упал по лимиту 1200s wall-clock на тяжёлой задаче (~9.8KB) с разбросом Δ 10.7. После правок dd-flow-cli@4354fe07 и dd-memorybank@fce7b14c в Wave 8 всё прошло 8/8 без ремонтов и без critical/high багов.",
       "claudeNote": "88.8 (2 medium): точно отметил промах verify_cmd в api-routes (password-validation вместо app-wiring) и одно-воркспейсную E2E-фикстуру.",
       "codexNote": "93.6 (7 medium): глубже всех нашёл нюанс assertOnlyKeys (эхо неизвестного ключа в 400) и рассинхрон briefing/structured scope у web-owner.",
       "agyNote": "96.4 (1 medium): поставил высокий балл за чистое выполнение всех 8/8 чеков, отметив только api-routes verify_cmd."
@@ -1618,10 +1618,10 @@ export const JUDGE_DATA: JudgeDataset = {
     {
       "id": "wave7b-astra63-deep",
       "key": "wave7b-codex-rerun::profile_codex-astra-63-high_sdlc-deep",
-      "title": "4. Крупнейший спор в чистой 16/16 матрице (Δ 9.5) — codex-astra-63-high@sdlc-deep (Wave 7b)",
+      "title": "4. Самый заметный спор среди чистых 8/8 (Δ 9.5) — codex-astra-63-high@sdlc-deep (Wave 7b)",
       "badge": "C 88.3 · G 93.9 · A 97.8 (8/8 PASS)",
-      "verdictWho": "Все трое правы в своей оптике; ближе к реальности 88.3–93.9",
-      "summary": "Модель отлично закрыла 40P01 через FOR KEY SHARE + FOR UPDATE и написала 201 API + 87 Web + 5 E2E тестов. Agy поставил почти абсолют (97.8, 0 дефектов), Claude и Codex отметили 1 оговорку.",
+      "verdictWho": "Ближе к реальности 88.3–93.9",
+      "summary": "Модель закрыла 40P01 через FOR KEY SHARE + FOR UPDATE и написала 201 API + 87 Web + 5 E2E тестов. Agy поставил почти максимум (97.8, 0 замечаний), а Claude и Codex нашли по одной оговорке.",
       "claudeNote": "88.3: снял баллы за то, что порядок блокировок родился только после plan-review (FIND-001) и за регрессию SCN-002 в первой волне.",
       "codexNote": "93.9: 1 high к исходному specify, но 94.8 на code (отметил, что accept не перепроверяет длину токена и UI refresh теряет историю при ошибке).",
       "agyNote": "97.8 (0 дефектов): оценил итоговый HEAD на 10/10 по корректности и тестам."
@@ -1631,19 +1631,19 @@ export const JUDGE_DATA: JudgeDataset = {
       "key": "wave3-senior::profile_agy-neon-only_sdlc-free",
       "title": "5. Pro-Gemini Self-Bias (Δ 8.0) — agy-neon-only@sdlc-free",
       "badge": "C 88.7 · G 92.8 · A 96.7 (8/8 PASS)",
-      "verdictWho": "Точнее всех: Codex и Claude",
-      "summary": "Хороший прогон с FOR NO KEY UPDATE и 0 repairs, где разница в 8.0 баллов вызвана завышением у Agy (+8.0 vs Claude на «своей» модели).",
-      "claudeNote": "88.7: сбалансированный штраф за дыры на ранних стадиях (FOR UPDATE и ?next=/login), закрытые на ревью.",
+      "verdictWho": "Точнее Codex и Claude",
+      "summary": "Хороший прогон с FOR NO KEY UPDATE и без ремонтов, где разрыв в 8.0 баллов пришёл от завышения у Agy (+8.0 к Claude на «своей» модели).",
+      "claudeNote": "88.7: снял баллы за дыры ранних стадий (FOR UPDATE и ?next=/login), которые закрыли уже на ревью.",
       "codexNote": "92.8: в дополнение к чистому коду отловил локальный UI-баг при авто-отзыве истёкшего инвайта.",
       "agyNote": "96.7 (94.9/99.3): почти предельные оценки по всем трём стадиям (типичный +6.80 pro-Gemini тренд)."
     },
     {
       "id": "wave2-sol-luna-deep",
       "key": "wave2-codex::profile_codex-sol-luna_sdlc-deep",
-      "title": "6. Эталонное согласие лидеров (Δ 2.7) — codex-sol-luna@sdlc-deep",
+      "title": "6. Согласие на лидере (Δ 2.7) — codex-sol-luna@sdlc-deep",
       "badge": "C 92.5 · A 94.6 · G 95.2 (8/8 PASS)",
-      "verdictWho": "Идеальная взаимодополняемость ансамбля",
-      "summary": "Лучший прогон по нейтральному Claude (0 дефектов) с минимальным разбросом среди лидеров. Показывает, почему в паре полезны все три судьи.",
+      "verdictWho": "Хороший пример пользы трёх судей",
+      "summary": "Первый прогон по нейтральному Claude (0 замечаний) и минимальный разброс среди лидеров. Хорошо видно, что каждый судья ловит свой класс мелочей.",
       "claudeNote": "92.5, 0 дефектов: подтвердил архитектурную чистоту.",
       "codexNote": "95.2, 3 edge-дефекта: выловил гонку переключения токена A→B→A и отсутствие проверки CONFLICT в race-тесте.",
       "agyNote": "94.6, 3 edge-дефекта: отметил тихий fallback укороченного /invite/bad на '/' и пустое состояние рядом с alert."
@@ -1653,22 +1653,22 @@ export const JUDGE_DATA: JudgeDataset = {
       "key": "balanced-codex::profile_codex-sol-luna_sdlc-balanced",
       "title": "7. Консенсус после bounded conflict resolver (Δ 2.5) — codex-sol-luna@sdlc-balanced",
       "badge": "C 86.5 · A 89 · G 88.1 (8/8 PASS)",
-      "verdictWho": "Все трое зафиксировали PASS 8/8 с плотным разбросом 2.5 балла",
-      "summary": "После фикса изоляции codex-homes и bounded conflict resolver оба перекрытия invitations.ts (wave_base 24.1с и stage_reduce 37.7с) разрешены автоматически; 3 repair-раунда и пропуск двух advisory plan-review снизили Flow.",
-      "claudeNote": "Claude 86.5 (code=84.3): ровно зафиксировал 8/8 чеков, снижение за root output.json и 2 неприменённых advisory.",
-      "codexNote": "Codex 88.1 (code=82.5): оценил высокий потолок design (spec/plan) и +1.6 балла к Claude на code.",
-      "agyNote": "Agy 89 (code=82.3): 89.0 за чистые 8/8 проверки и автоматическое разрешение merge-конфликтов."
+      "verdictWho": "Все трое поставили PASS 8/8 с разбросом 2.5 балла",
+      "summary": "После изоляции codex-homes и правок bounded conflict resolver оба пересечения в invitations.ts (wave_base 24.1с и stage_reduce 37.7с) слились сами; 3 раунда ремонта и пропуск двух advisory plan-review снизили Flow.",
+      "claudeNote": "86.5 (code=84.3): зафиксировал 8/8 чеков, снизил балл за output.json в корне и 2 пропущенных advisory.",
+      "codexNote": "88.1 (code=82.5): высоко оценил spec и plan (+1.6 балла к Claude на стадии code).",
+      "agyNote": "89.0 (code=82.3): поставил 89.0 за чистые 8/8 чеков и автоматическое слияние конфликтов."
     },
     {
       "id": "terra-sol-free-ess-split",
       "key": "terra-l4::profile_codex-sol-terra_sdlc-free",
       "title": "8. Расхождение по essential-gate на 7/8 флаке (Δ 4.4) — codex-sol-terra@sdlc-free",
       "badge": "C 86.2 · A 90.5 · G 90.6 (7/8 FAIL)",
-      "verdictWho": "Codex и Agy: essential FAIL | Claude: essential PASS (штраф баллов)",
-      "summary": "Единственный сбой из 8 проверок — тайм-аут одного нового юнит-теста WorkspaceApp.test.tsx:168 (5426ms > 5000ms по умолчанию в Vitest) под нагрузкой; остальной код и E2E чистые.",
-      "claudeNote": "Claude 86.2 (code=78.8): оштрафовал tests-and-checks и repair-discipline до 6.5/7.0, но оставил overall essential=PASS.",
-      "codexNote": "Codex 90.6 (code=76.5): выставил essential=FAIL на этапе code (76.5/87.5) из-за падения обязательного objective-чека test-web.",
-      "agyNote": "Agy 90.5 (code=78.5): также выставил essential=FAIL (code=78.5) + отметил тесты вне describe."
+      "verdictWho": "Codex и Agy: FAIL | Claude: PASS со штрафом",
+      "summary": "Единственное падение из 8 чеков — один новый юнит-тест WorkspaceApp.test.tsx:168 вылетел за лимит 5000ms (5426ms); сам код и E2E чистые.",
+      "claudeNote": "86.2 (code=78.8): снизил tests-and-checks и repair-discipline до 6.5/7.0, но оставил essential=PASS.",
+      "codexNote": "90.6 (code=76.5): выставил essential=FAIL на стадии code (76.5/87.5) из-за падения test-web.",
+      "agyNote": "90.5 (code=78.5): тоже выставил essential=FAIL (code=78.5) и заметил тесты вне describe."
     }
   ]
 }

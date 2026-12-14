@@ -169,7 +169,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 0
       },
-      "note": "Эталонное решение: самостоятельно применила workspace-first lock против 40P01 и clock_timestamp() после блокировки. Agy поставил 0 дефектов.",
+      "note": "Чистое решение: сама поставила workspace-first блокировку против 40P01 и clock_timestamp() после неё. У Agy 0 замечаний.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -261,7 +261,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 2,
         "mbb-yagni": 0
       },
-      "note": "Лидер у нейтрального Claude (92.5, 0 дефектов) и минимальный разброс среди топов (Δ 2.7). На code потратила всего 16.3м за счёт идеального планирования.",
+      "note": "Первая по нейтральному Claude (92.5, 0 замечаний) и самый плотный разброс среди лидеров (Δ 2.7). На стадии code уложилась в 16.3м благодаря точному плану.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -353,7 +353,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 0
       },
-      "note": "Обошла 6.2 xhigh у Claude (89.8 vs 89.5) и показала один из лучших показателей экономии uncached токенов (670k) с 0 дефектами у Agy.",
+      "note": "Обошла 6.2 xhigh у Claude (89.8 против 89.5), потратила всего 670k uncached-токенов и получила 0 дефектов от Agy.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -445,7 +445,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 0
       },
-      "note": "Отличный код (0 дефектов у Agy), plan-review закрыл инверсию блокировок 40P01, но в сумме заняла 87.2м.",
+      "note": "Чистый код (0 дефектов у Agy), plan-review закрыл встречную блокировку 40P01, но весь прогон шёл 87.2м.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -537,7 +537,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 1
       },
-      "note": "Wave 7b (с тестовой гигиеной): ни одного таймаута, закрыла 8/8 за 54.0м (на 43м быстрее ранней), получила 97.8 от Agy и 0 дефектов по коду.",
+      "note": "Wave 7b (с тестовой гигиеной): без таймаутов закрыла 8/8 за 54.0м (на 43м быстрее ранней попытки), взяла 97.8 у Agy и 0 дефектов по коду.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -629,7 +629,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 3,
         "mbb-yagni": 2
       },
-      "note": "Wave 8 (после фикса таймаутов, продления по дочерним PID и бюджета задач): чистый PASS 8/8 за 71.4м с 0 repairs, 0 ретраев и 0 critical/high багов; мелкие medium-оговорки по assertOnlyKeys и E2E-фикстуре.",
+      "note": "Wave 8 (после фикса таймаутов, продления по дочерним PID и бюджета задач): чистый PASS 8/8 за 71.4м без ремонтов, ретраев и critical/high багов; мелкие medium-замечания по assertOnlyKeys и E2E-фикстуре.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -721,7 +721,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 0
       },
-      "note": "Сильнейшая ячейка Agy по консенсусу (92.7): 0 repairs, перешла на FOR NO KEY UPDATE, чистый роутер ?next=/login -> /.",
+      "note": "Лучший консенсус среди всех прогонов Agy (92.7): 0 ремонтов, перешла на FOR NO KEY UPDATE и аккуратный редирект ?next=/login -> /.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -813,7 +813,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 0
       },
-      "note": "Быстрейший глубокий сеньор-прогон (34.4м, 0 repairs, 1.23 мин/work). Защитил ON CONFLICT и SQL now(), но оставил FOR UPDATE на workspaces.",
+      "note": "Самый быстрый сеньор-прогон в deep (34.4м, 0 ремонтов, 1.23 мин/work). Закрыла ON CONFLICT и SQL now(), но оставила FOR UPDATE на workspaces.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -905,7 +905,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 3,
         "mbb-yagni": 1
       },
-      "note": "Лучший нейтральный балл среди всех Agy-ячеек (Claude 89.4): 0 repairs, компактные 13 работ, хотя остался риск 40P01 create/accept.",
+      "note": "Высокий нейтральный балл среди Agy в sdlc-free (Claude 89.4): 0 ремонтов и всего 13 работ, но остался риск 40P01 между create и accept.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -997,7 +997,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 0
       },
-      "note": "После перепрогона Wave 7a без смены sdlc-free прошла чисто 8/8 с 0 repairs и 1.50M uncached; единственная слабость — оставлен FOR UPDATE на workspaces.",
+      "note": "После перепрогона Wave 7a без правки sdlc-free прошла 8/8 с 0 ремонтов и 1.50M uncached; единственный недочёт — остался FOR UPDATE на workspaces.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1089,7 +1089,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 3,
         "mbb-yagni": 2
       },
-      "note": "Качественный код (0 багов в 40P01 и UI), но завышенное время (109.9м) из-за создания отдельной обёртки test-postgres.",
+      "note": "Чистый код (без багов в 40P01 и UI), но растянутый прогон (109.9м) из-за отдельной обёртки test-postgres.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1181,7 +1181,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 7
       },
-      "note": "Быстрая глубокая связка (34.5м): deadlock reinvite-vs-accept отловлен и исправлен в 1 раунд reduce-fix.",
+      "note": "Быстрая глубокая связка (34.5м): гонку reinvite против accept поймала и починила за 1 раунд reduce-fix.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1273,7 +1273,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 5,
         "mbb-yagni": 4
       },
-      "note": "Минимальный разброс судей (Δ 1.2), но сильно ушла в раздувание with-test-db.ts (540 строк) и pushState вместо replaceState.",
+      "note": "Почти полное согласие судей (Δ 1.2), но раздула with-test-db.ts (540 строк) и использовала pushState вместо replaceState.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1365,7 +1365,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 1
       },
-      "note": "Рекордсмен скорости и цены среди Codex (24.4м, 650k uncached, 97k output), но пропустила отрицательные 401/404/expired API-тесты и закоммитила output.json.",
+      "note": "Самая быстрая и дешёвая в Codex (24.4м, 650k uncached, 97k output), но пропустила отрицательные API-тесты 401/404/expired и закоммитила output.json.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1457,7 +1457,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 7
       },
-      "note": "Wave 7a (dc8f84da): число работ сократилось с 42 до 28 при 0 repairs, Claude вырос до 87.5, хотя осталась забытая синхронизация .memory-bank/index.md.",
+      "note": "Wave 7a (dc8f84da): граф сжался с 42 до 28 работ при 0 ремонтов, балл Claude вырос до 87.5; осталась только несинхронизированная .memory-bank/index.md.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1549,7 +1549,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 8,
         "mbb-yagni": 14
       },
-      "note": "Классический провал планировщика у младшей модели: split ownership сломал выбор ?workspaceId=, а параллельный MBB-синк написал ложь об отсутствии E2E.",
+      "note": "Сбой планирования у младшей модели: неверное деление зон сломало ?workspaceId=, а параллельный синк Memory Bank ошибочно записал, что E2E-тестов нет.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1641,7 +1641,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 2
       },
-      "note": "Эталон sdlc-balanced: превзошла sdlc-deep по нейтральному Claude (88.8 vs 88.3) при сокращении работ на 33% (20 vs 30) и Uncached Input на 38% (887k vs 1.434M). 1 мелкий repair, 0 critical/high багов.",
+      "note": "Удачный прогон в sdlc-balanced: обошла sdlc-deep по нейтральному Claude (88.8 против 88.3), сократив работы на 33% (20 против 30) и Uncached In на 38% (887k против 1.434M). 1 мелкий ремонт, 0 critical/high багов.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1733,7 +1733,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 5,
         "mbb-yagni": 7
       },
-      "note": "Прошла 8/8 чеков и набрала 85.9 Code Outcome у Claude при -40% Uncached Input к deep (923k vs 1.531M), но потеряла Flow (79.4) из-за pickup_timeout у всех 4 ревьюеров (review-summary.json ошибочно вернул approve) и 5 раундов ремонта.",
+      "note": "Прошла 8/8 чеков и взяла 85.9 Code Outcome у Claude при −40% Uncached In к deep (923k против 1.531M), но просела в Flow (79.4) из-за pickup_timeout у 4 ревьюеров (review-summary.json ошибочно выдал approve) и 5 ремонтов.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1825,7 +1825,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 13,
         "mbb-yagni": 8
       },
-      "note": "Перепрогон на изолированном codex-homes/<runId>: медиана старта 5.9с (0 pickup_timeout, время 3.5× быстрее). Bounded conflict resolver автоматически разрешил оба пересечения в invitations.ts (wave_base 24.1с + stage_reduce 37.7с) -> 8/8 чеков, 3 repair-раунда (2 advisory plan-review по expires_at и ON CONFLICT не применены, лишний output.json).",
+      "note": "Перепрогон на изолированном codex-homes/<runId>: медиана старта 5.9с (без pickup_timeout, в 3.5 раза быстрее). Bounded conflict resolver сам развёл оба пересечения в invitations.ts (wave_base 24.1с + stage_reduce 37.7с) -> 8/8 чеков, 3 ремонта (пропущены 2 advisory по expires_at и ON CONFLICT, лишний output.json).",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -1917,7 +1917,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 5,
         "mbb-yagni": 3
       },
-      "note": "Чистый прогон с 0 repairs и всего 12 работами (-57% к deep): обошла sdlc-deep по Claude (89.5 vs 88.4) при экономии 41.6% Uncached Input (957k† vs 1.639M).",
+      "note": "Чистый прогон без ремонтов и всего с 12 работами (−57% к deep): обошла sdlc-deep по Claude (89.5 против 88.4) и сэкономила 41.6% Uncached In (957k† против 1.639M).",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -2009,7 +2009,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 6
       },
-      "note": "Лучшая оценка Claude среди всех Agy-ячеек и всех младших моделей (89.8): 0 repairs, 14 работ (-50% к deep), 8/8 чеков, +2.3 балла по Claude к sdlc-deep (87.5).",
+      "note": "Лучший балл Claude среди всех Agy-прогонов и младших моделей (89.8): 0 ремонтов, 14 работ (−50% к deep), 8/8 чеков, +2.3 балла по Claude к sdlc-deep (87.5).",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -2101,7 +2101,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 1
       },
-      "note": "#2 результат всей L4-выборки по нейтральному Claude (90.1) и #1 среди sdlc-balanced (94.1 3J): 8/8 чеков, 0 repairs, 0 дефектов у Claude и Agy, -64% Uncached In к sol-luna@deep (790k vs 2.22M), .memory-bank в rollout = 8.4% (18/215).",
+      "note": "#2 в L4 по Claude (90.1) и #1 в sdlc-balanced (94.1 в 3J): 8/8 чеков, 0 ремонтов, 0 дефектов у Claude и Agy, −64% Uncached In к sol-luna@deep (790k против 2.22M), .memory-bank в rollout = 8.4% (18/215).",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -2193,7 +2193,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 3,
         "mbb-yagni": 2
       },
-      "note": "Чистый прогон 8/8 чеков с минимальным расходом на L4 (346.5k† uncached in, 97.6% cache hit, 9 работ, 1 repair, .memory-bank = 6.3%), 1 успешный transient_retry после 240s idle. Набрал 87.0 Claude / 90.2 3J.",
+      "note": "Чистый 8/8 прогон с минимальным расходом в L4 (346.5k† uncached in, 97.6% cache hit, 9 работ, 1 ремонт, .memory-bank = 6.3%), 1 успешный transient_retry после 240s idle. 87.0 от Claude / 90.2 в 3J.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -2285,7 +2285,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 7,
         "mbb-yagni": 0
       },
-      "note": "7/8 FAIL (test-web): тест WorkspaceApp.test.tsx:168 (одноразовая ссылка + поздний ответ) превысил дефолтный 5000ms таймаут Vitest (5426ms) под нагрузкой; остальные тесты и вся архитектура/E2E чистые (Claude 86.2 PASS, Codex 90.6 FAIL, Agy 90.5 FAIL).",
+      "note": "7/8 FAIL (test-web): тест WorkspaceApp.test.tsx:168 (одноразовая ссылка и поздний ответ) вылетел за стандартный лимит Vitest 5000ms (5426ms); сам код и E2E в порядке (Claude 86.2 PASS, Codex 90.6 FAIL, Agy 90.5 FAIL).",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
@@ -2377,7 +2377,7 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 5,
         "mbb-yagni": 4
       },
-      "note": "7/8 FAIL (test-browser): все 3 новых E2E invitations.spec.ts прошли, но существующий core.spec.ts:86 не дождался Active project (5s); план не включал core.spec.ts в verify_cmd, пропустил блокировку direct-add vs accept (исправлено reduce-fix) и оставил stale-блокер в roadmap.md.",
+      "note": "7/8 FAIL (test-browser): все 3 новых E2E invitations.spec.ts прошли, но старый core.spec.ts:86 не дождался Active project (5с); в плане забыли core.spec.ts в verify_cmd, пропустили гонку direct-add против accept (починено на reduce-fix) и оставили устаревший блокер в roadmap.md.",
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,

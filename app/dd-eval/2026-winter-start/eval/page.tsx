@@ -7,10 +7,10 @@ import { buildWinterPageMetadata } from '../_lib/seo'
 export const metadata: Metadata = buildWinterPageMetadata({
   title: 'dd-eval Зима 2026: результаты L2–L4, Codex vs Agy и SDLC — Deksden',
   description:
-    'Интерактивная матрица 33 активных и 9 архивных прогонов dd-eval (L2, L3, L4): сравнение Astra 6.2/6.3, Sol+Terra, Gemini Neon/Hydrogen и потоков deep/free/balanced.',
+    'Матрица из 33 рабочих и 9 архивных прогонов dd-eval на L2–L4: Astra 6.2/6.3, Sol+Terra, Gemini Neon/Hydrogen и три схемы SDLC.',
   ogTitle: 'dd-eval Зима 2026: результаты L2–L4, Codex vs Agy и SDLC',
   ogDescription:
-    '42 прогона, 110 вердиктов, Парето токены/качество, тепловая карта 20 критериев и выгрузка в PDF / XLSX.',
+    '42 прогона, 110 вердиктов, графики токенов и времени, оценки по 20 критериям и выгрузка в PDF / XLSX.',
   routePath: DD_EVAL_WINTER_CONFIG.ROUTES.eval,
 })
 
