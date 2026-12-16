@@ -1,6 +1,5 @@
 export const DD_EVAL_WINTER_CONFIG = {
-  // Update TELEGRAM_POST_URL once the specific Telegram post URL is published.
-  TELEGRAM_POST_URL: 'https://t.me/deksden_notes',
+  TELEGRAM_POST_URL: 'https://t.me/deksden_notes/1641',
   TELEGRAM_HANDLE: '@deksden_notes',
   ROUTES: {
     base: '/dd-eval/2026-winter-start',
