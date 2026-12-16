@@ -104,7 +104,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     })
   }, [slice, vendor, flow])
 
-  const all32 = useMemo(
+  const all33 = useMemo(
     () => [...JUDGE_DATA.canonical16, ...JUDGE_DATA.historicalStress],
     []
   )
@@ -158,7 +158,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
         k: 'g' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[1],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[1],
-        desc: 'Находит вдвое больше мелких недочётов, мягче наказывает за падения (меньше Gap) и докидывает +1.9..+3.3 п. своим GPT-моделям.',
+        desc: 'Находит вдвое больше мелких недочётов, мягче наказывает за падения (меньше Gap) и докидывает +1.9..+3.2 п. своим GPT-моделям.',
       },
       {
         title: 'Agy (gemini-4-neon-xhigh)',
@@ -167,12 +167,12 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
         k: 'a' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[2],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[2],
-        desc: 'Хорошо отделяет провалы от рабочих решений (31 из 32 совпадений с Claude), но своим Gemini ставит на +2.3 п. больше.',
+        desc: 'Хорошо отделяет провалы от рабочих решений (32 из 33 совпадений с Claude), но своим Gemini ставит на +2.2 п. больше.',
       },
     ].map((item) => {
       const pv = pass.map((r) => r[item.k])
       const fv = fail.map((r) => r[item.k])
-      const av = all32.map((r) => r[item.k])
+      const av = all33.map((r) => r[item.k])
       return {
         ...item,
         passMean: mean(pv).toFixed(2),
@@ -181,7 +181,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
         gap: (mean(pv) - mean(fv)).toFixed(2),
       }
     })
-  }, [all32])
+  }, [all33])
 
   const sortedHeatmap = useMemo(() => {
     const list = runs.filter((r) => hmFilter === 'all' || r.sp >= 7.0)
@@ -207,8 +207,8 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       <section className="ev-card ev-stack">
         <div className="ev-row">
           <span className="ev-badge ev-soft-primary">3-Way Judge Meta-Eval</span>
-          <span className="ev-badge ev-soft-muted ev-badge-wrap">23 PASS + 9 FAIL = 32 ячейки (96 вердиктов)</span>
-          <span className="ev-badge ev-soft-success ev-badge-wrap">23/23 Essential согласие в PASS</span>
+          <span className="ev-badge ev-soft-muted ev-badge-wrap">24 PASS + 9 FAIL = 33 ячейки (99 вердиктов)</span>
+          <span className="ev-badge ev-soft-success ev-badge-wrap">23/24 Essential согласие в PASS (24/24 у Claude и Agy)</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
           Кто и как судил <Term id="l4">L4</Term>-матрицу: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
@@ -237,14 +237,14 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               className={`ev-pill ev-pill-compact ${slice === 'canonical16' ? 'active' : ''}`}
               onClick={() => setSlice('canonical16')}
             >
-              Чистые 23 PASS (69 вердиктов)
+              Чистые 24 PASS (72 вердикта)
             </button>
             <button
               type="button"
               className={`ev-pill ev-pill-compact ${slice === 'withHistoricalFails' ? 'active' : ''}`}
               onClick={() => setSlice('withHistoricalFails')}
             >
-              + 9 FAIL-кейсов (32 / 96 вердиктов)
+              + 9 FAIL-кейсов (33 / 99 вердиктов)
             </button>
           </div>
 
@@ -284,10 +284,10 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 <span className={`ev-badge ${a.badgeCls}`}>{a.badge}</span>
               </div>
               <div className="ev-tabular" style={{ fontSize: 12 }}>
-                23 PASS: Mean <strong>{a.passMean}</strong> · Std <strong>{a.passStd}</strong> · {a.defPass.j}
+                24 PASS: Mean <strong>{a.passMean}</strong> · Std <strong>{a.passStd}</strong> · {a.defPass.j}
               </div>
               <div className="ev-tabular" style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
-                32 (+FAIL): Mean {a.allMean} · Gap <strong>{a.gap}</strong> · {a.defAll.j}
+                33 (+FAIL): Mean {a.allMean} · Gap <strong>{a.gap}</strong> · {a.defAll.j}
               </div>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--ev-muted)' }}>{a.desc}</p>
             </div>

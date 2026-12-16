@@ -209,7 +209,7 @@ function WinterBlueprintBanner({ activePage }: { activePage: 'eval' | 'judge' })
           <strong style={{ color: 'var(--ev-fg)' }}>
             {activePage === 'eval'
               ? 'dd-eval · Зима 2026 · Изолированные ворктри L2–L4'
-              : 'dd-eval · Зима 2026 · Сравнение судей (96 вердиктов)'}
+              : 'dd-eval · Зима 2026 · Сравнение судей (99 вердиктов)'}
           </strong>{' '}
           — наведите на <span style={{ borderBottom: '1.5px dotted var(--ev-primary)' }}>подчёркнутый термин</span> (на телефоне нажмите), чтобы посмотреть определение.
         </div>

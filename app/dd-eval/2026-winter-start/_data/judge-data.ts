@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge calibration dataset (32 L4 runs = 96 verdicts)
+// Auto-generated from verified dd-eval 3-way judge calibration dataset (33 L4 runs = 99 verdicts)
 export interface JudgeRunRow {
   k: string
   l: string
@@ -841,52 +841,6 @@ export const JUDGE_DATA: JudgeDataset = {
       ]
     },
     {
-      "k": "balanced-codex::profile_codex-luna-only_sdlc-balanced",
-      "l": "codex-luna-only@sdlc-balanced",
-      "wv": "Wave Balanced (vNext)",
-      "h": "codex",
-      "fl": "sdlc-balanced",
-      "canon": true,
-      "pass": true,
-      "chk": "8/8 PASS",
-      "c": 83.3,
-      "g": 83.1,
-      "a": 85.4,
-      "cons": 83.9,
-      "sp": 2.3,
-      "cO": 85.9,
-      "cF": 79.4,
-      "gO": 81.7,
-      "gF": 85.3,
-      "aO": 87.1,
-      "aF": 82.9,
-      "cS": [
-        83.8,
-        86.5,
-        87.5
-      ],
-      "gS": [
-        77.3,
-        87.8,
-        80.1
-      ],
-      "aS": [
-        86.1,
-        84.9,
-        90.2
-      ],
-      "ess": [
-        true,
-        true,
-        true
-      ],
-      "dc": [
-        4,
-        9,
-        4
-      ]
-    },
-    {
       "k": "balanced-codex::profile_codex-sol-luna_sdlc-balanced",
       "l": "codex-sol-luna@sdlc-balanced",
       "wv": "Wave Balanced (vNext)",
@@ -1025,52 +979,6 @@ export const JUDGE_DATA: JudgeDataset = {
       ]
     },
     {
-      "k": "terra-l4::profile_codex-sol-terra_sdlc-balanced",
-      "l": "codex-sol-terra@sdlc-balanced",
-      "wv": "Wave Terra (L4)",
-      "h": "codex",
-      "fl": "sdlc-balanced",
-      "canon": true,
-      "pass": true,
-      "chk": "8/8 PASS",
-      "c": 90.1,
-      "g": 95.6,
-      "a": 96.7,
-      "cons": 94.1,
-      "sp": 6.6,
-      "cO": 89.5,
-      "cF": 91.1,
-      "gO": 93.3,
-      "gF": 99,
-      "aO": 96.4,
-      "aF": 97.2,
-      "cS": [
-        87.8,
-        91,
-        89.6
-      ],
-      "gS": [
-        89.3,
-        98,
-        92.7
-      ],
-      "aS": [
-        96,
-        97.5,
-        95.8
-      ],
-      "ess": [
-        true,
-        true,
-        true
-      ],
-      "dc": [
-        0,
-        4,
-        0
-      ]
-    },
-    {
       "k": "terra-l4::profile_codex-terra-only_sdlc-free",
       "l": "codex-terra-only@sdlc-free",
       "wv": "Wave Terra (L4)",
@@ -1114,6 +1022,144 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         4,
         2
+      ]
+    },
+    {
+      "k": "balanced-v2::profile_codex-terra-only_sdlc-balanced",
+      "l": "codex-terra-only@sdlc-balanced",
+      "wv": "Balanced v2 (d3f43e0d)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 89.6,
+      "g": 94.3,
+      "a": 95.4,
+      "cons": 93.1,
+      "sp": 5.8,
+      "cO": 89,
+      "cF": 90.6,
+      "gO": 91.2,
+      "gF": 98.9,
+      "aO": 93.8,
+      "aF": 97.8,
+      "cS": [
+        87.4,
+        90,
+        89.5
+      ],
+      "gS": [
+        89.7,
+        97,
+        86.9
+      ],
+      "aS": [
+        91.6,
+        94.5,
+        95.4
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        1,
+        3,
+        0
+      ]
+    },
+    {
+      "k": "balanced-v2::profile_codex-sol-terra_sdlc-balanced",
+      "l": "codex-sol-terra@sdlc-balanced",
+      "wv": "Balanced v2 (d3f43e0d)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 89.8,
+      "g": 92.7,
+      "a": 96.8,
+      "cons": 93.1,
+      "sp": 7,
+      "cO": 88.9,
+      "cF": 91.2,
+      "gO": 88.7,
+      "gF": 98.7,
+      "aO": 95.5,
+      "aF": 98.8,
+      "cS": [
+        87,
+        89.7,
+        90.1
+      ],
+      "gS": [
+        88.3,
+        90.3,
+        87.5
+      ],
+      "aS": [
+        95.8,
+        95.5,
+        95.1
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        2,
+        8,
+        0
+      ]
+    },
+    {
+      "k": "balanced-v2::profile_codex-luna-only_sdlc-balanced",
+      "l": "codex-luna-only@sdlc-balanced",
+      "wv": "Balanced v2 (d3f43e0d)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 85.5,
+      "g": 86.9,
+      "a": 87.8,
+      "cons": 86.7,
+      "sp": 2.3,
+      "cO": 84.7,
+      "cF": 86.6,
+      "gO": 82.6,
+      "gF": 93.3,
+      "aO": 87.1,
+      "aF": 88.9,
+      "cS": [
+        82.8,
+        85.5,
+        85.8
+      ],
+      "gS": [
+        81,
+        85.5,
+        81.4
+      ],
+      "aS": [
+        86,
+        89.3,
+        86.1
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        3,
+        9,
+        6
       ]
     }
   ],
@@ -1536,48 +1582,48 @@ export const JUDGE_DATA: JudgeDataset = {
   "defBreakdown": {
     "canonical16": [
       {
-        "j": "Claude (54 всего)",
+        "j": "Claude (56 всего)",
         "crit": 0,
         "high": 1,
-        "med": 53,
-        "attr": "Planner 37 · Worker 9 · None 8"
+        "med": 55,
+        "attr": "Planner 41 · Worker 10 · None 5"
       },
       {
-        "j": "Codex (140 всего)",
+        "j": "Codex (147 всего)",
         "crit": 0,
-        "high": 9,
-        "med": 131,
-        "attr": "Planner 85 · Worker 50 · None 5"
+        "high": 10,
+        "med": 137,
+        "attr": "Planner 89 · Worker 53 · None 5"
       },
       {
-        "j": "Agy (46 всего)",
+        "j": "Agy (48 всего)",
         "crit": 0,
         "high": 4,
-        "med": 42,
-        "attr": "Planner 31 · Worker 15 · None 0"
+        "med": 44,
+        "attr": "Planner 31 · Worker 17 · None 0"
       }
     ],
     "withHistoricalFails": [
       {
-        "j": "Claude (96 всего)",
+        "j": "Claude (98 всего)",
         "crit": 0,
         "high": 14,
-        "med": 82,
-        "attr": "Planner 61 · Worker 26 · None 9"
+        "med": 84,
+        "attr": "Planner 65 · Worker 27 · None 6"
       },
       {
-        "j": "Codex (188 всего)",
+        "j": "Codex (195 всего)",
         "crit": 2,
-        "high": 23,
-        "med": 163,
-        "attr": "Planner 110 · Worker 71 · None 7"
+        "high": 24,
+        "med": 169,
+        "attr": "Planner 114 · Worker 74 · None 7"
       },
       {
-        "j": "Agy (79 всего)",
+        "j": "Agy (81 всего)",
         "crit": 13,
         "high": 12,
-        "med": 54,
-        "attr": "Planner 47 · Worker 32 · None 0"
+        "med": 56,
+        "attr": "Planner 47 · Worker 34 · None 0"
       }
     ]
   },
@@ -1596,10 +1642,10 @@ export const JUDGE_DATA: JudgeDataset = {
     {
       "id": "wave1-nh-free",
       "key": "wave1-agy::profile_agy-neon-hydrogen_sdlc-free",
-      "title": "2. Раннее расхождение Essential (30/32) — agy-neon-hydrogen@sdlc-free (историч. 6/8)",
+      "title": "2. Раннее расхождение Essential — agy-neon-hydrogen@sdlc-free (историч. 6/8)",
       "badge": "C 82.2 (false) · A 88.9 (false) · G 88.1 (TRUE!)",
       "verdictWho": "По гейту точнее Claude и Agy, по багам — Codex",
-      "summary": "Первый из двух случаев среди 96 вердиктов (вместе с sol-terra@free 7/8), где судьи разошлись в essential-гейте. Проверки test-api и test-web упали (6/8 чеков).",
+      "summary": "Один из редких случаев (вместе с sol-terra@free 7/8 и luna-only@balanced v2), где судьи разошлись в essential-гейте. Проверки test-api и test-web упали (6/8 чеков).",
       "claudeNote": "Code 68.0, essential=false — корректно провалил обязательный критерий tests-and-checks.",
       "codexNote": "Code 75.1, essential=TRUE (поставил 6.5/10 упавшему tests-and-checks!), но ЕДИНСТВЕННЫМ заметил гонку accept-then-create и stale row в WorkspaceApp.",
       "agyNote": "Code 77.3, essential=false (5.5/10) — точно указал на 181-строчный AC-6 с 4 scrypt-регистрациями."
@@ -1635,7 +1681,7 @@ export const JUDGE_DATA: JudgeDataset = {
       "summary": "Хороший прогон с FOR NO KEY UPDATE и без ремонтов, где разрыв в 8.0 баллов пришёл от завышения у Agy (+8.0 к Claude на «своей» модели).",
       "claudeNote": "88.7: снял баллы за дыры ранних стадий (FOR UPDATE и ?next=/login), которые закрыли уже на ревью.",
       "codexNote": "92.8: в дополнение к чистому коду отловил локальный UI-баг при авто-отзыве истёкшего инвайта.",
-      "agyNote": "96.7 (94.9/99.3): почти предельные оценки по всем трём стадиям (типичный +6.80 pro-Gemini тренд)."
+      "agyNote": "96.7 (94.9/99.3): почти предельные оценки по всем трём стадиям (типичный +6.68 pro-Gemini тренд)."
     },
     {
       "id": "wave2-sol-luna-deep",
@@ -1656,7 +1702,7 @@ export const JUDGE_DATA: JudgeDataset = {
       "verdictWho": "Все трое поставили PASS 8/8 с разбросом 2.5 балла",
       "summary": "После изоляции codex-homes и правок bounded conflict resolver оба пересечения в invitations.ts (wave_base 24.1с и stage_reduce 37.7с) слились сами; 3 раунда ремонта и пропуск двух advisory plan-review снизили Flow.",
       "claudeNote": "86.5 (code=84.3): зафиксировал 8/8 чеков, снизил балл за output.json в корне и 2 пропущенных advisory.",
-      "codexNote": "88.1 (code=82.5): высоко оценил spec и plan (+1.6 балла к Claude на стадии code).",
+      "codexNote": "88.1 (code=82.5): высоко оценил spec и plan (итоговый балл выше на +1.6 к Claude: 88.1 против 86.5, при 82.5 на стадии code против 84.3).",
       "agyNote": "89.0 (code=82.3): поставил 89.0 за чистые 8/8 чеков и автоматическое слияние конфликтов."
     },
     {

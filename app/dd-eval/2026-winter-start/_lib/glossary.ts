@@ -81,7 +81,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Консенсус (3J / 1J)',
     short: 'Среднее трёх судей (Claude, Codex, Agy)',
     definition:
-      'На L4 каждый прогон оценивают три разных семейства (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon), консенсус — их среднее. На L2/L3 судил один нейтральный Claude.',
+      'На L4 и в L3 (Balanced v2) каждый прогон оценивают три разных семейства (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon), консенсус — их среднее. На L2 и ранних L3 судил один нейтральный Claude.',
   },
   outcome: {
     id: 'outcome',
@@ -193,7 +193,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. На 32 прогонах PASS+FAIL ρ держится на уровне 0.82–0.90.',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. На 33 прогонах PASS+FAIL ρ держится на уровне 0.80–0.87.',
   },
   kendall: {
     id: 'kendall',
@@ -214,14 +214,14 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Self-Bias (семейный сдвиг)',
     short: 'Надбавка моделям своего семейства',
     definition:
-      'Разница между (Судья − Claude) на «своих» моделях и на «чужих». У Agy (Gemini) она равна +2.27 п., у Codex — +1.87..+3.30 п.',
+      'Разница между (Судья − Claude) на «своих» моделях и на «чужих». У Agy (Gemini) она равна +2.15..+2.17 п., у Codex — +1.88..+3.22 п.',
   },
   'discrimination-gap': {
     id: 'discrimination-gap',
     term: 'Discrimination Gap (PASS − FAIL)',
     short: 'Разрыв между рабочими и провальными прогонами',
     definition:
-      'Разница среднего балла на 23 PASS и 9 FAIL. Чем больше Gap (16.7 у Claude, 17.1 у Agy против 10.9 у Codex), тем заметнее брак в оценках.',
+      'Разница среднего балла на 24 PASS и 9 FAIL. Чем больше Gap (16.8 у Claude, 17.3 у Agy против 11.1 у Codex), тем заметнее брак в оценках.',
   },
   pareto: {
     id: 'pareto',

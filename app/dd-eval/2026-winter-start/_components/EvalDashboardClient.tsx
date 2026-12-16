@@ -202,8 +202,8 @@ export function EvalDashboardClient({
       <section className="ev-card ev-stack">
         <div className="ev-row">
           <span className="ev-badge ev-soft-primary">Все эвалы (L2 · L3 · L4)</span>
-          <span className="ev-badge ev-soft-muted ev-badge-wrap">33 активные ячейки (+{archCount} архивных = 42)</span>
-          <span className="ev-badge ev-soft-success">110 вердиктов судей</span>
+          <span className="ev-badge ev-soft-muted ev-badge-wrap">34 активные ячейки (+{archCount} архивных = 46)</span>
+          <span className="ev-badge ev-soft-success">122 вердикта судей</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
           Зимние замеры <Term id="dd-eval">dd-eval</Term> (L2–L4): модели, упряжки{' '}
@@ -212,7 +212,7 @@ export function EvalDashboardClient({
         <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 900, fontSize: 13.5 }}>
           Проверял пайплайны на учебном full-stack проекте <Term id="dd-tasks">dd-tasks</Term> со стадией{' '}
           <Term id="hitl">HITL</Term> и гонками в БД через <Term id="for-update">FOR UPDATE</Term>. В выборке 4 прогона{' '}
-          <Term id="l2">L2</Term>, 4 прогона <Term id="l3">L3</Term> и 25 актуальных прогонов <Term id="l4">L4</Term>:
+          <Term id="l2">L2</Term>, 5 прогонов <Term id="l3">L3</Term> и 25 актуальных прогонов <Term id="l4">L4</Term>:
           Codex в режиме <Term id="shared-fork">shared-fork</Term>, Agy в режиме{' '}
           <Term id="per-work-reuse">per-work-reuse</Term>, три схемы (<Term id="sdlc-deep">deep</Term>,{' '}
           <Term id="sdlc-free">free</Term>, <Term id="sdlc-balanced">balanced</Term>) и волна на{' '}
@@ -339,7 +339,7 @@ export function EvalDashboardClient({
         {/* 5 Dynamic KPIs */}
         {!rows.length ? (
           <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-            Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (оценки Codex и Agy есть только на L4).
+            Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (оценки Codex и Agy есть на L4 и в L3 Balanced v2).
           </div>
         ) : (
           <div className="ev-grid-5">
@@ -452,8 +452,8 @@ export function EvalDashboardClient({
               <div>
                 <h2 style={{ fontSize: 15.5 }}>Сводка по уровням сложности (L2 · L3 · L4)</h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Клик по строке фильтрует дашборд. На <Term id="l2">L2</Term>/<Term id="l3">L3</Term> — 1{' '}
-                  <Term id="judge">судья</Term> (Claude), на <Term id="l4">L4</Term> — <Term id="consensus">консенсус 3 судей</Term>.
+                  Клик по строке фильтрует дашборд. На <Term id="l2">L2</Term> и ранних <Term id="l3">L3</Term> — 1{' '}
+                  <Term id="judge">судья</Term> (Claude), на <Term id="l3">L3</Term> (Balanced v2) и <Term id="l4">L4</Term> — <Term id="consensus">консенсус 3 судей</Term>.
                 </p>
               </div>
             </div>
@@ -584,7 +584,7 @@ export function EvalDashboardClient({
                   {sortedRows.map((r, idx) => {
                     const sc = getScore(r)
                     const pass = isRowPass(r)
-                    const star = r.um !== 'official' && isNum(r.unc) ? '*' : ''
+                    const star = r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && isNum(r.unc) ? '*' : ''
                     return (
                       <tr
                         key={r.k}
@@ -652,16 +652,17 @@ export function EvalDashboardClient({
           <section className="ev-grid-2">
             <div className="ev-card ev-stack">
               <h2 style={{ fontSize: 15.5 }}>
-                Главное за зиму: волна Terra и <Term id="sdlc-balanced">Balanced</Term>
+                Главное за зиму: волна Terra и <Term id="sdlc-balanced">Balanced v2</Term>
               </h2>
               <div className="ev-grid-2" style={{ gap: 10 }}>
                 <div className="ev-card ev-card-sm">
                   <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
-                    #2 на L4: codex-sol-terra@balanced
+                    Balanced v2: прорыв Terra (7/8 → 8/8)
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    <strong>90.1 от Claude / 94.1 в 3J</strong>, 8/8 чеков, 0 ремонтов и на{' '}
-                    <strong>64% меньше Uncached In</strong>, чем у <code>sol-luna@deep</code> (790k против 2.22M).
+                    После правок планирования <code>terra-only@balanced</code> выросла до{' '}
+                    <strong>89.6 от Claude / 93.1 в 3J</strong> (0 ремонтов) на L4 и взяла <strong>89.1 (#1)</strong> на L3;{' '}
+                    <code>sol-terra@balanced</code> держит <strong>89.8 / 93.1</strong> за <strong>14 работ</strong> и вдвое быстрее.
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
@@ -670,7 +671,7 @@ export function EvalDashboardClient({
                   </div>
                   <div style={{ fontSize: 12.5 }}>
                     <code>agy-hydrogen-only</code> набрала <strong>90.9</strong> на L2 и <strong>89.8</strong> на L4,
-                    уложилась в 10–14 работ и сработала на 25% быстрее Codex.
+                    уложилась в 10–14 работ и сработала быстрее среднего L4 Codex (~14%).
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
@@ -683,12 +684,11 @@ export function EvalDashboardClient({
                 </div>
                 <div className="ev-card ev-card-sm">
                   <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
-                    Два сбоя 7/8 в волне Terra
+                    Где ещё остались шероховатости
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    В <code>sol-terra@free</code> один тест Vitest вылетел за 5000ms (5426ms). В{' '}
-                    <code>terra-only@balanced</code> <code>core.spec.ts</code> поймал гонку в{' '}
-                    <code>WorkspaceApp.tsx</code>.
+                    Единственный 7/8 на L4 — таймаут Vitest (5426ms) в <code>sol-terra@free</code>. А в{' '}
+                    <code>luna-only@balanced v2</code> ремонты упали с 5 до 1 (85.5 Claude), но слабая модель нарушила non-goal с <code>409</code>.
                   </div>
                 </div>
               </div>
@@ -924,7 +924,7 @@ export function EvalDashboardClient({
                               opacity={0.88}
                             />
                             <text x={ml + Math.max(3, sw(v)) + 6} y={y + 12} fill="var(--ev-fg)" fontSize="11" fontWeight="600">
-                              {lblV}{r.um !== 'official' && tokMode !== 'cachePct' ? '*' : ''}
+                              {lblV}{r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && tokMode !== 'cachePct' ? '*' : ''}
                             </text>
                           </g>
                         )
@@ -1278,8 +1278,8 @@ export function EvalDashboardClient({
                       <tr><td>Claude / Codex / Agy</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{isNum(r.g) && isNum(r.a) ? `${r.c} / ${r.g} / ${r.a}` : `${r.c} (1J)`}</td>)}</tr>
                       <tr><td>Чеки</td>{sel.map((r) => <td key={r.k}>{fmtChk(r)}</td>)}</tr>
                       <tr><td>Время</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtDur(r.dur)}</td>)}</tr>
-                      <tr><td>Uncached Input</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.unc)}{r.um !== 'official' && isNum(r.unc) ? '*' : ''}</td>)}</tr>
-                      <tr><td>Output (Cache%)</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.out)}{r.um !== 'official' && isNum(r.out) ? '*' : ''} ({isNum(r.chp) ? `${r.chp}%` : 'n/a'})</td>)}</tr>
+                      <tr><td>Uncached Input</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.unc)}{r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && isNum(r.unc) ? '*' : ''}</td>)}</tr>
+                      <tr><td>Output (Cache%)</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.out)}{r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && isNum(r.out) ? '*' : ''} ({isNum(r.chp) ? `${r.chp}%` : 'n/a'})</td>)}</tr>
                       <tr><td>Works / Repairs</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{r.w} / {r.rep}</td>)}</tr>
                     </tbody>
                   </table>
@@ -1338,7 +1338,7 @@ export function EvalDashboardClient({
                     {isNum(r.g) && isNum(r.a) ? `3J: ${r.cons.toFixed(1)} (${r.c}/${r.g}/${r.a})` : `Claude: ${r.c.toFixed(1)}`}
                   </span>
                   <span>· {fmtDur(r.dur)}</span>
-                  <span>· {fmtK(r.unc)}{r.um !== 'official' && isNum(r.unc) ? '*' : ''} unc</span>
+                  <span>· {fmtK(r.unc)}{r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && isNum(r.unc) ? '*' : ''} unc</span>
                 </div>
               </summary>
               <div className="ev-stack" style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--ev-border)', fontSize: 12.5 }}>
