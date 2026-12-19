@@ -116,7 +116,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Uncached Input',
     short: 'Входные токены без учёта prompt-кэша',
     definition:
-      'Реально прочитанные заново токены: для Codex считаем как inputTokens − cacheReadTokens, для Agy берём inputTokens напрямую, чтобы честно сравнивать разные CLI.',
+      'Реально прочитанные заново токены: для Codex (и новых прогонов Agy в risk-audit:v2, где inputTokens включает кэш) считаем как inputTokens − cacheReadTokens. В исторических direct-прогонах Agy поле inputTokens уже приходило без кэша.',
   },
   'cache-hit': {
     id: 'cache-hit',
@@ -247,9 +247,30 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   agy: {
     id: 'agy',
     term: 'Agy (Antigravity CLI)',
-    short: 'Упряжка Google для Gemini 4 (Neon / Hydrogen)',
+    short: 'Упряжка Google для Gemini 4 (Neon / Hydrogen / Helium)',
     definition:
-      'Среда Google Antigravity. На наших прогонах почти не уходит в repair-раунды (чаще всего 0) и проходит волны в среднем за ~45 мин.',
+      'Среда Google Antigravity. На наших прогонах почти не уходит в repair-раунды (чаще всего 0) и проходит волны быстрее среднего L4 Codex.',
+  },
+  helium: {
+    id: 'helium',
+    term: 'Gemini 4 Helium',
+    short: 'Экономичный аналог Gemini 4 Hydrogen в Agy',
+    definition:
+      'Модель gemini-helium-xhigh (без -4- в ID): на L4 показала паритет по качеству с Hydrogen XHigh (86.9–87.2 vs 86.2–87.9), тратя на 30–35% меньше total токенов, но с меньшим cache hit (85–86% vs 92%).',
+  },
+  'risk-audit': {
+    id: 'risk-audit',
+    term: 'Domain Risk Audit (v2)',
+    short: 'Независимая проверка 25 рисков по 4 доменам',
+    definition:
+      'Отдельный мини-прогон аудитора (codex:gpt-6.2-sol@high) по каталогу рисков L4 (security, concurrency, frontend-ux, planning-and-verify) до судейства. Передаёт судьям факты с file:line и ловит пропуски жёстче, чем прямое судейство direct.',
+  },
+  'judging-scheme': {
+    id: 'judging-scheme',
+    term: 'Схема судейства (direct / risk-audit:v2)',
+    short: 'Версия линейки оценки в benchmarks.jsonl',
+    definition:
+      'direct — классическое судейство по рубрике и golden set без предварительного доменного аудита. risk-audit:v2 — судейство поверх 25-пунктового аудита рисков; даёт оценки примерно на 3–5 п. строже и хранится отдельно от direct.',
   },
   head: {
     id: 'head',

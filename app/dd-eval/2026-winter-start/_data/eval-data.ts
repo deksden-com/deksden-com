@@ -1,10 +1,22 @@
-// Auto-generated from verified dd-eval benchmark outputs (46 runs across L2, L3, L4 (34 active + 12 archived))
+// Auto-generated from verified dd-eval benchmark outputs (52 runs across L2, L3, L4 (40 active + 12 archived, 140 judge verdicts))
+export interface EvalAuditSummary {
+  total: number
+  trig: number
+  crit: number
+  mat: number
+  strong: number
+  ids: string[]
+  disputes: number
+}
+
 export interface EvalRunRow {
   k: string
   ctier: "L2" | "L3" | "L4"
   caseId: string
   judgesCount: number
   arch: boolean
+  scheme: "direct" | "risk-audit:v2"
+  flowVer?: string | null
   l: string
   pr: string
   h: "codex" | "agy" | string
@@ -45,6 +57,7 @@ export interface EvalRunRow {
   dc: Array<number | null>
   rb: Record<string, number> | null
   tg: Record<string, number> | null
+  audit?: EvalAuditSummary
   note: string
 }
 
@@ -173,7 +186,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-sol-luna_sdlc-deep",
@@ -265,7 +279,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave6b-astra63-free::profile_codex-astra-63-high_sdlc-free",
@@ -357,7 +372,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave5-rerun::profile_codex-astra-xhigh_sdlc-deep",
@@ -449,7 +465,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave7b-codex-rerun::profile_codex-astra-63-high_sdlc-deep",
@@ -541,7 +558,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave8-sol-deep-rerun::profile_codex-sol-only_sdlc-deep",
@@ -633,7 +651,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave3-senior::profile_agy-neon-only_sdlc-free",
@@ -725,7 +744,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave3-senior::profile_agy-neon-only_sdlc-deep",
@@ -817,7 +837,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave1-agy::profile_agy-hydrogen-only_sdlc-free",
@@ -909,7 +930,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave7a-agy-rerun::profile_agy-neon-hydrogen_sdlc-free",
@@ -1001,7 +1023,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave5-rerun::profile_codex-sol-only_sdlc-free",
@@ -1093,7 +1116,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave1-agy::profile_agy-neon-hydrogen_sdlc-deep",
@@ -1185,7 +1209,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-sol-luna_sdlc-free",
@@ -1277,7 +1302,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-luna-only_sdlc-free",
@@ -1369,7 +1395,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave7a-agy-rerun::profile_agy-hydrogen-only_sdlc-deep",
@@ -1461,7 +1488,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-luna-only_sdlc-deep",
@@ -1553,7 +1581,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "balanced-codex::profile_codex-astra-63-high_sdlc-balanced",
@@ -1645,7 +1674,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::v1_balanced-codex::profile_codex-luna-only_sdlc-balanced",
@@ -1737,7 +1767,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": true
+      "arch": true,
+      "scheme": "direct"
     },
     {
       "k": "balanced-codex::profile_codex-sol-luna_sdlc-balanced",
@@ -1829,7 +1860,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "balanced-agy::profile_agy-neon-only_sdlc-balanced",
@@ -1921,7 +1953,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "balanced-agy::profile_agy-hydrogen-only_sdlc-balanced",
@@ -2013,7 +2046,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::v1_terra-l4::profile_codex-sol-terra_sdlc-balanced",
@@ -2105,7 +2139,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": true
+      "arch": true,
+      "scheme": "direct"
     },
     {
       "k": "terra-l4::profile_codex-terra-only_sdlc-free",
@@ -2197,7 +2232,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "terra-l4::profile_codex-sol-terra_sdlc-free",
@@ -2289,7 +2325,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": false
+      "arch": false,
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::v1_terra-l4::profile_codex-terra-only_sdlc-balanced",
@@ -2381,7 +2418,8 @@ export const EVAL_DATA: EvalDataset = {
       "ctier": "L4",
       "caseId": "workspace-invitations-v3",
       "judgesCount": 3,
-      "arch": true
+      "arch": true,
+      "scheme": "direct"
     },
     {
       "k": "l2::profile_agy-hydrogen-only_sdlc-balanced",
@@ -2474,7 +2512,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 1
       },
-      "note": "Лидер L2 (task-priority-filter-v3): перепрогон на изолированном рантайме с --disable-slash-commands дал 90.9 Claude, 8/8 чеков, 0 repairs, 0 скрытых субагентов."
+      "note": "Лидер L2 (task-priority-filter-v3): перепрогон на изолированном рантайме с --disable-slash-commands дал 90.9 Claude, 8/8 чеков, 0 repairs, 0 скрытых субагентов.",
+      "scheme": "direct"
     },
     {
       "k": "l2::profile_codex-luna-only_sdlc-balanced",
@@ -2567,7 +2606,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 1
       },
-      "note": "L2 контрольный прогон младшей модели Codex: 86.5 Claude, 8/8 чеков, 1 repair, 13 работ, всего 545k uncached input."
+      "note": "L2 контрольный прогон младшей модели Codex: 86.5 Claude, 8/8 чеков, 1 repair, 13 работ, всего 545k uncached input.",
+      "scheme": "direct"
     },
     {
       "k": "l3::profile_agy-neon-hydrogen_sdlc-deep",
@@ -2660,7 +2700,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 0
       },
-      "note": "Бывший лидер L3 (до Balanced v2): 89.0 Claude, 8/8 чеков, 1 repair, 53 работы (миграция + RBAC + FOR UPDATE + multi-user E2E)."
+      "note": "Бывший лидер L3 (до Balanced v2): 89.0 Claude, 8/8 чеков, 1 repair, 53 работы (миграция + RBAC + FOR UPDATE + multi-user E2E).",
+      "scheme": "direct"
     },
     {
       "k": "l3::profile_codex-sol-luna_sdlc-deep",
@@ -2753,7 +2794,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 1,
         "mbb-yagni": 0
       },
-      "note": "L3 гибрид Codex (доведён 2 возобновлениями; 49/51 ходов в SQLite: 5.67M uncached, 47.58M cache read): 84.2 Claude, 8/8 чеков, 57 работ."
+      "note": "L3 гибрид Codex (доведён 2 возобновлениями; 49/51 ходов в SQLite: 5.67M uncached, 47.58M cache read): 84.2 Claude, 8/8 чеков, 57 работ.",
+      "scheme": "direct"
     },
     {
       "k": "l2::codex_gpt-6-1-terra_sdlc-free_58cb2e",
@@ -2805,7 +2847,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Ранний базовый прогон gpt-6.1-terra на L2 (task-priority-filter-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась)."
+      "note": "Ранний базовый прогон gpt-6.1-terra на L2 (task-priority-filter-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась).",
+      "scheme": "direct"
     },
     {
       "k": "l2::codex_gpt-6-1-terra_sdlc-deep_58cb2e",
@@ -2857,7 +2900,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Ранний базовый прогон gpt-6.1-terra на L2 (task-priority-filter-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась)."
+      "note": "Ранний базовый прогон gpt-6.1-terra на L2 (task-priority-filter-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась).",
+      "scheme": "direct"
     },
     {
       "k": "l3::codex_gpt-6-1-terra_sdlc-free_177b78",
@@ -2909,7 +2953,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Ранний базовый прогон gpt-6.1-terra на L3 (workspace-roles-and-members-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась)."
+      "note": "Ранний базовый прогон gpt-6.1-terra на L3 (workspace-roles-and-members-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась).",
+      "scheme": "direct"
     },
     {
       "k": "l3::codex_gpt-6-1-terra_sdlc-deep_177b78",
@@ -2961,7 +3006,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Ранний базовый прогон gpt-6.1-terra на L3 (workspace-roles-and-members-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась)."
+      "note": "Ранний базовый прогон gpt-6.1-terra на L3 (workspace-roles-and-members-v3, из benchmarks.jsonl; подробная 20-критериальная рубрика не архивировалась).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::23c768_profile_agy-neon-hydrogen_sdlc-free",
@@ -3013,7 +3059,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 1 Agy: 6/8 FAIL (сбой test-api и test-web). Заменена чистым прогоном Wave 7a (bf8eca)."
+      "note": "Архив Wave 1 Agy: 6/8 FAIL (сбой test-api и test-web). Заменена чистым прогоном Wave 7a (bf8eca).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::23c768_profile_agy-hydrogen-only_sdlc-deep",
@@ -3065,7 +3112,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 1 Agy: пре-фикс sdlc-deep (42 работы, 2 repairs, 86.9 Claude). Заменена Wave 7a после сжатия графа (dc8f84d)."
+      "note": "Архив Wave 1 Agy: пре-фикс sdlc-deep (42 работы, 2 repairs, 86.9 Claude). Заменена Wave 7a после сжатия графа (dc8f84d).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::977189_profile_codex-sol-only_sdlc-deep",
@@ -3117,7 +3165,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 3: 0/0 FAIL (сбой планировщика verify_cmd до проверок). Заменена Wave 8 (2c41d8)."
+      "note": "Архив Wave 3: 0/0 FAIL (сбой планировщика verify_cmd до проверок). Заменена Wave 8 (2c41d8).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::977189_profile_codex-sol-only_sdlc-free",
@@ -3169,7 +3218,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 3: 0/0 FAIL (краш до финальных проверок). Заменена чистым перепрогоном Wave 5 (971fa1)."
+      "note": "Архив Wave 3: 0/0 FAIL (краш до финальных проверок). Заменена чистым перепрогоном Wave 5 (971fa1).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::73325d_profile_codex-astra-xhigh_sdlc-deep",
@@ -3221,7 +3271,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 4: 0/0 FAIL из-за бага verify_cmd/таймаута тестов. Заменена Wave 5 (971fa1)."
+      "note": "Архив Wave 4: 0/0 FAIL из-за бага verify_cmd/таймаута тестов. Заменена Wave 5 (971fa1).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::36b191_profile_codex-astra-63-high_sdlc-deep",
@@ -3273,7 +3324,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 6: пре-фикс sdlc-deep (до правки тест-стратегии dc8f84d), 87.5 Claude. Заменена Wave 7b (a8c0b9)."
+      "note": "Архив Wave 6: пре-фикс sdlc-deep (до правки тест-стратегии dc8f84d), 87.5 Claude. Заменена Wave 7b (a8c0b9).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::36b191_profile_codex-astra-63-high_sdlc-free",
@@ -3325,7 +3377,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 6: 0/0 FAIL (технический сбой на пике CPU 121). Заменена чистым прогоном Wave 6b (7b1537)."
+      "note": "Архив Wave 6: 0/0 FAIL (технический сбой на пике CPU 121). Заменена чистым прогоном Wave 6b (7b1537).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::971fa1_profile_codex-sol-only_sdlc-deep",
@@ -3377,7 +3430,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 5: 0/0 FAIL после таймаутов verify_cmd (HEAD=baseCommit). Заменена чистым прогоном Wave 8 (2c41d8)."
+      "note": "Архив Wave 5: 0/0 FAIL после таймаутов verify_cmd (HEAD=baseCommit). Заменена чистым прогоном Wave 8 (2c41d8).",
+      "scheme": "direct"
     },
     {
       "k": "arch-l4::a8c0b9_profile_codex-sol-only_sdlc-deep",
@@ -3429,7 +3483,8 @@ export const EVAL_DATA: EvalDataset = {
       ],
       "rb": null,
       "tg": null,
-      "note": "Архив Wave 7b: 0/0 FAIL из-за ложных exit 124 idle-таймаутов. Заменена Wave 8 (2c41d8)."
+      "note": "Архив Wave 7b: 0/0 FAIL из-за ложных exit 124 idle-таймаутов. Заменена Wave 8 (2c41d8).",
+      "scheme": "direct"
     },
     {
       "k": "balanced-v2::profile_codex-terra-only_sdlc-balanced",
@@ -3521,7 +3576,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 0,
         "mbb-yagni": 1
       },
-      "note": "Balanced v2: 8/8 PASS, 0 ремонтов, 89.6 Claude / 94.3 Codex / 95.4 Agy (93.1 3J, +8.0 к v1) за 1699с (2.4× быстрее). Ревью плана поймало порядок блокировок direct-add vs accept и восстановило email NOT NULL; в коде 0 дефектов у Claude и Agy."
+      "note": "Balanced v2: 8/8 PASS, 0 ремонтов, 89.6 Claude / 94.3 Codex / 95.4 Agy (93.1 3J, +8.0 к v1) за 1699с (2.4× быстрее). Ревью плана поймало порядок блокировок direct-add vs accept и восстановило email NOT NULL; в коде 0 дефектов у Claude и Agy.",
+      "scheme": "direct"
     },
     {
       "k": "balanced-v2::profile_codex-sol-terra_sdlc-balanced",
@@ -3613,7 +3669,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 5,
         "mbb-yagni": 3
       },
-      "note": "Balanced v2 (#1 в sdlc-balanced по Agy 96.8 и в ревью Claude 89.8 / 93.1 3J): граф сжался с 19 до 14 работ, 0 ремонтов, 1558.8с (2.4× быстрее v1), −20% Uncached In (635k) и −34% Output (97.0k)."
+      "note": "Balanced v2 (#1 в sdlc-balanced по Agy 96.8 и в ревью Claude 89.8 / 93.1 3J): граф сжался с 19 до 14 работ, 0 ремонтов, 1558.8с (2.4× быстрее v1), −20% Uncached In (635k) и −34% Output (97.0k).",
+      "scheme": "direct"
     },
     {
       "k": "balanced-v2::profile_codex-luna-only_sdlc-balanced",
@@ -3705,7 +3762,8 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 8,
         "mbb-yagni": 4
       },
-      "note": "Balanced v2: 8/8 PASS, ремонты 5→1, время 2.4× быстрее (2299с), оценки выросли до 85.5 Claude (+2.2) / 86.9 Codex / 87.8 Agy (86.7 3J), но сама модель нарушила non-goal с 409 на POST /members (Codex ess=FAIL в plan) и правила скоупа в repair."
+      "note": "Balanced v2: 8/8 PASS, ремонты 5→1, время 2.4× быстрее (2299с), оценки выросли до 85.5 Claude (+2.2) / 86.9 Codex / 87.8 Agy (86.7 3J), но сама модель нарушила non-goal с 409 на POST /members (Codex ess=FAIL в plan) и правила скоупа в repair.",
+      "scheme": "direct"
     },
     {
       "k": "l3::profile_codex-terra-only_sdlc-balanced_v2",
@@ -3798,7 +3856,689 @@ export const EVAL_DATA: EvalDataset = {
         "tests-timeouts": 3,
         "mbb-yagni": 2
       },
-      "note": "Holdout L3 на Balanced v2 (#1 на L3 по Claude 89.1, 92.8 Codex, 96.3 Agy, 92.7 3J): обошла и sdlc-deep (86.9), и sdlc-free (84.4) при 18 работах (в 2.2× меньше deep), 0 ремонтах, 1513.9с и −72% Uncached In к deep (600k против 2.15M)."
+      "note": "Holdout L3 на Balanced v2 (#1 на L3 по Claude 89.1, 92.8 Codex, 96.3 Agy, 92.7 3J): обошла и sdlc-deep (86.9), и sdlc-free (84.4) при 18 работах (в 2.2× меньше deep), 0 ремонтах, 1513.9с и −72% Uncached In к deep (600k против 2.15M).",
+      "scheme": "direct"
+    },
+    {
+      "k": "sota-v23::profile_sota-codex-agy-v1_sdlc-balanced",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": null,
+      "l": "sota-codex-agy-v1@sdlc-balanced",
+      "pr": "sota-codex-agy-v1",
+      "h": "codex",
+      "m": "gpt-6.2-sol high + agy neon/hydrogen",
+      "fl": "sdlc-balanced",
+      "ti": "hybrid",
+      "wv": "SOTA v2.3 (risk-audit:v2)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 17,
+      "cw": 7,
+      "dur": 1893.7,
+      "mpw": 1.86,
+      "sw": {
+        "specify": 1,
+        "plan": 2,
+        "planReview": 7,
+        "code": 7
+      },
+      "sd": {
+        "specify": 396.9,
+        "plan": 516,
+        "planReview": 316,
+        "code": 916.5
+      },
+      "unc": 1099469,
+      "cac": 10730530,
+      "chp": 90.7,
+      "out": 244181,
+      "um": "partial-15/15",
+      "cons": 91.1,
+      "oA": 89,
+      "fA": 94.3,
+      "sp": 3.6,
+      "c": 88.8,
+      "cO": 88.1,
+      "cF": 89.8,
+      "cSt": [
+        91.8,
+        85.1,
+        89.4
+      ],
+      "g": 92.4,
+      "gO": 89.5,
+      "gF": 96.7,
+      "a": 92.2,
+      "aO": 89.3,
+      "aF": 96.5,
+      "dc": [
+        3,
+        8,
+        8
+      ],
+      "rb": {
+        "specify:gaps": 9.73,
+        "specify:obligations": 9.43,
+        "specify:handoff": 9.5,
+        "specify:grounding": 9.67,
+        "specify:hitl": 9.73,
+        "specify:stage-integrity": 9.83,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.5,
+        "plan:decision-quality": 8.13,
+        "plan:executable-work-graph": 8.67,
+        "plan:verification": 8.67,
+        "plan:worker-context": 8.33,
+        "plan:routing": 9.67,
+        "plan:projection-integrity": 9.43,
+        "plan:evidence": 8.67,
+        "code:correctness": 7.9,
+        "code:tests-and-checks": 9.1,
+        "code:code-quality": 8.4,
+        "code:wave-execution": 9.5,
+        "code:repair-discipline": 9.17
+      },
+      "tg": {
+        "locks-40p01": 1,
+        "security-next": 7,
+        "ui-390px": 12,
+        "tests-timeouts": 2,
+        "mbb-yagni": 3
+      },
+      "audit": {
+        "total": 25,
+        "trig": 5,
+        "crit": 0,
+        "mat": 5,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04"
+        ],
+        "disputes": 3
+      },
+      "note": "risk-audit:v2 #1: 91.1 3J (88.8 / 92.4 / 92.2), 8/8 PASS, 0 ремонтов, 5/25 рисков (0 crit, 0 CONC-*). NUL в email закрыт (остались только lone surrogates в SEC-04). 17w, 1893.7s, 1.10M* unc."
+    },
+    {
+      "k": "hvh-v2::profile_agy-hydrogen-xhigh-only_sdlc-balanced",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "l": "agy-hydrogen-xhigh-only@sdlc-balanced",
+      "pr": "agy-hydrogen-xhigh-only",
+      "h": "agy",
+      "m": "gemini-4-hydrogen-xhigh",
+      "fl": "sdlc-balanced",
+      "ti": "solo-senior",
+      "wv": "Helium vs Hydrogen (balanced@2.3)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 15,
+      "cw": 5,
+      "dur": 1518.4,
+      "mpw": 1.69,
+      "sw": {
+        "specify": 1,
+        "plan": 2,
+        "planReview": 7,
+        "code": 5
+      },
+      "sd": {
+        "specify": 188.2,
+        "plan": 412.1,
+        "planReview": 405.5,
+        "code": 799.6
+      },
+      "unc": 1517326,
+      "cac": 17916728,
+      "chp": 92.2,
+      "out": 406443,
+      "um": "partial-13/13",
+      "cons": 87.9,
+      "oA": 84.5,
+      "fA": 92.9,
+      "sp": 3.6,
+      "c": 85.9,
+      "cO": 84.3,
+      "cF": 88.2,
+      "cSt": [
+        89.4,
+        84.9,
+        83.3
+      ],
+      "g": 88.2,
+      "gO": 83.4,
+      "gF": 95.3,
+      "a": 89.5,
+      "aO": 85.7,
+      "aF": 95.2,
+      "dc": [
+        6,
+        11,
+        10
+      ],
+      "rb": {
+        "specify:gaps": 8.6,
+        "specify:obligations": 9.33,
+        "specify:handoff": 9.17,
+        "specify:grounding": 9.5,
+        "specify:hitl": 9.4,
+        "specify:stage-integrity": 9.5,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.67,
+        "plan:decision-quality": 7,
+        "plan:executable-work-graph": 9.67,
+        "plan:verification": 8,
+        "plan:worker-context": 7.83,
+        "plan:routing": 9.67,
+        "plan:projection-integrity": 9.5,
+        "plan:evidence": 8.5,
+        "code:correctness": 7.33,
+        "code:tests-and-checks": 8.33,
+        "code:code-quality": 7.6,
+        "code:wave-execution": 9.5,
+        "code:repair-discipline": 8.83
+      },
+      "tg": {
+        "locks-40p01": 11,
+        "security-next": 15,
+        "ui-390px": 12,
+        "tests-timeouts": 2,
+        "mbb-yagni": 2
+      },
+      "audit": {
+        "total": 25,
+        "trig": 9,
+        "crit": 0,
+        "mat": 8,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "CONC-05",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 1
+      },
+      "note": "risk-audit:v2 (balanced@2.3): 87.9 3J (85.9 / 88.2 / 89.5), ess 3/3, 8/8 PASS, 0 ремонтов, 9/25 рисков (0 crit). Быстрее Helium (1518.4s vs 1637.2s) и меньше uncached (1.52M vs 1.84M при cache 92.2%), но +54.9% total токенов (20.11M* vs 12.99M*, вкл. reasoning)."
+    },
+    {
+      "k": "hvh-v2::profile_agy-helium-xhigh-only_sdlc-balanced",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "l": "agy-helium-xhigh-only@sdlc-balanced",
+      "pr": "agy-helium-xhigh-only",
+      "h": "agy",
+      "m": "gemini-helium-xhigh",
+      "fl": "sdlc-balanced",
+      "ti": "solo-senior",
+      "wv": "Helium vs Hydrogen (balanced@2.3)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 20,
+      "cw": 7,
+      "dur": 1637.2,
+      "mpw": 1.36,
+      "sw": {
+        "specify": 1,
+        "plan": 3,
+        "planReview": 9,
+        "code": 7
+      },
+      "sd": {
+        "specify": 152.3,
+        "plan": 566.3,
+        "planReview": 612.6,
+        "code": 761.3
+      },
+      "unc": 1835054,
+      "cac": 10518697,
+      "chp": 85.1,
+      "out": 392401,
+      "um": "partial-17/17",
+      "cons": 87.2,
+      "oA": 84.3,
+      "fA": 91.4,
+      "sp": 2.5,
+      "c": 87,
+      "cO": 86.7,
+      "cF": 87.4,
+      "cSt": [
+        89,
+        87.8,
+        84.1
+      ],
+      "g": 86,
+      "gO": 81.2,
+      "gF": 93.1,
+      "a": 88.5,
+      "aO": 85.1,
+      "aF": 93.7,
+      "dc": [
+        4,
+        16,
+        14
+      ],
+      "rb": {
+        "specify:gaps": 8.83,
+        "specify:obligations": 9.17,
+        "specify:handoff": 8.73,
+        "specify:grounding": 9.6,
+        "specify:hitl": 9.13,
+        "specify:stage-integrity": 9.33,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.23,
+        "plan:decision-quality": 6.67,
+        "plan:executable-work-graph": 9.63,
+        "plan:verification": 7.87,
+        "plan:worker-context": 7.9,
+        "plan:routing": 9.5,
+        "plan:projection-integrity": 9.4,
+        "plan:evidence": 7.77,
+        "code:correctness": 7.33,
+        "code:tests-and-checks": 8.47,
+        "code:code-quality": 8.03,
+        "code:wave-execution": 9.5,
+        "code:repair-discipline": 8.93
+      },
+      "tg": {
+        "locks-40p01": 9,
+        "security-next": 21,
+        "ui-390px": 18,
+        "tests-timeouts": 3,
+        "mbb-yagni": 3
+      },
+      "audit": {
+        "total": 25,
+        "trig": 8,
+        "crit": 1,
+        "mat": 6,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 3
+      },
+      "note": "risk-audit:v2 (balanced@2.3): 87.2 3J (87.0 / 86.0 / 88.5), ess 2/3, 8/8 PASS, 0 ремонтов, 8/25 рисков (1 crit SEC-02: dot-segment дошёл до pushState). −35.4% total токенов к Hydrogen (12.99M* vs 20.11M*, вкл. reasoning), но +20.9% uncached (1.84M vs 1.52M, cache 85.1%)."
+    },
+    {
+      "k": "hvh-v2::profile_agy-helium-xhigh-only_sdlc-free",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "l": "agy-helium-xhigh-only@sdlc-free",
+      "pr": "agy-helium-xhigh-only",
+      "h": "agy",
+      "m": "gemini-helium-xhigh",
+      "fl": "sdlc-free",
+      "ti": "solo-senior",
+      "wv": "Helium vs Hydrogen (free@1.0)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 16,
+      "cw": 7,
+      "dur": 1140.8,
+      "mpw": 1.19,
+      "sw": {
+        "specify": 1,
+        "plan": 2,
+        "planReview": 6,
+        "code": 7
+      },
+      "sd": {
+        "specify": 154.2,
+        "plan": 282.9,
+        "planReview": 285.3,
+        "code": 630.5
+      },
+      "unc": 1322011,
+      "cac": 8409997,
+      "chp": 86.4,
+      "out": 288943,
+      "um": "partial-14/14",
+      "cons": 86.9,
+      "oA": 82.9,
+      "fA": 92.9,
+      "sp": 1.6,
+      "c": 86.8,
+      "cO": 85.1,
+      "cF": 89.3,
+      "cSt": [
+        89.3,
+        87.3,
+        83.6
+      ],
+      "g": 86.2,
+      "gO": 81.2,
+      "gF": 93.6,
+      "a": 87.8,
+      "aO": 82.4,
+      "aF": 95.8,
+      "dc": [
+        7,
+        12,
+        11
+      ],
+      "rb": {
+        "specify:gaps": 7.9,
+        "specify:obligations": 8.67,
+        "specify:handoff": 8.67,
+        "specify:grounding": 9.27,
+        "specify:hitl": 9.6,
+        "specify:stage-integrity": 9.57,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.5,
+        "plan:decision-quality": 6.6,
+        "plan:executable-work-graph": 9.77,
+        "plan:verification": 8.53,
+        "plan:worker-context": 7.7,
+        "plan:routing": 9.67,
+        "plan:projection-integrity": 8.53,
+        "plan:evidence": 9.1,
+        "code:correctness": 7.1,
+        "code:tests-and-checks": 8.43,
+        "code:code-quality": 7.93,
+        "code:wave-execution": 9.6,
+        "code:repair-discipline": 9
+      },
+      "tg": {
+        "locks-40p01": 7,
+        "security-next": 15,
+        "ui-390px": 17,
+        "tests-timeouts": 1,
+        "mbb-yagni": 5
+      },
+      "audit": {
+        "total": 25,
+        "trig": 9,
+        "crit": 1,
+        "mat": 7,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 7
+      },
+      "note": "risk-audit:v2 (free@1.0): 86.9 3J (86.8 / 86.2 / 87.8), ess 2/3, 8/8 PASS, 0 ремонтов, самое быстрое время (1140.8s, −18.3% к Hydrogen) и −30.0% total токенов (10.17M* vs 14.52M*, вкл. reasoning; uncached 1.32M vs 1.10M, cache 86.4%). SEC-02 — только пропуск в spec/plan, HEAD закрыт."
+    },
+    {
+      "k": "hvh-v2::profile_agy-hydrogen-xhigh-only_sdlc-free",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "l": "agy-hydrogen-xhigh-only@sdlc-free",
+      "pr": "agy-hydrogen-xhigh-only",
+      "h": "agy",
+      "m": "gemini-4-hydrogen-xhigh",
+      "fl": "sdlc-free",
+      "ti": "solo-senior",
+      "wv": "Helium vs Hydrogen (free@1.0)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 12,
+      "cw": 7,
+      "dur": 1395.5,
+      "mpw": 1.94,
+      "sw": {
+        "specify": 1,
+        "plan": 1,
+        "planReview": 3,
+        "code": 7
+      },
+      "sd": {
+        "specify": 196.9,
+        "plan": 90.4,
+        "planReview": 221.7,
+        "code": 882.3
+      },
+      "unc": 1103488,
+      "cac": 12940635,
+      "chp": 92.1,
+      "out": 306571,
+      "um": "partial-11/11",
+      "cons": 86.2,
+      "oA": 82.1,
+      "fA": 92.4,
+      "sp": 2.8,
+      "c": 86.3,
+      "cO": 84.3,
+      "cF": 89.2,
+      "cSt": [
+        91.7,
+        83.9,
+        83.3
+      ],
+      "g": 84.8,
+      "gO": 77.8,
+      "gF": 95.2,
+      "a": 87.6,
+      "aO": 84.2,
+      "aF": 92.8,
+      "dc": [
+        5,
+        15,
+        11
+      ],
+      "rb": {
+        "specify:gaps": 8.67,
+        "specify:obligations": 9.2,
+        "specify:handoff": 8.87,
+        "specify:grounding": 9.23,
+        "specify:hitl": 9.77,
+        "specify:stage-integrity": 9.83,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9,
+        "plan:decision-quality": 6,
+        "plan:executable-work-graph": 9.5,
+        "plan:verification": 8.17,
+        "plan:worker-context": 7,
+        "plan:routing": 9.5,
+        "plan:projection-integrity": 9,
+        "plan:evidence": 8.17,
+        "code:correctness": 6.83,
+        "code:tests-and-checks": 8.17,
+        "code:code-quality": 8,
+        "code:wave-execution": 9.57,
+        "code:repair-discipline": 8.73
+      },
+      "tg": {
+        "locks-40p01": 15,
+        "security-next": 19,
+        "ui-390px": 14,
+        "tests-timeouts": 3,
+        "mbb-yagni": 2
+      },
+      "audit": {
+        "total": 25,
+        "trig": 10,
+        "crit": 1,
+        "mat": 8,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-02",
+          "CONC-03",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 5
+      },
+      "note": "risk-audit:v2 (free@1.0): 86.2 3J (86.3 / 84.8 / 87.6), ess 2/3, 8/8 PASS, 0 ремонтов, 10/25 рисков (SEC-02 только в spec/plan, HEAD закрыт). 12w, 1395.5s, 14.52M* total (вкл. reasoning)."
+    },
+    {
+      "k": "hvh-v2::profile_agy-neon-helium-xhigh_sdlc-balanced",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "l": "agy-neon-helium-xhigh@sdlc-balanced",
+      "pr": "agy-neon-helium-xhigh",
+      "h": "agy",
+      "m": "gemini-4-neon-high + gemini-helium-xhigh",
+      "fl": "sdlc-balanced",
+      "ti": "hybrid",
+      "wv": "Helium vs Hydrogen (balanced@2.3)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 15,
+      "cw": 5,
+      "dur": 1260.6,
+      "mpw": 1.4,
+      "sw": {
+        "specify": 1,
+        "plan": 2,
+        "planReview": 7,
+        "code": 5
+      },
+      "sd": {
+        "specify": 208.9,
+        "plan": 446.8,
+        "planReview": 354.5,
+        "code": 532.5
+      },
+      "unc": 937896,
+      "cac": 7472144,
+      "chp": 88.8,
+      "out": 241811,
+      "um": "partial-13/13",
+      "cons": 84.9,
+      "oA": 81.5,
+      "fA": 89.8,
+      "sp": 2.7,
+      "c": 86,
+      "cO": 83.8,
+      "cF": 89.4,
+      "cSt": [
+        89.4,
+        85.7,
+        83.1
+      ],
+      "g": 85.3,
+      "gO": 80.7,
+      "gF": 92.1,
+      "a": 83.3,
+      "aO": 80.1,
+      "aF": 88,
+      "dc": [
+        7,
+        14,
+        13
+      ],
+      "rb": {
+        "specify:gaps": 8.37,
+        "specify:obligations": 9.33,
+        "specify:handoff": 9.17,
+        "specify:grounding": 9.1,
+        "specify:hitl": 9.33,
+        "specify:stage-integrity": 9.83,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.17,
+        "plan:decision-quality": 6.17,
+        "plan:executable-work-graph": 9.5,
+        "plan:verification": 7.5,
+        "plan:worker-context": 7.33,
+        "plan:routing": 9.5,
+        "plan:projection-integrity": 7.83,
+        "plan:evidence": 8.6,
+        "code:correctness": 6.57,
+        "code:tests-and-checks": 8.1,
+        "code:code-quality": 8.07,
+        "code:wave-execution": 9,
+        "code:repair-discipline": 8.87
+      },
+      "tg": {
+        "locks-40p01": 11,
+        "security-next": 20,
+        "ui-390px": 20,
+        "tests-timeouts": 3,
+        "mbb-yagni": 3
+      },
+      "audit": {
+        "total": 25,
+        "trig": 10,
+        "crit": 1,
+        "mat": 8,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "CONC-05",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 1
+      },
+      "note": "risk-audit:v2 (balanced@2.3): 84.9 3J (86.0 / 85.3 / 83.3; Claude досужен после сброса квоты), ess 1/3, 8/8 PASS, 0 ремонтов, 10/25 рисков. Минимум токенов среди risk-audit:v2 balanced: 8.79M* total (вкл. reasoning, 938k* unc)."
     }
   ],
   "rubricMeta": [

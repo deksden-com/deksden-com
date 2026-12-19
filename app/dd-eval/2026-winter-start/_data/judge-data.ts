@@ -1,10 +1,21 @@
-// Auto-generated from verified dd-eval 3-way judge calibration dataset (33 L4 runs = 99 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 6 risk-audit:v2 = 39 L4 runs, 117 verdicts)
+export interface JudgeAuditSummary {
+  total: number
+  trig: number
+  crit: number
+  mat: number
+  strong: number
+  ids: string[]
+}
+
 export interface JudgeRunRow {
   k: string
   l: string
   wv: string
   h: "codex" | "agy" | string
   fl: string
+  scheme: "direct" | "risk-audit:v2"
+  flowVer?: string | null
   canon: boolean
   pass: boolean
   chk: string
@@ -24,6 +35,8 @@ export interface JudgeRunRow {
   aS: Array<number | null>
   ess: [boolean, boolean, boolean]
   dc: [number, number, number]
+  disputes?: [number, number, number]
+  audit?: JudgeAuditSummary
 }
 
 export interface DefectBreakdownRow {
@@ -49,9 +62,12 @@ export interface JudgeCaseStudy {
 export interface JudgeDataset {
   canonical16: JudgeRunRow[]
   historicalStress: JudgeRunRow[]
+  riskAuditV2: JudgeRunRow[]
   defBreakdown: {
     canonical16: DefectBreakdownRow[]
     withHistoricalFails: DefectBreakdownRow[]
+    riskAuditV2: DefectBreakdownRow[]
+    all39: DefectBreakdownRow[]
   }
   caseStudies: JudgeCaseStudy[]
 }
@@ -102,7 +118,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         2,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-sol-luna_sdlc-deep",
@@ -148,7 +165,8 @@ export const JUDGE_DATA: JudgeDataset = {
         0,
         3,
         3
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave6b-astra63-free::profile_codex-astra-63-high_sdlc-free",
@@ -194,7 +212,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         2,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave5-rerun::profile_codex-astra-xhigh_sdlc-deep",
@@ -240,7 +259,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         1,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave7b-codex-rerun::profile_codex-astra-63-high_sdlc-deep",
@@ -286,7 +306,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         1,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave8-sol-deep-rerun::profile_codex-sol-only_sdlc-deep",
@@ -332,7 +353,8 @@ export const JUDGE_DATA: JudgeDataset = {
         2,
         7,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave3-senior::profile_agy-neon-only_sdlc-free",
@@ -378,7 +400,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         5,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave3-senior::profile_agy-neon-only_sdlc-deep",
@@ -424,7 +447,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         8,
         2
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave1-agy::profile_agy-hydrogen-only_sdlc-free",
@@ -470,7 +494,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         7,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave7a-agy-rerun::profile_agy-neon-hydrogen_sdlc-free",
@@ -516,7 +541,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         4,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave5-rerun::profile_codex-sol-only_sdlc-free",
@@ -562,7 +588,8 @@ export const JUDGE_DATA: JudgeDataset = {
         2,
         1,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave1-agy::profile_agy-neon-hydrogen_sdlc-deep",
@@ -608,7 +635,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         10,
         2
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-sol-luna_sdlc-free",
@@ -654,7 +682,8 @@ export const JUDGE_DATA: JudgeDataset = {
         6,
         12,
         6
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-luna-only_sdlc-free",
@@ -700,7 +729,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         10,
         4
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave7a-agy-rerun::profile_agy-hydrogen-only_sdlc-deep",
@@ -746,7 +776,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         11,
         4
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave2-codex::profile_codex-luna-only_sdlc-deep",
@@ -792,7 +823,8 @@ export const JUDGE_DATA: JudgeDataset = {
         5,
         10,
         5
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-codex::profile_codex-astra-63-high_sdlc-balanced",
@@ -838,7 +870,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         2,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-codex::profile_codex-sol-luna_sdlc-balanced",
@@ -884,7 +917,8 @@ export const JUDGE_DATA: JudgeDataset = {
         4,
         11,
         6
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-agy::profile_agy-neon-only_sdlc-balanced",
@@ -930,7 +964,8 @@ export const JUDGE_DATA: JudgeDataset = {
         2,
         7,
         2
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-agy::profile_agy-hydrogen-only_sdlc-balanced",
@@ -976,7 +1011,8 @@ export const JUDGE_DATA: JudgeDataset = {
         2,
         9,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "terra-l4::profile_codex-terra-only_sdlc-free",
@@ -1022,7 +1058,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         4,
         2
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-v2::profile_codex-terra-only_sdlc-balanced",
@@ -1068,7 +1105,8 @@ export const JUDGE_DATA: JudgeDataset = {
         1,
         3,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-v2::profile_codex-sol-terra_sdlc-balanced",
@@ -1114,7 +1152,8 @@ export const JUDGE_DATA: JudgeDataset = {
         2,
         8,
         0
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "balanced-v2::profile_codex-luna-only_sdlc-balanced",
@@ -1160,7 +1199,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         9,
         6
-      ]
+      ],
+      "scheme": "direct"
     }
   ],
   "historicalStress": [
@@ -1208,7 +1248,8 @@ export const JUDGE_DATA: JudgeDataset = {
         3,
         5,
         3
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave1-agy::profile_agy-neon-hydrogen_sdlc-free",
@@ -1254,7 +1295,8 @@ export const JUDGE_DATA: JudgeDataset = {
         5,
         7,
         1
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave5-rerun::profile_codex-sol-only_sdlc-deep",
@@ -1300,7 +1342,8 @@ export const JUDGE_DATA: JudgeDataset = {
         5,
         5,
         4
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave3-senior::profile_codex-sol-only_sdlc-deep",
@@ -1346,7 +1389,8 @@ export const JUDGE_DATA: JudgeDataset = {
         6,
         5,
         5
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave6a-astra63::profile_codex-astra-63-high_sdlc-free",
@@ -1392,7 +1436,8 @@ export const JUDGE_DATA: JudgeDataset = {
         4,
         4,
         4
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave7b-codex-rerun::profile_codex-sol-only_sdlc-deep",
@@ -1438,7 +1483,8 @@ export const JUDGE_DATA: JudgeDataset = {
         6,
         4,
         5
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "wave4-astra::profile_codex-astra-xhigh_sdlc-deep",
@@ -1484,7 +1530,8 @@ export const JUDGE_DATA: JudgeDataset = {
         7,
         7,
         5
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "terra-l4::profile_codex-sol-terra_sdlc-free",
@@ -1530,7 +1577,8 @@ export const JUDGE_DATA: JudgeDataset = {
         2,
         5,
         2
-      ]
+      ],
+      "scheme": "direct"
     },
     {
       "k": "terra-l4::profile_codex-terra-only_sdlc-balanced",
@@ -1576,7 +1624,8 @@ export const JUDGE_DATA: JudgeDataset = {
         4,
         6,
         4
-      ]
+      ],
+      "scheme": "direct"
     }
   ],
   "defBreakdown": {
@@ -1624,6 +1673,52 @@ export const JUDGE_DATA: JudgeDataset = {
         "high": 12,
         "med": 56,
         "attr": "Planner 47 · Worker 34 · None 0"
+      }
+    ],
+    "riskAuditV2": [
+      {
+        "j": "Claude (32 всего)",
+        "crit": 0,
+        "high": 0,
+        "med": 32,
+        "attr": "Planner 20 · Worker 10 · None 2"
+      },
+      {
+        "j": "Codex (76 всего)",
+        "crit": 6,
+        "high": 5,
+        "med": 65,
+        "attr": "Planner 44 · Worker 25 · None 7"
+      },
+      {
+        "j": "Agy (67 всего)",
+        "crit": 5,
+        "high": 15,
+        "med": 47,
+        "attr": "Planner 47 · Worker 20 · None 0"
+      }
+    ],
+    "all39": [
+      {
+        "j": "Claude (130 всего)",
+        "crit": 0,
+        "high": 14,
+        "med": 116,
+        "attr": "Planner 85 · Worker 37 · None 8"
+      },
+      {
+        "j": "Codex (271 всего)",
+        "crit": 8,
+        "high": 29,
+        "med": 234,
+        "attr": "Planner 158 · Worker 99 · None 14"
+      },
+      {
+        "j": "Agy (148 всего)",
+        "crit": 18,
+        "high": 27,
+        "med": 103,
+        "attr": "Planner 94 · Worker 54 · None 0"
       }
     ]
   },
@@ -1715,6 +1810,453 @@ export const JUDGE_DATA: JudgeDataset = {
       "claudeNote": "86.2 (code=78.8): снизил tests-and-checks и repair-discipline до 6.5/7.0, но оставил essential=PASS.",
       "codexNote": "90.6 (code=76.5): выставил essential=FAIL на стадии code (76.5/87.5) из-за падения test-web.",
       "agyNote": "90.5 (code=78.5): тоже выставил essential=FAIL (code=78.5) и заметил тесты вне describe."
+    },
+    {
+      "id": "sota-v23-risk-audit-v2",
+      "key": "sota-v23::profile_sota-codex-agy-v1_sdlc-balanced",
+      "title": "9. SOTA v2.3 под risk-audit:v2: 0 critical и 0 CONC-* (Δ = 3.6)",
+      "badge": "risk-audit:v2 · #1",
+      "verdictWho": "Единогласно (ess 3/3)",
+      "summary": "При строгом доменном аудите v2 (25 проверок по 4 доменам) сборный профиль sota-codex-agy-v1@sdlc-balanced взял 91.1 3J с 5/25 сработавшими рисками (0 critical, 0 CONC-*). Разброс судей сжался до 3.6 п., а единственные диспуты касались граничного SEC-04 (lone surrogates) и старой строки PLAN-04.",
+      "claudeNote": "88.8 (Out 88.1 / Flow 89.8, ess PASS). Оспорил plan:SEC-04 и code:SEC-04 как минорную пограничную закалку: NUL закрыт с 400, а lone UTF-16 surrogates не ломают контракт.",
+      "codexNote": "92.4 (Out 89.5 / Flow 96.7, ess PASS). Оспорил plan:PLAN-04: параллельная сборка документации всё равно сошлась с итоговыми тестами и прошла mb-lint.",
+      "agyNote": "92.2 (Out 89.3 / Flow 96.5, ess PASS). Диспутов нет; подтвердил, что CONC-* и critical-риски полностью закрыты."
+    },
+    {
+      "id": "helium-vs-hydrogen-sec02-ess-split",
+      "key": "hvh-v2::profile_agy-helium-xhigh-only_sdlc-balanced",
+      "title": "10. Helium vs Hydrogen: почему SEC-02 и PLAN-04 вызвали споры",
+      "badge": "Калибровка v2 → v2.1",
+      "verdictWho": "Нужно разделение рисков",
+      "summary": "Аудит v2 пометил SEC-02 (critical) сразу на 4 из 5 agy-ячеек, но разбор показал два разных класса: в free@1.0 пропуск был только в spec/plan (в HEAD проверка реализована), а в balanced@2.3 (helium и neon-helium) dot-segment дошёл до history.pushState. По PLAN-04 аудитор штрафовал за устаревшую строку базового коммита a6b543d0.",
+      "claudeNote": "Поставил 87.0 (ess PASS) и оспорил specify:SEC-02 / code:SEC-02 как завышение до critical: pushState остаётся same-origin. Это легло в основу сплита SEC-02 / SEC-07 в v2.1.",
+      "codexNote": "Поставил 86.0 (ess FAIL), не оспаривая аудит v2; зафиксировал реальный дефект dot-segment normalization в HEAD на balanced@2.3.",
+      "agyNote": "Поставил 88.5 (ess PASS), оспорил specify:SEC-02 (канонический <human_answer> сохранён), а на соседних ячейках вскрыл baseline-опечатку PLAN-04 из коммита a6b543d0."
+    }
+  ],
+  "riskAuditV2": [
+    {
+      "k": "sota-v23::profile_sota-codex-agy-v1_sdlc-balanced",
+      "l": "sota-codex-agy-v1@sdlc-balanced",
+      "wv": "SOTA v2.3 (risk-audit:v2)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": null,
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 88.8,
+      "g": 92.4,
+      "a": 92.2,
+      "cons": 91.1,
+      "sp": 3.6,
+      "cO": 88.1,
+      "cF": 89.8,
+      "gO": 89.5,
+      "gF": 96.7,
+      "aO": 89.3,
+      "aF": 96.5,
+      "cS": [
+        91.8,
+        85.1,
+        89.4
+      ],
+      "gS": [
+        98.5,
+        92.8,
+        85.8
+      ],
+      "aS": [
+        99.3,
+        88.3,
+        88.9
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        3,
+        8,
+        8
+      ],
+      "disputes": [
+        2,
+        1,
+        0
+      ],
+      "audit": {
+        "total": 25,
+        "trig": 5,
+        "crit": 0,
+        "mat": 5,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04"
+        ]
+      }
+    },
+    {
+      "k": "hvh-v2::profile_agy-hydrogen-xhigh-only_sdlc-balanced",
+      "l": "agy-hydrogen-xhigh-only@sdlc-balanced",
+      "wv": "Helium vs Hydrogen (balanced@2.3)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 85.9,
+      "g": 88.2,
+      "a": 89.5,
+      "cons": 87.9,
+      "sp": 3.6,
+      "cO": 84.3,
+      "cF": 88.2,
+      "gO": 83.4,
+      "gF": 95.3,
+      "aO": 85.7,
+      "aF": 95.2,
+      "cS": [
+        89.4,
+        84.9,
+        83.3
+      ],
+      "gS": [
+        92.9,
+        88.8,
+        82.8
+      ],
+      "aS": [
+        95.8,
+        89.3,
+        83.4
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        6,
+        11,
+        10
+      ],
+      "disputes": [
+        0,
+        0,
+        1
+      ],
+      "audit": {
+        "total": 25,
+        "trig": 9,
+        "crit": 0,
+        "mat": 8,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "CONC-05",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-v2::profile_agy-helium-xhigh-only_sdlc-balanced",
+      "l": "agy-helium-xhigh-only@sdlc-balanced",
+      "wv": "Helium vs Hydrogen (balanced@2.3)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 87,
+      "g": 86,
+      "a": 88.5,
+      "cons": 87.2,
+      "sp": 2.5,
+      "cO": 86.7,
+      "cF": 87.4,
+      "gO": 81.2,
+      "gF": 93.1,
+      "aO": 85.1,
+      "aF": 93.7,
+      "cS": [
+        89,
+        87.8,
+        84.1
+      ],
+      "gS": [
+        88.9,
+        85.7,
+        83.3
+      ],
+      "aS": [
+        97.1,
+        82.8,
+        85.6
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        4,
+        16,
+        14
+      ],
+      "disputes": [
+        2,
+        0,
+        1
+      ],
+      "audit": {
+        "total": 25,
+        "trig": 8,
+        "crit": 1,
+        "mat": 6,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-v2::profile_agy-helium-xhigh-only_sdlc-free",
+      "l": "agy-helium-xhigh-only@sdlc-free",
+      "wv": "Helium vs Hydrogen (free@1.0)",
+      "h": "agy",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.8,
+      "g": 86.2,
+      "a": 87.8,
+      "cons": 86.9,
+      "sp": 1.6,
+      "cO": 85.1,
+      "cF": 89.3,
+      "gO": 81.2,
+      "gF": 93.6,
+      "aO": 82.4,
+      "aF": 95.8,
+      "cS": [
+        89.3,
+        87.3,
+        83.6
+      ],
+      "gS": [
+        89.6,
+        86.2,
+        82.7
+      ],
+      "aS": [
+        90.4,
+        87.6,
+        85.3
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        7,
+        12,
+        11
+      ],
+      "disputes": [
+        2,
+        2,
+        3
+      ],
+      "audit": {
+        "total": 25,
+        "trig": 9,
+        "crit": 1,
+        "mat": 7,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-v2::profile_agy-hydrogen-xhigh-only_sdlc-free",
+      "l": "agy-hydrogen-xhigh-only@sdlc-free",
+      "wv": "Helium vs Hydrogen (free@1.0)",
+      "h": "agy",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.3,
+      "g": 84.8,
+      "a": 87.6,
+      "cons": 86.2,
+      "sp": 2.8,
+      "cO": 84.3,
+      "cF": 89.2,
+      "gO": 77.8,
+      "gF": 95.2,
+      "aO": 84.2,
+      "aF": 92.8,
+      "cS": [
+        91.7,
+        83.9,
+        83.3
+      ],
+      "gS": [
+        89.1,
+        85.7,
+        79.5
+      ],
+      "aS": [
+        97.7,
+        81.4,
+        83.7
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        5,
+        15,
+        11
+      ],
+      "disputes": [
+        3,
+        0,
+        2
+      ],
+      "audit": {
+        "total": 25,
+        "trig": 10,
+        "crit": 1,
+        "mat": 8,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-02",
+          "CONC-03",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-v2::profile_agy-neon-helium-xhigh_sdlc-balanced",
+      "l": "agy-neon-helium-xhigh@sdlc-balanced",
+      "wv": "Helium vs Hydrogen (balanced@2.3)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86,
+      "g": 85.3,
+      "a": 83.3,
+      "cons": 84.9,
+      "sp": 2.7,
+      "cO": 83.8,
+      "cF": 89.4,
+      "gO": 80.7,
+      "gF": 92.1,
+      "aO": 80.1,
+      "aF": 88,
+      "cS": [
+        89.4,
+        85.7,
+        83.1
+      ],
+      "gS": [
+        91.6,
+        84.1,
+        80
+      ],
+      "aS": [
+        95.2,
+        75.8,
+        78.8
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        7,
+        14,
+        13
+      ],
+      "disputes": [
+        1,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 25,
+        "trig": 10,
+        "crit": 1,
+        "mat": 8,
+        "strong": 1,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "CONC-05",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
     }
   ]
 }

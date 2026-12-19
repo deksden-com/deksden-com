@@ -29,7 +29,8 @@ const fmtChk = (r: EvalRunRow) => {
 }
 
 const PROFILES = [
-  { id: 'all', label: 'Все 10' },
+  { id: 'all', label: 'Все 14' },
+  { id: 'sota-codex-agy-v1', label: 'SOTA (Codex+Agy)' },
   { id: 'codex-astra-xhigh', label: 'Astra 6.2 xhigh' },
   { id: 'codex-astra-63-high', label: 'Astra 6.3 high' },
   { id: 'codex-sol-only', label: 'Sol only' },
@@ -40,6 +41,9 @@ const PROFILES = [
   { id: 'agy-neon-only', label: 'Neon only' },
   { id: 'agy-neon-hydrogen', label: 'Neon + Hydrogen' },
   { id: 'agy-hydrogen-only', label: 'Hydrogen only' },
+  { id: 'agy-helium-xhigh-only', label: 'Helium xhigh' },
+  { id: 'agy-hydrogen-xhigh-only', label: 'Hydrogen xhigh' },
+  { id: 'agy-neon-helium-xhigh', label: 'Neon + Helium xhigh' },
 ]
 
 interface EvalDashboardClientProps {
@@ -53,6 +57,7 @@ export function EvalDashboardClient({
 }: EvalDashboardClientProps) {
   const [tab, setTab] = useState<TabKey>('overview')
   const [ctier, setCtier] = useState<'all' | 'L2' | 'L3' | 'L4'>('all')
+  const [schemeFilter, setSchemeFilter] = useState<'all' | 'direct' | 'risk-audit:v2'>('all')
   const [includeArchive, setIncludeArchive] = useState(false)
   const [vendor, setVendor] = useState<'all' | 'codex' | 'agy'>('all')
   const [flow, setFlow] = useState<'all' | 'sdlc-deep' | 'sdlc-free' | 'sdlc-balanced'>('all')
@@ -84,6 +89,7 @@ export function EvalDashboardClient({
   const filterRows = (ignoreCtier = false) =>
     EVAL_DATA.canonical.filter((r) => {
       if (!includeArchive && r.arch) return false
+      if (schemeFilter !== 'all' && r.scheme !== schemeFilter) return false
       if (!ignoreCtier && ctier !== 'all' && r.ctier !== ctier) return false
       if (vendor !== 'all' && r.h !== vendor) return false
       if (flow !== 'all' && r.fl !== flow) return false
@@ -97,13 +103,13 @@ export function EvalDashboardClient({
   const rows = useMemo(
     () => filterRows(false),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ctier, includeArchive, vendor, flow, tier, profile, judge]
+    [ctier, schemeFilter, includeArchive, vendor, flow, tier, profile, judge]
   )
 
   const tierSummaryRows = useMemo(
     () => filterRows(true),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [includeArchive, vendor, flow, tier, profile, judge]
+    [schemeFilter, includeArchive, vendor, flow, tier, profile, judge]
   )
 
   const sortedRows = useMemo(() => {
@@ -123,6 +129,12 @@ export function EvalDashboardClient({
   }, [rows, sortKey, sortDir, judge])
 
   const archCount = EVAL_DATA.canonical.filter((r) => r.arch).length
+  const activeCount = EVAL_DATA.canonical.length - archCount
+  const directCount = EVAL_DATA.canonical.filter((r) => (includeArchive || !r.arch) && r.scheme === 'direct').length
+  const auditV2Count = EVAL_DATA.canonical.filter((r) => (includeArchive || !r.arch) && r.scheme === 'risk-audit:v2').length
+  const totalVerdicts = EVAL_DATA.canonical.reduce((s, r) => s + (r.judgesCount || 0), 0)
+  const activeL4Direct = EVAL_DATA.canonical.filter((r) => !r.arch && r.ctier === 'L4' && r.scheme === 'direct').length
+  const activeL4V2 = EVAL_DATA.canonical.filter((r) => !r.arch && r.ctier === 'L4' && r.scheme === 'risk-audit:v2').length
 
   const makeTipHandlers = (title: string, lines: string[]) => ({
     'data-has-tip': '1',
@@ -159,8 +171,12 @@ export function EvalDashboardClient({
       isNum(r.g) && isNum(r.a)
         ? `C/G/A: ${r.c}/${r.g}/${r.a} (Δ ${r.sp})`
         : `Claude (1J): ${r.c}`
+    const auditLine = r.audit
+      ? ` · Audit v2: ${r.audit.trig}/${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s, disp=${r.audit.disputes})`
+      : ''
     return [
       `Балл: ${isNum(sc) ? sc.toFixed(1) : 'n/a'} · ${jLine}`,
+      `Схема: ${r.scheme}${r.flowVer ? ` · flow v${r.flowVer}` : ''}${auditLine}`,
       `Чеки: ${fmtChk(r)} · Время: ${fmtDur(r.dur)} · ${r.w}w / ${r.rep}r`,
       `Uncached: ${fmtK(r.unc)} · Out: ${fmtK(r.out)} · Cache: ${isNum(r.chp) ? `${r.chp}%` : 'n/a'}`,
     ]
@@ -202,27 +218,29 @@ export function EvalDashboardClient({
       <section className="ev-card ev-stack">
         <div className="ev-row">
           <span className="ev-badge ev-soft-primary">Все эвалы (L2 · L3 · L4)</span>
-          <span className="ev-badge ev-soft-muted ev-badge-wrap">34 активные ячейки (+{archCount} архивных = 46)</span>
-          <span className="ev-badge ev-soft-success">122 вердикта судей</span>
+          <span className="ev-badge ev-soft-muted ev-badge-wrap">
+            {activeCount} активных ячеек (+{archCount} архивных = {EVAL_DATA.canonical.length})
+          </span>
+          <span className="ev-badge ev-soft-success">{totalVerdicts} вердиктов судей</span>
+          <span className="ev-badge ev-soft-warning">risk-audit:v2 ({auditV2Count} L4)</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
           Зимние замеры <Term id="dd-eval">dd-eval</Term> (L2–L4): модели, упряжки{' '}
           <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>, потоки <Term id="dd-flow">SDLC</Term>
         </h1>
-        <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 900, fontSize: 13.5 }}>
+        <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 920, fontSize: 13.5 }}>
           Проверял пайплайны на учебном full-stack проекте <Term id="dd-tasks">dd-tasks</Term> со стадией{' '}
           <Term id="hitl">HITL</Term> и гонками в БД через <Term id="for-update">FOR UPDATE</Term>. В выборке 4 прогона{' '}
-          <Term id="l2">L2</Term>, 5 прогонов <Term id="l3">L3</Term> и 25 актуальных прогонов <Term id="l4">L4</Term>:
-          Codex в режиме <Term id="shared-fork">shared-fork</Term>, Agy в режиме{' '}
-          <Term id="per-work-reuse">per-work-reuse</Term>, три схемы (<Term id="sdlc-deep">deep</Term>,{' '}
-          <Term id="sdlc-free">free</Term>, <Term id="sdlc-balanced">balanced</Term>) и волна на{' '}
-          <code>gpt-6.1-terra</code> и <code>sol+terra</code>. Если удобнее смотреть офлайн — можно скачать{' '}
+          <Term id="l2">L2</Term>, 5 прогонов <Term id="l3">L3</Term> и {activeL4Direct + activeL4V2} актуальных прогонов{' '}
+          <Term id="l4">L4</Term> ({activeL4Direct} под <code>direct</code> + {activeL4V2} под{' '}
+          <Term id="risk-audit">risk-audit:v2</Term>): сборный <code>SOTA v2.3</code> и волна{' '}
+          <Term id="helium">Gemini 4 Helium XHigh</Term> vs <code>Hydrogen XHigh</code>. Офлайн:{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
             полный PDF-отчёт
           </a>{' '}
           или{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.matrixXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            таблицу XLSX с формулами
+            таблица XLSX с формулами
           </a>
           .
         </p>
@@ -239,7 +257,7 @@ export function EvalDashboardClient({
                   className={`ev-pill ev-pill-compact ${ctier === t ? 'active' : ''}`}
                   onClick={() => setCtier(t)}
                 >
-                  {t === 'all' ? `Все (${includeArchive ? EVAL_DATA.canonical.length : EVAL_DATA.canonical.length - archCount})` : t}
+                  {t === 'all' ? `Все (${includeArchive ? EVAL_DATA.canonical.length : activeCount})` : t}
                 </button>
               ))}
               <button
@@ -249,6 +267,26 @@ export function EvalDashboardClient({
               >
                 {includeArchive ? `Архив +${archCount} вкл.` : 'Архив скрыт'}
               </button>
+              <span style={{ color: 'var(--ev-muted)' }}>|</span>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
+                <Term id="judging-scheme">Схема</Term>:
+              </span>
+              {(
+                [
+                  ['all', `Все (${directCount + auditV2Count})`],
+                  ['direct', `direct (${directCount})`],
+                  ['risk-audit:v2', `risk-audit:v2 (${auditV2Count})`],
+                ] as const
+              ).map(([sk, lbl]) => (
+                <button
+                  key={sk}
+                  type="button"
+                  className={`ev-pill ev-pill-compact ${schemeFilter === sk ? 'active' : ''}`}
+                  onClick={() => setSchemeFilter(sk)}
+                >
+                  {lbl}
+                </button>
+              ))}
             </div>
             <button
               type="button"
@@ -339,7 +377,7 @@ export function EvalDashboardClient({
         {/* 5 Dynamic KPIs */}
         {!rows.length ? (
           <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-            Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (оценки Codex и Agy есть на L4 и в L3 Balanced v2).
+            Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (оценки Codex и Agy есть на L4 и в L3 Balanced v2; волна <code>risk-audit:v2</code> — только на L4).
           </div>
         ) : (
           <div className="ev-grid-5">
@@ -545,11 +583,22 @@ export function EvalDashboardClient({
                   между <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>.
                 </div>
                 <div>
-                  <strong>Звёздочка <code>*</code> у токенов:</strong> после транзиентного ретрая{' '}
-                  <code>exit 124</code> раннер <code>dd-eval</code> обнулил <code>usage</code> в{' '}
-                  <code>report.json</code>, поэтому здесь указан минимум по завершённым ходам в{' '}
-                  <code>coordinator.sqlite</code>.
+                  <strong>Звёздочка <code>*</code> у токенов:</strong> для ранних прогонов с ретраем{' '}
+                  <code>exit 124</code> (<code>measured-X/Y</code>) — минимум по завершённым ходам в{' '}
+                  <code>coordinator.sqlite</code>; для новых прогонов <code>risk-audit:v2</code> (<code>partial-X/X</code>) — пометка{' '}
+                  <code>UsageSnapshot.completeness === &quot;partial&quot;</code> (например, <code>costUsd: null</code> или отсутствующий <code>reasoningTokens</code>; все ходы замерены).
                 </div>
+              </div>
+            )}
+            {schemeFilter === 'all' && auditV2Count > 0 && directCount > 0 && (
+              <div className="ev-card ev-card-sm ev-between" style={{ background: 'color-mix(in srgb, var(--ev-warning) 9%, transparent)', fontSize: 12, alignItems: 'center' }}>
+                <span>
+                  <strong>Внимание к сравнимости:</strong> в общей таблице смешаны <Term id="judging-scheme"><code>direct</code></Term> и более строгая линейка{' '}
+                  <Term id="risk-audit"><code>risk-audit:v2</code></Term> (обычно ниже на ~3–5 п. при том же качестве кода).
+                </span>
+                <button type="button" className="ev-pill ev-pill-compact ev-soft-warning" onClick={() => setSchemeFilter('risk-audit:v2')}>
+                  Только risk-audit:v2 ({auditV2Count})
+                </button>
               </div>
             )}
             <div className="ev-scroll-x">
@@ -617,6 +666,19 @@ export function EvalDashboardClient({
                               {r.ctier}
                             </span>
                             {r.arch && <span className="ev-badge ev-soft-error">Архив</span>}
+                            {r.scheme === 'risk-audit:v2' && (
+                              <span
+                                className="ev-badge ev-soft-warning"
+                                title={r.audit ? `Сработало рисков: ${r.audit.trig} из ${r.audit.total} (${r.audit.crit} critical / ${r.audit.mat} material / ${r.audit.strong} strong, диспутов судей: ${r.audit.disputes})` : 'Оценено поверх доменного аудита v2'}
+                              >
+                                audit v2{r.audit ? ` · ${r.audit.trig}/${r.audit.total}` : ''}
+                              </span>
+                            )}
+                            {r.flowVer && (
+                              <span className="ev-badge ev-soft-muted" title={`Семантическая версия флоу: ${r.flowVer}`}>
+                                v{r.flowVer}
+                              </span>
+                            )}
                             <strong>{r.l}</strong>
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>{r.wv} · {r.m}</div>
@@ -682,8 +744,19 @@ export function EvalDashboardClient({
                     проходит быстрее на 33 минуты.
                   </div>
                 </div>
-                <div className="ev-card ev-card-sm">
+                <div className="ev-card ev-card-sm" style={{ gridColumn: '1 / -1' }}>
                   <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
+                    Новая волна risk-audit:v2 (SOTA v2.3 &amp; Helium XHigh)
+                  </div>
+                  <div style={{ fontSize: 12.5 }}>
+                    <code>sota-v23</code> взял <strong>91.1 3J</strong> (<strong>5/25</strong> рисков, <strong>0 crit</strong>, <strong>0 CONC-*</strong>).{' '}
+                    <Term id="helium">Helium XHigh</Term> сравнялся с <code>Hydrogen XHigh</code> (86.9–87.2 vs 86.2–87.9), тратя на{' '}
+                    <strong>30–35% меньше total токенов</strong> (включая reasoning: 12.99M vs 20.11M на <code>balanced@2.3</code>; 10.17M / 1140.8s vs 14.52M / 1395.5s на <code>free@1.0</code>), но с более высоким uncached (+20%, cache 85–86% vs 92%);{' '}
+                    <code>neon+helium</code> дал минимум среди <code>risk-audit:v2</code> balanced (<strong>8.79M*</strong> total, 938k* unc).
+                  </div>
+                </div>
+                <div className="ev-card ev-card-sm">
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>
                     Где ещё остались шероховатости
                   </div>
                   <div style={{ fontSize: 12.5 }}>
@@ -1053,11 +1126,11 @@ export function EvalDashboardClient({
                         <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
                           <circle cx={cx} cy={cy} r={12} fill="transparent" />
                           {r.fl === 'sdlc-deep' ? (
-                            <rect x={cx - 5.5} y={cy - 5.5} width={11} height={11} rx={2} fill={col} stroke="var(--ev-card)" strokeWidth="1.5" />
+                            <rect x={cx - 5.5} y={cy - 5.5} width={11} height={11} rx={2} fill={col} stroke={r.scheme === 'risk-audit:v2' ? 'var(--ev-warning)' : 'var(--ev-card)'} strokeWidth={r.scheme === 'risk-audit:v2' ? 2.2 : 1.5} />
                           ) : r.fl === 'sdlc-balanced' ? (
-                            <polygon points={`${cx},${cy - 7} ${cx + 7},${cy} ${cx},${cy + 7} ${cx - 7},${cy}`} fill={col} stroke="var(--ev-card)" strokeWidth="1.5" />
+                            <polygon points={`${cx},${cy - 7} ${cx + 7},${cy} ${cx},${cy + 7} ${cx - 7},${cy}`} fill={col} stroke={r.scheme === 'risk-audit:v2' ? 'var(--ev-warning)' : 'var(--ev-card)'} strokeWidth={r.scheme === 'risk-audit:v2' ? 2.2 : 1.5} />
                           ) : (
-                            <circle cx={cx} cy={cy} r={6} fill={col} stroke="var(--ev-card)" strokeWidth="1.5" />
+                            <circle cx={cx} cy={cy} r={6} fill={col} stroke={r.scheme === 'risk-audit:v2' ? 'var(--ev-warning)' : 'var(--ev-card)'} strokeWidth={r.scheme === 'risk-audit:v2' ? 2.2 : 1.5} />
                           )}
                           {(yv >= 92 || yv <= 75) && (
                             <text
@@ -1074,7 +1147,7 @@ export function EvalDashboardClient({
                       )
                     })}
                     <text x={w - mr} y={mt + 12} textAnchor="end" fill="var(--ev-muted)" fontSize="11">
-                      ■ deep · ◆ balanced · ● free · Синий = Codex · Зелёный = Agy
+                      ■ deep · ◆ balanced · ● free · Синий = Codex · Зелёный = Agy · Оранжевый контур = risk-audit:v2
                     </text>
                   </svg>
                 )
@@ -1093,6 +1166,7 @@ export function EvalDashboardClient({
                 <h2 style={{ fontSize: 15.5 }}>1. Тепловая карта 20 критериев качества (Specify · Plan · Code)</h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
                   Доступна для {rows.filter((r) => r.rb).length} из {rows.length} отфильтрованных ячеек.
+                  {schemeFilter === 'all' && auditV2Count > 0 && directCount > 0 && ' В сводных группах усреднены direct и более строгий risk-audit:v2.'}
                 </p>
               </div>
               <div className="ev-row">
@@ -1274,6 +1348,8 @@ export function EvalDashboardClient({
                     </thead>
                     <tbody>
                       <tr><td>Кейс / Уровень</td>{sel.map((r) => <td key={r.k}>{r.ctier} ({r.caseId})</td>)}</tr>
+                      <tr><td>Схема судейства</td>{sel.map((r) => <td key={r.k}><code>{r.scheme}</code>{r.flowVer ? ` · v${r.flowVer}` : ''}</td>)}</tr>
+                      <tr><td>Audit v2 (риски)</td>{sel.map((r) => <td key={r.k}>{r.audit ? `${r.audit.trig}/${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s, disp ${r.audit.disputes})` : '—'}</td>)}</tr>
                       <tr><td>Балл (текущий судья)</td>{sel.map((r) => <td key={r.k} className="ev-tabular" style={{ fontWeight: 700 }}>{getScore(r)?.toFixed(1) ?? r.c}</td>)}</tr>
                       <tr><td>Claude / Codex / Agy</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{isNum(r.g) && isNum(r.a) ? `${r.c} / ${r.g} / ${r.a}` : `${r.c} (1J)`}</td>)}</tr>
                       <tr><td>Чеки</td>{sel.map((r) => <td key={r.k}>{fmtChk(r)}</td>)}</tr>
@@ -1330,6 +1406,12 @@ export function EvalDashboardClient({
                     {r.ctier}
                   </span>
                   {r.arch && <span className="ev-badge ev-soft-error">Архив</span>}
+                  {r.scheme === 'risk-audit:v2' && (
+                    <span className="ev-badge ev-soft-warning">
+                      audit v2{r.audit ? ` · ${r.audit.trig}/${r.audit.total}` : ''}
+                    </span>
+                  )}
+                  {r.flowVer && <span className="ev-badge ev-soft-muted">v{r.flowVer}</span>}
                   <strong style={{ fontSize: 13 }}>{r.l}</strong>
                   <span className={`ev-badge ${isRowPass(r) ? 'ev-soft-success' : 'ev-soft-error'}`}>{fmtChk(r)}</span>
                 </div>
@@ -1361,6 +1443,16 @@ export function EvalDashboardClient({
                     <strong>{r.w}w · {r.rep}r · Cache {isNum(r.chp) ? `${r.chp}%` : 'n/a'}</strong>
                   </div>
                 </div>
+                {r.audit && (
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12 }}>
+                    <strong>Risk Audit v2:</strong> {r.audit.trig}/{r.audit.total} triggered ({r.audit.crit} critical / {r.audit.mat} material / {r.audit.strong} strong), диспутов судей: {r.audit.disputes}
+                    {r.audit.ids.length > 0 && (
+                      <div style={{ marginTop: 4, color: 'var(--ev-muted)' }}>
+                        Риски: {r.audit.ids.map((id) => <code key={id} style={{ marginRight: 5 }}>{id}</code>)}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </details>
           ))}

@@ -8,7 +8,7 @@ import { HoverTooltip, type TooltipState } from './HoverTooltip'
 import { Term } from './Term'
 
 type TabKey = 'calibration' | 'correlations' | 'heatmap' | 'cases'
-type SliceKey = 'canonical16' | 'withHistoricalFails'
+type SliceKey = 'canonical16' | 'withHistoricalFails' | 'riskAuditV2' | 'all39'
 
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0)
 const median = (a: number[]) => {
@@ -96,7 +96,11 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     const base =
       slice === 'canonical16'
         ? JUDGE_DATA.canonical16
-        : [...JUDGE_DATA.canonical16, ...JUDGE_DATA.historicalStress]
+        : slice === 'withHistoricalFails'
+          ? [...JUDGE_DATA.canonical16, ...JUDGE_DATA.historicalStress]
+          : slice === 'riskAuditV2'
+            ? JUDGE_DATA.riskAuditV2
+            : [...JUDGE_DATA.canonical16, ...JUDGE_DATA.historicalStress, ...JUDGE_DATA.riskAuditV2]
     return base.filter((r) => {
       if (vendor !== 'all' && r.h !== vendor) return false
       if (flow !== 'all' && r.fl !== flow) return false
@@ -108,6 +112,8 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     () => [...JUDGE_DATA.canonical16, ...JUDGE_DATA.historicalStress],
     []
   )
+  const v2Count = JUDGE_DATA.riskAuditV2.length
+  const totalL4Count = all33.length + v2Count
 
   const makeTipHandlers = (title: string, lines: string[]) => ({
     'data-has-tip': '1',
@@ -207,17 +213,20 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       <section className="ev-card ev-stack">
         <div className="ev-row">
           <span className="ev-badge ev-soft-primary">3-Way Judge Meta-Eval</span>
-          <span className="ev-badge ev-soft-muted ev-badge-wrap">24 PASS + 9 FAIL = 33 ячейки (99 вердиктов)</span>
-          <span className="ev-badge ev-soft-success ev-badge-wrap">23/24 Essential согласие в PASS (24/24 у Claude и Agy)</span>
+          <span className="ev-badge ev-soft-muted ev-badge-wrap">
+            {JUDGE_DATA.canonical16.length} direct PASS + {JUDGE_DATA.historicalStress.length} FAIL + {v2Count} risk-audit:v2 = {totalL4Count} ({totalL4Count * 3} вердиктов)
+          </span>
+          <span className="ev-badge ev-soft-success ev-badge-wrap">23/24 Essential согласие в direct PASS (24/24 у Claude и Agy)</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
           Кто и как судил <Term id="l4">L4</Term>-матрицу: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
         </h1>
-        <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 900, fontSize: 13.5 }}>
+        <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 920, fontSize: 13.5 }}>
           Сравниваю трёх <Term id="judge">LLM-судей</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code> и{' '}
-          <code>agy:gemini-4-neon-xhigh</code>): как они разделяют{' '}
+          <code>agy:gemini-4-neon-xhigh</code>) на базовом срезе <Term id="judging-scheme"><code>direct</code></Term> (33 прогона) и новой волне{' '}
+          <Term id="risk-audit"><code>risk-audit:v2</code></Term> ({v2Count} прогонов, {v2Count * 3} вердиктов): как разделяют{' '}
           <Term id="discrimination-gap">PASS и FAIL</Term>, сколько накидывают «своим» (<Term id="self-bias">Self-Bias</Term>),
-          как совпадают по <Term id="spearman">рангам</Term> и насколько глубоко роют баги. Офлайн-версии:{' '}
+          как совпадают по <Term id="spearman">рангам</Term> и где спорят с аудитором. Офлайн-версии:{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgePdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
             отчёт PDF
           </a>{' '}
@@ -237,14 +246,28 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               className={`ev-pill ev-pill-compact ${slice === 'canonical16' ? 'active' : ''}`}
               onClick={() => setSlice('canonical16')}
             >
-              Чистые 24 PASS (72 вердикта)
+              direct · 24 PASS (72)
             </button>
             <button
               type="button"
               className={`ev-pill ev-pill-compact ${slice === 'withHistoricalFails' ? 'active' : ''}`}
               onClick={() => setSlice('withHistoricalFails')}
             >
-              + 9 FAIL-кейсов (33 / 99 вердиктов)
+              direct · +9 FAIL (33 / 99)
+            </button>
+            <button
+              type="button"
+              className={`ev-pill ev-pill-compact ${slice === 'riskAuditV2' ? 'active' : ''}`}
+              onClick={() => setSlice('riskAuditV2')}
+            >
+              risk-audit:v2 · {v2Count} L4 ({v2Count * 3})
+            </button>
+            <button
+              type="button"
+              className={`ev-pill ev-pill-compact ${slice === 'all39' ? 'active' : ''}`}
+              onClick={() => setSlice('all39')}
+            >
+              Все {totalL4Count} ({totalL4Count * 3})
             </button>
           </div>
 
@@ -284,10 +307,10 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 <span className={`ev-badge ${a.badgeCls}`}>{a.badge}</span>
               </div>
               <div className="ev-tabular" style={{ fontSize: 12 }}>
-                24 PASS: Mean <strong>{a.passMean}</strong> · Std <strong>{a.passStd}</strong> · {a.defPass.j}
+                direct 24 PASS: Mean <strong>{a.passMean}</strong> · Std <strong>{a.passStd}</strong> · {a.defPass.j}
               </div>
               <div className="ev-tabular" style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
-                33 (+FAIL): Mean {a.allMean} · Gap <strong>{a.gap}</strong> · {a.defAll.j}
+                direct 33 (+FAIL): Mean {a.allMean} · Gap <strong>{a.gap}</strong> · {a.defAll.j}
               </div>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--ev-muted)' }}>{a.desc}</p>
             </div>
@@ -302,7 +325,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
             ['calibration', '1. Калибровка и Self-Bias'],
             ['correlations', '2. Корреляции и дефекты'],
             ['heatmap', '3. Тепловая карта оценок'],
-            ['cases', '4. Разбор 8 споров судей'],
+            ['cases', `4. Разбор ${JUDGE_DATA.caseStudies.length} споров судей`],
           ] as Array<[TabKey, string]>
         ).map(([k, lbl]) => (
           <button
@@ -337,9 +360,19 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               <div className="ev-help-box">
                 <div>
                   <Term id="discrimination-gap">Gap (PASS−FAIL)</Term> показывает запас отделения успешных (8/8) прогонов от
-                  сбойных. Переключите выборку вверху на <code>+ 9 FAIL-кейсов</code>, чтобы увидеть реальный Gap и{' '}
+                  сбойных. Переключите выборку вверху на <code>direct · +9 FAIL (33 / 99)</code>, чтобы увидеть реальный Gap и{' '}
                   <Term id="spearman">Spearman ρ</Term>.
                 </div>
+              </div>
+            )}
+            {slice === 'all39' && (
+              <div className="ev-card ev-card-sm ev-between" style={{ background: 'color-mix(in srgb, var(--ev-warning) 9%, transparent)', fontSize: 12, alignItems: 'center' }}>
+                <span>
+                  <strong>Парадокс Симпсона:</strong> <code>risk-audit:v2</code> состоит из 5 Agy / 1 Codex (0 FAIL), а <code>direct</code> — из 9 Agy / 24 Codex (9 FAIL). Смешивание искажает средние «На Agy / На Codex» и Self-Bias — смотрите их отдельно по схемам.
+                </span>
+                <button type="button" className="ev-pill ev-pill-compact ev-soft-warning" onClick={() => setSlice('riskAuditV2')}>
+                  Только risk-audit:v2 ({v2Count})
+                </button>
               </div>
             )}
 
@@ -664,9 +697,25 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                       <td>
                         <div className="ev-row" style={{ gap: 5 }}>
                           <strong>{r.l}</strong>
+                          {r.scheme === 'risk-audit:v2' && (
+                            <span
+                              className="ev-badge ev-soft-warning"
+                              title={r.audit ? `Сработало рисков: ${r.audit.trig} из ${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s)` : 'Оценено поверх доменного аудита v2'}
+                            >
+                              audit v2{r.audit ? ` · ${r.audit.trig}/${r.audit.total}` : ''}
+                            </span>
+                          )}
                           {csMatch && <span className="ev-badge ev-soft-primary">Разбор ↗</span>}
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>{r.wv}</div>
+                        <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>
+                          {r.wv}
+                          {r.flowVer ? ` · v${r.flowVer}` : ''}
+                          {r.disputes ? (
+                            <span title="Число диспутов судей (Claude / Codex / Agy) по находкам аудита v2">
+                              {` · disp ${r.disputes.join('/')}`}
+                            </span>
+                          ) : ''}
+                        </div>
                       </td>
                       <td className="ev-tabular">{r.chk}</td>
                       <td style={{ textAlign: 'center' }}>
@@ -706,7 +755,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       {tab === 'cases' && (
         <div className="ev-stack">
           <div className="ev-card ev-card-sm ev-between" style={{ alignItems: 'center' }}>
-            <strong style={{ fontSize: 13 }}>Разбор 8 спорных кейсов</strong>
+            <strong style={{ fontSize: 13 }}>Разбор {JUDGE_DATA.caseStudies.length} спорных кейсов</strong>
             <div className="ev-row">
               <button
                 type="button"
