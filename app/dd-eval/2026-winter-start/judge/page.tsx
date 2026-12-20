@@ -7,10 +7,10 @@ import { buildWinterPageMetadata } from '../_lib/seo'
 export const metadata: Metadata = buildWinterPageMetadata({
   title: 'dd-eval Зима 2026: мета-эвал судей (Claude vs Codex vs Agy) — Deksden',
   description:
-    'Как три судьи (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon) оценили 39 прогонов L4 (33 direct + 6 risk-audit:v2 = 117 вердиктов): строгость, Self-Bias, корреляции и разбор 10 споров.',
-  ogTitle: 'dd-eval Зима 2026: кто и как судил матрицу (117 вердиктов)',
+    'Как три судьи (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon) оценили 57 троек L2–L4 (33 direct + 6 v2 + 10 v2.1 + 8 v1 = 171 вердикт): калибровка, Self-Bias, корреляции и разбор 13 споров.',
+  ogTitle: 'dd-eval Зима 2026: кто и как судил матрицу (171 вердикт)',
   ogDescription:
-    'Сравнение оценок Claude, Codex gpt-6.2-sol и Agy gemini-4-neon на задачах L4 (direct и risk-audit:v2) + выгрузка PDF / XLSX.',
+    'Сравнение оценок Claude, Codex gpt-6.2-sol и Agy gemini-4-neon на задачах L2–L4 (direct, v1, v2 и v2.1) + выгрузка PDF / XLSX.',
   routePath: DD_EVAL_WINTER_CONFIG.ROUTES.judge,
 })
 

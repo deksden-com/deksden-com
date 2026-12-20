@@ -81,7 +81,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Консенсус (3J / 1J)',
     short: 'Среднее трёх судей (Claude, Codex, Agy)',
     definition:
-      'На L4 и в L3 (Balanced v2) каждый прогон оценивают три разных семейства (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon), консенсус — их среднее. На L2 и ранних L3 судил один нейтральный Claude.',
+      'На L4, в L3 (Balanced v2) и во всей новой 3D-матрице L2/L3/L4 (risk-audit:v1 и v2.1) каждый прогон оценивают три разных семейства (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon), консенсус — их среднее. На ранних L2 и L3 (direct) судил один нейтральный Claude.',
   },
   outcome: {
     id: 'outcome',
@@ -116,7 +116,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Uncached Input',
     short: 'Входные токены без учёта prompt-кэша',
     definition:
-      'Реально прочитанные заново токены: для Codex (и новых прогонов Agy в risk-audit:v2, где inputTokens включает кэш) считаем как inputTokens − cacheReadTokens. В исторических direct-прогонах Agy поле inputTokens уже приходило без кэша.',
+      'Реально прочитанные заново токены: для Codex (и новых прогонов Agy в risk-audit:v1 / v2 / v2.1, где inputTokens включает кэш) считаем как inputTokens − cacheReadTokens. В исторических direct-прогонах Agy поле inputTokens уже приходило без кэша.',
   },
   'cache-hit': {
     id: 'cache-hit',
@@ -256,21 +256,35 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Gemini 4 Helium',
     short: 'Экономичный аналог Gemini 4 Hydrogen в Agy',
     definition:
-      'Модель gemini-helium-xhigh (без -4- в ID): на L4 показала паритет по качеству с Hydrogen XHigh (86.9–87.2 vs 86.2–87.9), тратя на 30–35% меньше total токенов, но с меньшим cache hit (85–86% vs 92%).',
+      'Модель gemini-helium-xhigh (без -4- в ID): в полной 3D-матрице L2/L3/L4 (12 ячеек, 36 вердиктов) обошла Hydrogen XHigh на +0.44 3J и +1.23 Outcome (18/18 vs 16/18 Essential, −18.4% рисков), потратив на 36.9% меньше total токенов (9.80M vs 15.54M), но с +20.8% uncached (1.33M vs 1.10M) из-за большего графа работ (15.5 vs 12.0) и cache 85–88% vs 92–94%.',
+  },
+  'neon-xhigh': {
+    id: 'neon-xhigh',
+    term: 'Gemini 4 Neon XHigh',
+    short: 'Усиленный планировщик в серии 3+3',
+    definition:
+      'Режим gemini-4-neon-xhigh на стадиях specify/plan поверх воркера Helium XHigh. В контролируемом прогоне 3+3 на L4 дал +0.78 3J (+1.53 на стадии Plan, +3.10 у Claude) и 8/9 vs 7/9 Essential, но увеличил время на +58.2%, total токены на +61.3% и reasoning на +81.0%.',
+  },
+  'risk-catalog': {
+    id: 'risk-catalog',
+    term: 'Risk Catalog (Memory Bank)',
+    short: 'Структурированный каталог рисков по доменам',
+    definition:
+      'База рисков кейса в формате Memory Bank (index.md + файлы доменов): L2 v1 содержит 14 рисков (3 домена), L3 v1 — 21 риск (4 домена), L4 v2.1 — 26 рисков (4 домена). Позволяет аудитору проверять каждый риск до судейства.',
   },
   'risk-audit': {
     id: 'risk-audit',
-    term: 'Domain Risk Audit (v2)',
-    short: 'Независимая проверка 25 рисков по 4 доменам',
+    term: 'Domain Risk Audit (v1 / v2 / v2.1)',
+    short: 'Независимая проверка каталога рисков по доменам',
     definition:
-      'Отдельный мини-прогон аудитора (codex:gpt-6.2-sol@high) по каталогу рисков L4 (security, concurrency, frontend-ux, planning-and-verify) до судейства. Передаёт судьям факты с file:line и ловит пропуски жёстче, чем прямое судейство direct.',
+      'Предварительный прогон аудитора (codex:gpt-6.2-sol@high) по каталогу рисков до судейства: L2 v1 (14 рисков), L3 v1 (21 риск), L4 v2 (25 рисков) и откалиброванный L4 v2.1 (26 рисков: сплит SEC-02/SEC-07 и исключение базовой опечатки PLAN-04 из a6b543d0).',
   },
   'judging-scheme': {
     id: 'judging-scheme',
-    term: 'Схема судейства (direct / risk-audit:v2)',
+    term: 'Схема судейства (direct / v1 / v2 / v2.1)',
     short: 'Версия линейки оценки в benchmarks.jsonl',
     definition:
-      'direct — классическое судейство по рубрике и golden set без предварительного доменного аудита. risk-audit:v2 — судейство поверх 25-пунктового аудита рисков; даёт оценки примерно на 3–5 п. строже и хранится отдельно от direct.',
+      'direct — классическое судейство по рубрике без аудита рисков. risk-audit:v2 (25 рисков L4), risk-audit:v2.1 (откалиброванные 26 рисков L4) и risk-audit:v1 (14 рисков L2 / 21 риск L3) — отдельные линейки поверх доменного аудита; хранятся и сравниваются раздельно.',
   },
   head: {
     id: 'head',
