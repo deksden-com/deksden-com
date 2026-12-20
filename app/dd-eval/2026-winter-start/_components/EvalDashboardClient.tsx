@@ -83,7 +83,7 @@ export function EvalDashboardClient({
   const [vendor, setVendor] = useState<'all' | 'codex' | 'agy'>('all')
   const [flow, setFlow] = useState<'all' | 'sdlc-deep' | 'sdlc-free' | 'sdlc-balanced'>('all')
   const [tier, setTier] = useState<string>('all')
-  const [profile, setProfile] = useState<string>('all')
+  const [selectedProfiles, setSelectedProfiles] = useState<string[]>([])
   const [judge, setJudge] = useState<JudgeKey>('consensus')
   const [sortKey, setSortKey] = useState<SortKey>('score')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
@@ -115,22 +115,32 @@ export function EvalDashboardClient({
       if (vendor !== 'all' && r.h !== vendor) return false
       if (flow !== 'all' && r.fl !== flow) return false
       if (tier !== 'all' && r.ti !== tier) return false
-      if (profile !== 'all' && r.pr !== profile) return false
+      if (selectedProfiles.length > 0 && !selectedProfiles.includes(r.pr)) return false
       if (judge === 'codex' && !isNum(r.g)) return false
       if (judge === 'agy' && !isNum(r.a)) return false
       return true
     })
 
+  const toggleProfile = (id: string) => {
+    if (id === 'all') {
+      setSelectedProfiles([])
+      return
+    }
+    setSelectedProfiles((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    )
+  }
+
   const rows = useMemo(
     () => filterRows(false),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ctier, schemeFilter, includeArchive, vendor, flow, tier, profile, judge]
+    [ctier, schemeFilter, includeArchive, vendor, flow, tier, selectedProfiles, judge]
   )
 
   const tierSummaryRows = useMemo(
     () => filterRows(true),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [schemeFilter, includeArchive, vendor, flow, tier, profile, judge]
+    [schemeFilter, includeArchive, vendor, flow, tier, selectedProfiles, judge]
   )
 
   const sortedRows = useMemo(() => {
@@ -414,17 +424,40 @@ export function EvalDashboardClient({
             </div>
 
             <div className="ev-row">
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Модели:</span>
-              {PROFILES.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`ev-pill ev-pill-compact ${profile === p.id ? 'active' : ''}`}
-                  onClick={() => setProfile(p.id)}
-                >
-                  {p.label}
-                </button>
-              ))}
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
+                Модели <span style={{ fontWeight: 400 }}>(мульти)</span>:
+              </span>
+              {PROFILES.map((p) => {
+                const isActive =
+                  p.id === 'all'
+                    ? selectedProfiles.length === 0
+                    : selectedProfiles.includes(p.id)
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    className={`ev-pill ev-pill-compact ${isActive ? 'active' : ''}`}
+                    onClick={() => toggleProfile(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                )
+              })}
+              {selectedProfiles.length > 0 && (
+                <>
+                  <span className="ev-badge ev-soft-primary">
+                    Выбрано: {selectedProfiles.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="ev-pill ev-pill-compact"
+                    onClick={() => setSelectedProfiles([])}
+                  >
+                    Сбросить
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
