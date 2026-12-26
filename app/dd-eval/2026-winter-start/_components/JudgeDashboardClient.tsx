@@ -8,7 +8,7 @@ import { HoverTooltip, type TooltipState } from './HoverTooltip'
 import { Term } from './Term'
 
 type TabKey = 'calibration' | 'correlations' | 'heatmap' | 'cases'
-type SliceKey = 'canonical16' | 'withHistoricalFails' | 'riskAuditV2' | 'riskAuditV21' | 'riskAuditV1' | 'all57'
+type SliceKey = 'canonical16' | 'withHistoricalFails' | 'riskAuditV2' | 'riskAuditV21' | 'riskAuditV1' | 'allRuns'
 
 const isAuditScheme = (s: JudgingScheme) => s !== 'direct'
 const shortScheme = (s: JudgingScheme) => (s === 'direct' ? 'direct' : s.replace('risk-audit:', 'audit '))
@@ -91,7 +91,7 @@ function kendall(xs: number[], ys: number[]) {
 export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string | null }) {
   const [tab, setTab] = useState<TabKey>('calibration')
   const [slice, setSlice] = useState<SliceKey>('canonical16')
-  const [vendor, setVendor] = useState<'all' | 'codex' | 'agy'>('all')
+  const [vendor, setVendor] = useState<'all' | 'codex' | 'agy' | 'opencode'>('all')
   const [flow, setFlow] = useState<'all' | 'sdlc-deep' | 'sdlc-free' | 'sdlc-balanced'>('all')
   const [hmFilter, setHmFilter] = useState<'all' | 'spread'>('all')
   const [hSort, setHSort] = useState<'l' | 'c' | 'g' | 'a' | 'cons' | 'sp'>('sp')
@@ -229,11 +229,11 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     }
   }
 
-  const all57Warning =
-    slice === 'all57' ? (
+  const allRunsWarning =
+    slice === 'allRuns' ? (
       <div className="ev-card ev-card-sm ev-between" style={{ background: 'color-mix(in srgb, var(--ev-warning) 9%, transparent)', fontSize: 12, alignItems: 'center', gap: 8 }}>
         <span>
-          <strong>Парадокс Симпсона:</strong> в общем срезе объединены L2, L3 и L4, разная доля Agy/Codex (<code>v2.1</code> и <code>v1</code> — 100% Agy), FAIL-кейсы (только в <code>direct</code>), а 4 ячейки <code>4e75d3</code> входят дважды (в <code>v2</code> и в <code>v2.1</code> для калибровки). Сравнивайте схемы раздельно.
+          <strong>Парадокс Симпсона:</strong> в общем срезе объединены L2–L5, разная доля Agy/Codex/OpenCode, FAIL-кейсы (только в <code>direct</code> и 1 <code>v2</code>), а 4 ячейки <code>4e75d3</code> входят дважды (в <code>v2</code> и в <code>v2.1</code> для калибровки). Сравнивайте схемы раздельно.
         </span>
         <div className="ev-row" style={{ gap: 5 }}>
           <button type="button" className="ev-pill ev-pill-compact ev-soft-primary" onClick={() => setSlice('riskAuditV21')}>
@@ -264,15 +264,15 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           <span className="ev-badge ev-soft-muted ev-badge-wrap">
             {JUDGE_DATA.canonical16.length} direct PASS + {JUDGE_DATA.historicalStress.length} FAIL + {v2Count} v2 + {v21Count} v2.1 + {v1Count} v1 = {totalRunsCount} ({totalRunsCount * 3} вердиктов)
           </span>
-          <span className="ev-badge ev-soft-success ev-badge-wrap">L2 · L3 · L4 · {JUDGE_DATA.caseStudies.length} разборов споров</span>
+          <span className="ev-badge ev-soft-success ev-badge-wrap">L2 · L3 · L4 · L5 · {JUDGE_DATA.caseStudies.length} разборов споров</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
-          Кто и как судил матрицу <Term id="l2">L2</Term>–<Term id="l4">L4</Term>: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
+          Кто и как судил матрицу <Term id="l2">L2</Term>–<Term id="l5">L5</Term>: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
         </h1>
         <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 920, fontSize: 13.5 }}>
           Сравниваю трёх <Term id="judge">LLM-судей</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code> и{' '}
           <code>agy:gemini-4-neon-xhigh</code>) на базовом срезе <Term id="judging-scheme"><code>direct</code></Term> ({all33.length} L4) и трёх волнах{' '}
-          <Term id="risk-audit">аудита рисков</Term>: <code>v2</code> ({v2Count} L4), <code>v2.1</code> ({v21Count} L4) и <code>v1</code> ({v1Count} L2+L3). Как разделяют{' '}
+          <Term id="risk-audit">аудита рисков</Term>: <code>v2</code> ({v2Count} L4+L5), <code>v2.1</code> ({v21Count} L4) и <code>v1</code> ({v1Count} L2+L3), включая нейтральный к судьям <Term id="opencode">OpenCode</Term>. Как разделяют{' '}
           <Term id="discrimination-gap">PASS и FAIL</Term>, сколько накидывают «своим» (<Term id="self-bias">Self-Bias</Term>),
           как совпадают по <Term id="spearman">рангам</Term> и где спорят с аудитором. Офлайн-версии:{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgePdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
@@ -308,7 +308,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               className={`ev-pill ev-pill-compact ${slice === 'riskAuditV2' ? 'active' : ''}`}
               onClick={() => setSlice('riskAuditV2')}
             >
-              audit v2 · {v2Count} L4 ({v2Count * 3})
+              audit v2 · {v2Count} L4+L5 ({v2Count * 3})
             </button>
             <button
               type="button"
@@ -326,8 +326,8 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
             </button>
             <button
               type="button"
-              className={`ev-pill ev-pill-compact ${slice === 'all57' ? 'active' : ''}`}
-              onClick={() => setSlice('all57')}
+              className={`ev-pill ev-pill-compact ${slice === 'allRuns' ? 'active' : ''}`}
+              onClick={() => setSlice('allRuns')}
             >
               Все {totalRunsCount} ({totalRunsCount * 3})
             </button>
@@ -335,14 +335,14 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
 
           <div className="ev-row">
             <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Упряжка:</span>
-            {(['all', 'codex', 'agy'] as const).map((v) => (
+            {(['all', 'codex', 'agy', 'opencode'] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 className={`ev-pill ev-pill-compact ${vendor === v ? 'active' : ''}`}
                 onClick={() => setVendor(v)}
               >
-                {v === 'all' ? 'Все' : v === 'codex' ? 'Codex' : 'Agy'}
+                {v === 'all' ? 'Все' : v === 'codex' ? 'Codex' : v === 'agy' ? 'Agy' : 'OpenCode'}
               </button>
             ))}
             <span style={{ color: 'var(--ev-muted)' }}>|</span>
@@ -427,11 +427,11 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 </div>
               </div>
             )}
-            {all57Warning}
+            {allRunsWarning}
 
             {!runs.length ? (
               <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-                В этом срезе нет строк под выбранные фильтры (<code>risk-audit:v2.1</code> и <code>risk-audit:v1</code> содержат только модели Agy).
+                В этом срезе нет строк под выбранные фильтры (<code>direct</code> не содержит OpenCode; <code>sdlc-deep</code> есть только в <code>direct</code>).
               </div>
             ) : (
             <>
@@ -446,7 +446,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                     <th style={{ textAlign: 'right' }}>Gap</th>
                     <th style={{ textAlign: 'right' }}>Spec / Plan / Code</th>
                     <th style={{ textAlign: 'right' }}><Term id="essential-gate">Ess PASS</Term></th>
-                    <th style={{ textAlign: 'right' }}>На Agy / Codex</th>
+                    <th style={{ textAlign: 'right' }}>Agy / Codex / OC</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -463,6 +463,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                     const gap = pv.length && fv.length ? (mean(pv) - mean(fv)).toFixed(2) : '—'
                     const agySub = runs.filter((r) => r.h === 'agy')
                     const cdxSub = runs.filter((r) => r.h === 'codex')
+                    const ocSub = runs.filter((r) => r.h === 'opencode')
                     const stAvg = [0, 1, 2]
                       .map((si) => {
                         const xs = runs.map((r) => r[stKey][si]).filter((x): x is number => x != null)
@@ -485,7 +486,8 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{essOk}/{runs.length}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>
                           {agySub.length ? mean(agySub.map((r) => r[k])).toFixed(1) : '—'} /{' '}
-                          {cdxSub.length ? mean(cdxSub.map((r) => r[k])).toFixed(1) : '—'}
+                          {cdxSub.length ? mean(cdxSub.map((r) => r[k])).toFixed(1) : '—'} /{' '}
+                          {ocSub.length ? mean(ocSub.map((r) => r[k])).toFixed(1) : '—'}
                         </td>
                       </tr>
                     )
@@ -550,18 +552,21 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               {(() => {
                 const agySub = runs.filter((r) => r.h === 'agy')
                 const cdxSub = runs.filter((r) => r.h === 'codex')
+                const ocSub = runs.filter((r) => r.h === 'opencode')
                 const bars = [
                   agySub.length > 0 ? { label: 'Codex Δ к Claude на Agy', val: mean(agySub.map((r) => r.g - r.c)), col: 'var(--ev-chart-2)', n: agySub.length } : null,
                   cdxSub.length > 0 ? { label: 'Codex Δ к Claude на Codex (свой)', val: mean(cdxSub.map((r) => r.g - r.c)), col: 'var(--ev-chart-2)', n: cdxSub.length } : null,
+                  ocSub.length > 0 ? { label: 'Codex Δ к Claude на OpenCode (нейтрал)', val: mean(ocSub.map((r) => r.g - r.c)), col: 'var(--ev-chart-4)', n: ocSub.length } : null,
                   cdxSub.length > 0 ? { label: 'Agy Δ к Claude на Codex', val: mean(cdxSub.map((r) => r.a - r.c)), col: 'var(--ev-chart-3)', n: cdxSub.length } : null,
                   agySub.length > 0 ? { label: 'Agy Δ к Claude на Agy (свой)', val: mean(agySub.map((r) => r.a - r.c)), col: 'var(--ev-chart-3)', n: agySub.length } : null,
+                  ocSub.length > 0 ? { label: 'Agy Δ к Claude на OpenCode (нейтрал)', val: mean(ocSub.map((r) => r.a - r.c)), col: 'var(--ev-chart-4)', n: ocSub.length } : null,
                 ].filter((x): x is { label: string; val: number; col: string; n: number } => Boolean(x))
                 const minV = Math.min(0, Math.floor(Math.min(...bars.map((b) => b.val))))
                 const maxV = Math.max(4, Math.ceil(Math.max(...bars.map((b) => b.val)) + 1))
                 const range = Math.max(1, maxV - minV)
                 const w = 760
                 const h = 38 + bars.length * 37
-                const ml = 240
+                const ml = 284
                 const mr = 100
                 const sx = (v: number) => ml + ((v - minV) / range) * (w - ml - mr)
                 const zeroX = sx(0)
@@ -593,11 +598,18 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                         )
                       })}
                     </svg>
-                    {(cdxSub.length === 0 || agySub.length === 0) && (
-                      <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                        В этом срезе представлена только одна упряжка ({cdxSub.length === 0 ? 'Agy' : 'Codex'}). Кросс-семейный Self-Bias оценивается в срезах с обеими упряжками (<code>direct</code> и <code>audit v2</code>).
-                      </div>
-                    )}
+                    {(cdxSub.length === 0 || agySub.length === 0) && (() => {
+                      const present = [
+                        cdxSub.length > 0 && 'Codex',
+                        agySub.length > 0 && 'Agy',
+                        ocSub.length > 0 && 'OpenCode',
+                      ].filter(Boolean)
+                      return (
+                        <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                          В выборке представлены: {present.join(' и ') || 'нет данных'}. Кросс-семейный Self-Bias оценивается в срезах с обеими упряжками судей (Codex и Agy — например, <code>direct</code> и <code>audit v2</code>).
+                        </div>
+                      )
+                    })()}
                   </div>
                 )
               })()}
@@ -610,10 +622,10 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       {/* TAB 2 */}
       {tab === 'correlations' && (
         <div className="ev-stack">
-          {all57Warning}
+          {allRunsWarning}
           {!runs.length ? (
             <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-              В этом срезе нет прогонов под выбранные фильтры (<code>risk-audit:v2.1</code> и <code>risk-audit:v1</code> содержат только модели Agy; <code>sdlc-deep</code> есть только в <code>direct</code>).
+              В этом срезе нет прогонов под выбранные фильтры (<code>direct</code> не содержит OpenCode; <code>sdlc-deep</code> есть только в <code>direct</code>).
             </div>
           ) : (
           <div className="ev-grid-3">
@@ -633,15 +645,19 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               const m = 40
               const pw = w - m * 2
               const ph = h - m * 2
-              const sc = (v: number) => m + ((Math.max(55, v) - 55) / 45) * pw
-              const sy = (v: number) => m + ph - ((Math.max(55, v) - 55) / 45) * ph
+              const allPts = runs.flatMap((r) => [r[fx], r[fy]])
+              const minAx = allPts.length ? Math.min(55, Math.floor(Math.min(...allPts) / 5) * 5) : 55
+              const spanAx = Math.max(10, 100 - minAx)
+              const ticksAx = [45, 50, 60, 75, 90, 100].filter((t) => t >= minAx)
+              const sc = (v: number) => m + ((Math.max(minAx, v) - minAx) / spanAx) * pw
+              const sy = (v: number) => m + ph - ((Math.max(minAx, v) - minAx) / spanAx) * ph
               return (
                 <section key={title} className="ev-card ev-card-sm ev-stack" style={{ gap: 6 }}>
                   <strong style={{ fontSize: 13.5 }}>{title}</strong>
                   <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>ρ = {rho} · MAD = {madVal}</div>
                   <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto' }}>
-                    <line x1={sc(55)} y1={sy(55)} x2={sc(100)} y2={sy(100)} stroke="var(--ev-muted)" strokeDasharray="4,4" opacity="0.6" />
-                    {[60, 75, 90, 100].map((t) => (
+                    <line x1={sc(minAx)} y1={sy(minAx)} x2={sc(100)} y2={sy(100)} stroke="var(--ev-muted)" strokeDasharray="4,4" opacity="0.6" />
+                    {ticksAx.map((t) => (
                       <g key={t}>
                         <line x1={sc(t)} y1={m} x2={sc(t)} y2={h - m} stroke="var(--ev-border)" />
                         <line x1={m} y1={sy(t)} x2={w - m} y2={sy(t)} stroke="var(--ev-border)" />
@@ -718,7 +734,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       {/* TAB 3 */}
       {tab === 'heatmap' && (
         <section className="ev-card ev-stack">
-          {all57Warning}
+          {allRunsWarning}
           <div className="ev-between">
             <div>
               <h2 style={{ fontSize: 15.5 }}>Тепловая карта оценок 3 судей по ячейкам</h2>
@@ -789,7 +805,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                     >
                       <td>
                         <div className="ev-row" style={{ gap: 5 }}>
-                          <span className={`ev-badge ${r.ctier === 'L4' ? 'ev-soft-primary' : r.ctier === 'L3' ? 'ev-soft-warning' : 'ev-soft-muted'}`}>
+                          <span className={`ev-badge ${r.ctier === 'L5' ? 'ev-soft-error' : r.ctier === 'L4' ? 'ev-soft-primary' : r.ctier === 'L3' ? 'ev-soft-warning' : 'ev-soft-muted'}`}>
                             {r.ctier}
                           </span>
                           <strong>{r.l}</strong>

@@ -85,8 +85,8 @@ export function EvalShell({
           <div className="ev-tg-inner">
             <div>
               <strong>Зима 2026:</strong> разбор{' '}
-              <Term id="dd-eval">dd-eval</Term> (упряжки <Term id="codex">Codex</Term> и{' '}
-              <Term id="agy">Agy</Term>, задачи <Term id="l2">L2</Term>–<Term id="l4">L4</Term> и{' '}
+              <Term id="dd-eval">dd-eval</Term> (упряжки <Term id="codex">Codex</Term>,{' '}
+              <Term id="agy">Agy</Term> и <Term id="opencode">OpenCode</Term>, задачи <Term id="l2">L2</Term>–<Term id="l5">L5</Term> и{' '}
               <Term id="judge">судьи</Term>) в Telegram{' '}
               <code>{DD_EVAL_WINTER_CONFIG.TELEGRAM_HANDLE}</code>.
             </div>
@@ -208,8 +208,8 @@ function WinterBlueprintBanner({ activePage }: { activePage: 'eval' | 'judge' })
         <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
           <strong style={{ color: 'var(--ev-fg)' }}>
             {activePage === 'eval'
-              ? 'dd-eval · Зима 2026 · Изолированные ворктри L2–L4'
-              : 'dd-eval · Зима 2026 · Сравнение судей (171 вердикт, L2–L4)'}
+              ? 'dd-eval · Зима 2026 · Изолированные ворктри L2–L5'
+              : 'dd-eval · Зима 2026 · Сравнение судей (231 вердикт, L2–L5)'}
           </strong>{' '}
           — наведите на <span style={{ borderBottom: '1.5px dotted var(--ev-primary)' }}>подчёркнутый термин</span> (на телефоне нажмите), чтобы посмотреть определение.
         </div>

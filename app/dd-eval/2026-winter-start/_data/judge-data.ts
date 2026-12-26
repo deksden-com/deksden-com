@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 6 v2 + 10 v2.1 + 8 v1 = 57 runs, 171 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 13 v2 + 17 v2.1 + 14 v1 = 77 runs, 231 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -12,10 +12,10 @@ export interface JudgeAuditSummary {
 
 export interface JudgeRunRow {
   k: string
-  ctier: "L2" | "L3" | "L4"
+  ctier: "L2" | "L3" | "L4" | "L5"
   l: string
   wv: string
-  h: "codex" | "agy" | string
+  h: "codex" | "agy" | "opencode" | string
   fl: string
   scheme: JudgingScheme
   flowVer?: string | null
@@ -74,7 +74,7 @@ export interface JudgeDataset {
     riskAuditV2: DefectBreakdownRow[]
     riskAuditV21: DefectBreakdownRow[]
     riskAuditV1: DefectBreakdownRow[]
-    all57: DefectBreakdownRow[]
+    allRuns: DefectBreakdownRow[]
   }
   caseStudies: JudgeCaseStudy[]
 }
@@ -1717,94 +1717,94 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (32 всего)",
-        "crit": 0,
-        "high": 0,
-        "med": 32,
-        "attr": "Planner 20 · Worker 10 · None 2"
+        "j": "Claude (86 всего)",
+        "crit": 2,
+        "high": 4,
+        "med": 80,
+        "attr": "Planner 52 · Worker 26 · None 8"
       },
       {
-        "j": "Codex (76 всего)",
-        "crit": 6,
-        "high": 5,
-        "med": 65,
-        "attr": "Planner 44 · Worker 25 · None 7"
+        "j": "Codex (204 всего)",
+        "crit": 27,
+        "high": 10,
+        "med": 167,
+        "attr": "Planner 97 · Worker 80 · None 27"
       },
       {
-        "j": "Agy (67 всего)",
-        "crit": 5,
-        "high": 15,
-        "med": 47,
-        "attr": "Planner 47 · Worker 20 · None 0"
+        "j": "Agy (178 всего)",
+        "crit": 23,
+        "high": 26,
+        "med": 129,
+        "attr": "Planner 97 · Worker 81 · None 0"
       }
     ],
     "riskAuditV21": [
       {
-        "j": "Claude (52 всего)",
+        "j": "Claude (94 всего)",
         "crit": 0,
-        "high": 0,
-        "med": 52,
-        "attr": "Planner 37 · Worker 12 · None 3"
+        "high": 1,
+        "med": 93,
+        "attr": "Planner 67 · Worker 20 · None 7"
       },
       {
-        "j": "Codex (140 всего)",
+        "j": "Codex (252 всего)",
+        "crit": 10,
+        "high": 11,
+        "med": 231,
+        "attr": "Planner 141 · Worker 82 · None 29"
+      },
+      {
+        "j": "Agy (225 всего)",
         "crit": 4,
-        "high": 8,
-        "med": 128,
-        "attr": "Planner 83 · Worker 44 · None 13"
-      },
-      {
-        "j": "Agy (121 всего)",
-        "crit": 0,
-        "high": 7,
-        "med": 114,
-        "attr": "Planner 81 · Worker 40 · None 0"
+        "high": 22,
+        "med": 199,
+        "attr": "Planner 144 · Worker 80 · None 1"
       }
     ],
     "riskAuditV1": [
       {
-        "j": "Claude (19 всего)",
+        "j": "Claude (38 всего)",
         "crit": 0,
         "high": 0,
-        "med": 19,
-        "attr": "Planner 13 · Worker 5 · None 1"
+        "med": 38,
+        "attr": "Planner 24 · Worker 12 · None 2"
       },
       {
-        "j": "Codex (57 всего)",
-        "crit": 0,
-        "high": 1,
-        "med": 56,
-        "attr": "Planner 30 · Worker 25 · None 2"
+        "j": "Codex (120 всего)",
+        "crit": 4,
+        "high": 3,
+        "med": 113,
+        "attr": "Planner 61 · Worker 52 · None 7"
       },
       {
-        "j": "Agy (40 всего)",
-        "crit": 0,
-        "high": 1,
-        "med": 39,
-        "attr": "Planner 23 · Worker 17 · None 0"
+        "j": "Agy (90 всего)",
+        "crit": 3,
+        "high": 2,
+        "med": 85,
+        "attr": "Planner 52 · Worker 38 · None 0"
       }
     ],
-    "all57": [
+    "allRuns": [
       {
-        "j": "Claude (201 всего)",
-        "crit": 0,
-        "high": 14,
-        "med": 187,
-        "attr": "Planner 135 · Worker 54 · None 12"
+        "j": "Claude (316 всего)",
+        "crit": 2,
+        "high": 19,
+        "med": 295,
+        "attr": "Planner 208 · Worker 85 · None 23"
       },
       {
-        "j": "Codex (468 всего)",
-        "crit": 12,
-        "high": 38,
-        "med": 418,
-        "attr": "Planner 271 · Worker 168 · None 29"
+        "j": "Codex (771 всего)",
+        "crit": 43,
+        "high": 48,
+        "med": 680,
+        "attr": "Planner 413 · Worker 288 · None 70"
       },
       {
-        "j": "Agy (309 всего)",
-        "crit": 18,
-        "high": 35,
-        "med": 256,
-        "attr": "Planner 198 · Worker 111 · None 0"
+        "j": "Agy (574 всего)",
+        "crit": 43,
+        "high": 62,
+        "med": 469,
+        "attr": "Planner 340 · Worker 233 · None 1"
       }
     ]
   },
@@ -1951,6 +1951,39 @@ export const JUDGE_DATA: JudgeDataset = {
       "claudeNote": "89.2 (Out 88 / Flow 90.9, ess PASS, 3 деф., 5 диспутов): зафиксировал CONC-02 как medium, а претензии аудитора к placeholder-подписям и viewer 403-before-409 оспорил.",
       "codexNote": "86.4 (Out 81 / Flow 94.4, ess FAIL на code, 12 деф., 2 диспута): верно поднял CONC-02 до high и добавил RBAC-04/UI-04 — единственный судья, проваливший Essential.",
       "agyNote": "88.4 (Out 85.1 / Flow 93.3, ess PASS, 9 деф., 3 диспута): описал риски как medium и оспорил часть требований аудитора по миграции 0002→0003."
+    },
+    {
+      "id": "l5-codex-v23-to-v24-yagni-fix",
+      "key": "l5-v24::profile_codex-sol-terra_sdlc-balanced",
+      "title": "14. L5 Codex sol-terra: скачок v2.3 → v2.4 (52.3 → 81.5) после фикса YAGNI",
+      "badge": "risk-audit:v2 · L5",
+      "verdictWho": "Согласие 3/3 судей",
+      "summary": "На L5 (workspace-webhooks-outbox-v3, 24 риска) в sdlc-balanced@2.3 Codex sol-terra ушёл в оверинжиниринг и получил FAIL (52.3 3J, 0/3 Ess). После системных правок планирования в sdlc-balanced@2.4 тот же профиль вышел на 8/8 PASS и 81.5 3J (+29.2 п., 9/24 рисков, 2 crit: CRYPTO-01 и PLAN-01) при API экв. ≈ $9.89.",
+      "claudeNote": "Поднял оценку с 51.6 (v2.3, ess FAIL) до 83.3 (v2.4, Out 83.0 / Flow 83.8, ess PASS, 6 деф.).",
+      "codexNote": "Поднял оценку с 53.1 (v2.3, ess FAIL) до 79.8 (v2.4, Out 75.8 / Flow 85.7, ess FAIL за CRYPTO-01/PLAN-01, 12 деф.).",
+      "agyNote": "Поднял оценку с 52.1 (v2.3, ess FAIL) до 81.5 (v2.4, Out 77.8 / Flow 87.1, ess FAIL на plan / PASS на code, 11 деф.)."
+    },
+    {
+      "id": "l4-deepseek-max-neutral-judge-consensus",
+      "key": "ds-l4-v21::profile_opencode-go-deepseek-v41-flash-max_sdlc-balanced",
+      "title": "15. Нейтральная модель DeepSeek max на L4: Δ = 0.8 между всеми 3 судьями",
+      "badge": "risk-audit:v2.1 · OpenCode",
+      "verdictWho": "Нулевой Self-Bias",
+      "summary": "DeepSeek v4.1 Flash (rev 1214, max) не принадлежит ни к семейству OpenAI, ни к Google, ни к Anthropic. На L4 balanced@2.4 все три судьи сошлись с разбросом всего 0.8 п. (87.2 / 88.0 / 87.4, 3/3 Ess PASS, 8/26 рисков, 0 crit) — чистое подтверждение минимального расхождения судей без семейного сдвига.",
+      "claudeNote": "87.2 (Out 85.6 / Flow 89.5, ess PASS, 5 деф., 1 диспут) — практически совпал с Agy.",
+      "codexNote": "88.0 (Out 82.7 / Flow 95.9, ess PASS, 12 деф., 0 диспутов) — самый высокий Flow в тройке.",
+      "agyNote": "87.4 (Out 84.1 / Flow 92.4, ess PASS, 12 деф., 0 диспутов) — ровно между Claude и Codex."
+    },
+    {
+      "id": "l4-l5-hy41-judge-split-risk-severity",
+      "key": "hy41-l5-v2::profile_opencode-go-hy41-flash-high_sdlc-balanced",
+      "title": "16. Hy4.1 Flash (L4/L5): раскол Claude vs Codex/Agy (Δ = 6.2–8.8) на crit-рисках",
+      "badge": "risk-audit:v2 / v2.1 · OpenCode",
+      "verdictWho": "Codex и Agy строже",
+      "summary": "На всех трёх завершённых прогонах Hy4.1 Flash (L4 free, L4 balanced@2.4, L5 balanced@2.4) Claude пропустил Essential (80.8–83.2), тогда как Codex и Agy синхронно выставили Essential FAIL (73.8–77.0, Δ = 6.2–8.8 п.), жёстче штрафуя за critical-риски (на L5: 5 crit — CRYPTO-01/02, SSRF-02, CONC-03, PLAN-01).",
+      "claudeNote": "На L5 bal@2.4: 83.2 (Out 79.8 / Flow 88.4, ess PASS, 9 деф., 3 диспута). На L4: 80.8 (free) и 82.6 (bal).",
+      "codexNote": "На L5 bal@2.4: 76.4 (Out 68.4 / Flow 88.3, ess FAIL, 23 деф.). На L4: 74.6 (free) и 77.0 (bal).",
+      "agyNote": "На L5 bal@2.4: 76.7 (Out 71.7 / Flow 84.1, ess FAIL, 22 деф.). На L4: 75.1 (free) и 73.8 (bal)."
     }
   ],
   "riskAuditV2": [
@@ -2380,6 +2413,531 @@ export const JUDGE_DATA: JudgeDataset = {
           "UI-06",
           "PLAN-04",
           "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "l5-pilot::profile_agy-helium-xhigh-only_sdlc-free",
+      "ctier": "L5",
+      "l": "agy-helium-xhigh-only@sdlc-free",
+      "wv": "L5 Pilot (risk-audit:v2)",
+      "h": "agy",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.4,
+      "g": 80.4,
+      "a": 86.5,
+      "cons": 84.4,
+      "sp": 6.1,
+      "cO": 84.7,
+      "cF": 88.9,
+      "gO": 74.4,
+      "gF": 89.3,
+      "aO": 81,
+      "aF": 94.8,
+      "cS": [
+        86.1,
+        86.5,
+        86.6
+      ],
+      "gS": [
+        81.5,
+        83.2,
+        76.4
+      ],
+      "aS": [
+        86.8,
+        88.8,
+        84
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        8,
+        20,
+        19
+      ],
+      "disputes": [
+        1,
+        2,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 12,
+        "crit": 3,
+        "mat": 9,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-01",
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "l5-pilot::profile_agy-helium-xhigh-only_sdlc-balanced",
+      "ctier": "L5",
+      "l": "agy-helium-xhigh-only@sdlc-balanced",
+      "wv": "L5 Pilot (balanced@2.3, v2)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.4,
+      "g": 79.1,
+      "a": 87.1,
+      "cons": 84.2,
+      "sp": 8,
+      "cO": 84.1,
+      "cF": 89.9,
+      "gO": 73.9,
+      "gF": 86.8,
+      "aO": 83.8,
+      "aF": 92.1,
+      "cS": [
+        85.9,
+        87.2,
+        86.1
+      ],
+      "gS": [
+        85.6,
+        75.2,
+        76.3
+      ],
+      "aS": [
+        91.4,
+        86,
+        83.9
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        8,
+        17,
+        12
+      ],
+      "disputes": [
+        1,
+        3,
+        5
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 12,
+        "crit": 2,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "DOM-03",
+          "DOM-04",
+          "OPS-02",
+          "OPS-03",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "l5-pilot::profile_codex-sol-terra_sdlc-balanced",
+      "ctier": "L5",
+      "l": "codex-sol-terra@sdlc-balanced (v2.3)",
+      "wv": "L5 Pilot (balanced@2.3 FAIL)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": false,
+      "chk": "0/0 FAIL",
+      "c": 51.6,
+      "g": 53.1,
+      "a": 52.1,
+      "cons": 52.3,
+      "sp": 1.5,
+      "cO": 46.4,
+      "cF": 59.4,
+      "gO": 46.9,
+      "gF": 62.4,
+      "aO": 46.1,
+      "aF": 61.2,
+      "cS": [
+        79.4,
+        68.5,
+        7
+      ],
+      "gS": [
+        79.9,
+        72.4,
+        7
+      ],
+      "aS": [
+        80.9,
+        66.5,
+        9
+      ],
+      "ess": [
+        false,
+        false,
+        false
+      ],
+      "dc": [
+        8,
+        13,
+        9
+      ],
+      "disputes": [
+        2,
+        2,
+        2
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 8,
+        "crit": 2,
+        "mat": 6,
+        "strong": 0,
+        "ids": [
+          "CONC-01",
+          "DOM-01",
+          "DOM-03",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-03"
+        ]
+      }
+    },
+    {
+      "k": "l5-v24::profile_codex-sol-terra_sdlc-balanced",
+      "ctier": "L5",
+      "l": "codex-sol-terra@sdlc-balanced",
+      "wv": "L5 Codex v2.4 (risk-audit:v2)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 83.3,
+      "g": 79.8,
+      "a": 81.5,
+      "cons": 81.5,
+      "sp": 3.5,
+      "cO": 83,
+      "cF": 83.8,
+      "gO": 75.8,
+      "gF": 85.7,
+      "aO": 77.8,
+      "aF": 87.1,
+      "cS": [
+        86,
+        84.8,
+        79.3
+      ],
+      "gS": [
+        85.2,
+        76,
+        78
+      ],
+      "aS": [
+        88.7,
+        73.1,
+        82.7
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        6,
+        12,
+        11
+      ],
+      "disputes": [
+        1,
+        2,
+        1
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 9,
+        "crit": 2,
+        "mat": 7,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-01",
+          "CONC-04",
+          "CONC-05",
+          "DOM-03",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-03"
+        ]
+      }
+    },
+    {
+      "k": "ds-l5-v2::profile_opencode-go-deepseek-v41-flash-max_sdlc-free",
+      "ctier": "L5",
+      "l": "deepseek-v41-flash-max@sdlc-free",
+      "wv": "OpenCode Go DeepSeek max (1214, L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 78.7,
+      "g": 71.9,
+      "a": 75.1,
+      "cons": 75.2,
+      "sp": 6.8,
+      "cO": 80.6,
+      "cF": 75.9,
+      "gO": 69.7,
+      "gF": 75.1,
+      "aO": 73.8,
+      "aF": 77,
+      "cS": [
+        71.6,
+        81.5,
+        83.1
+      ],
+      "gS": [
+        64.4,
+        78.6,
+        72.6
+      ],
+      "aS": [
+        65.7,
+        79.2,
+        80.4
+      ],
+      "ess": [
+        false,
+        false,
+        false
+      ],
+      "dc": [
+        8,
+        30,
+        24
+      ],
+      "disputes": [
+        6,
+        5,
+        4
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 14,
+        "crit": 3,
+        "mat": 11,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "SSRF-03",
+          "CONC-03",
+          "CONC-05",
+          "DOM-01",
+          "DOM-02",
+          "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "ds-l5-v2::profile_opencode-go-deepseek-v41-flash-max_sdlc-balanced",
+      "ctier": "L5",
+      "l": "deepseek-v41-flash-max@sdlc-balanced",
+      "wv": "OpenCode Go DeepSeek max (1214, L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82.9,
+      "g": 80.3,
+      "a": 81.5,
+      "cons": 81.6,
+      "sp": 2.6,
+      "cO": 81,
+      "cF": 85.7,
+      "gO": 76.5,
+      "gF": 85.9,
+      "aO": 79,
+      "aF": 85.2,
+      "cS": [
+        84.3,
+        83.9,
+        80.5
+      ],
+      "gS": [
+        88.7,
+        78.5,
+        73.5
+      ],
+      "aS": [
+        92.9,
+        75.5,
+        76
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        7,
+        13,
+        14
+      ],
+      "disputes": [
+        2,
+        1,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 12,
+        "crit": 2,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "hy41-l5-v2::profile_opencode-go-hy41-flash-high_sdlc-balanced",
+      "ctier": "L5",
+      "l": "hy41-flash-high@sdlc-balanced",
+      "wv": "OpenCode Go Hy4.1 (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 83.2,
+      "g": 76.4,
+      "a": 76.7,
+      "cons": 78.8,
+      "sp": 6.8,
+      "cO": 79.8,
+      "cF": 88.4,
+      "gO": 68.4,
+      "gF": 88.3,
+      "aO": 71.7,
+      "aF": 84.1,
+      "cS": [
+        82.6,
+        84.5,
+        82.6
+      ],
+      "gS": [
+        80.4,
+        78.4,
+        70.2
+      ],
+      "aS": [
+        87.3,
+        73.7,
+        69.1
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        9,
+        23,
+        22
+      ],
+      "disputes": [
+        3,
+        1,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 17,
+        "crit": 5,
+        "mat": 12,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-01",
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "SSRF-02",
+          "SSRF-04",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-03"
         ]
       }
     }
@@ -3101,6 +3659,525 @@ export const JUDGE_DATA: JudgeDataset = {
           "PLAN-05"
         ]
       }
+    },
+    {
+      "k": "hvh-l4-r2::profile_agy-helium-xhigh-only_sdlc-balanced",
+      "ctier": "L4",
+      "l": "agy-helium-xhigh-only@sdlc-balanced #r2",
+      "wv": "HvH r2 L4 (v2.1)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 87.5,
+      "g": 86.9,
+      "a": 89.3,
+      "cons": 87.9,
+      "sp": 2.4,
+      "cO": 86.6,
+      "cF": 88.8,
+      "gO": 82.1,
+      "gF": 94.2,
+      "aO": 85.3,
+      "aF": 95.2,
+      "cS": [
+        90.6,
+        87.7,
+        84.1
+      ],
+      "gS": [
+        88.5,
+        88.2,
+        84.1
+      ],
+      "aS": [
+        93.8,
+        89.5,
+        84.4
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        4,
+        12,
+        10
+      ],
+      "disputes": [
+        2,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 8,
+        "crit": 0,
+        "mat": 7,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "CONC-03",
+          "CONC-05",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-l4-r2::profile_agy-hydrogen-xhigh-only_sdlc-balanced",
+      "ctier": "L4",
+      "l": "agy-hydrogen-xhigh-only@sdlc-balanced #r2",
+      "wv": "HvH r2 L4 (v2.1)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 85.9,
+      "g": 85.7,
+      "a": 85.7,
+      "cons": 85.8,
+      "sp": 0.2,
+      "cO": 84.7,
+      "cF": 87.8,
+      "gO": 80.3,
+      "gF": 93.9,
+      "aO": 82.1,
+      "aF": 91,
+      "cS": [
+        88.4,
+        84.3,
+        85.2
+      ],
+      "gS": [
+        84.2,
+        89.1,
+        84
+      ],
+      "aS": [
+        86,
+        84.8,
+        86.2
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        5,
+        14,
+        12
+      ],
+      "disputes": [
+        2,
+        1,
+        2
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 9,
+        "crit": 1,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "CONC-03",
+          "CONC-05",
+          "UI-02",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "ds-l4-v21::profile_opencode-go-deepseek-v41-flash-high_sdlc-free",
+      "ctier": "L4",
+      "l": "deepseek-v41-flash-high@sdlc-free",
+      "wv": "OpenCode Go DeepSeek (1214, L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 84.4,
+      "g": 84.7,
+      "a": 84.4,
+      "cons": 84.5,
+      "sp": 0.3,
+      "cO": 82.3,
+      "cF": 87.6,
+      "gO": 79.3,
+      "gF": 92.7,
+      "aO": 79.7,
+      "aF": 91.4,
+      "cS": [
+        89.2,
+        81.2,
+        82.9
+      ],
+      "gS": [
+        88.4,
+        82.7,
+        82.8
+      ],
+      "aS": [
+        89.2,
+        80.6,
+        83.3
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        6,
+        17,
+        16
+      ],
+      "disputes": [
+        2,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 12,
+        "crit": 0,
+        "mat": 12,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "ds-l4-v21::profile_opencode-go-deepseek-v41-flash-high_sdlc-balanced",
+      "ctier": "L4",
+      "l": "deepseek-v41-flash-high@sdlc-balanced",
+      "wv": "OpenCode Go DeepSeek (1214, L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 85.3,
+      "g": 82.4,
+      "a": 84.8,
+      "cons": 84.2,
+      "sp": 2.9,
+      "cO": 84,
+      "cF": 87.3,
+      "gO": 78.6,
+      "gF": 88.2,
+      "aO": 81.9,
+      "aF": 89.1,
+      "cS": [
+        89.4,
+        84.4,
+        82.1
+      ],
+      "gS": [
+        87.7,
+        82.7,
+        76.9
+      ],
+      "aS": [
+        90.2,
+        82.4,
+        81.7
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        4,
+        18,
+        16
+      ],
+      "disputes": [
+        4,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 10,
+        "crit": 0,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "ds-l4-v21::profile_opencode-go-deepseek-v41-flash-max_sdlc-balanced",
+      "ctier": "L4",
+      "l": "deepseek-v41-flash-max@sdlc-balanced",
+      "wv": "OpenCode Go DeepSeek max (1214, L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 87.2,
+      "g": 88,
+      "a": 87.4,
+      "cons": 87.5,
+      "sp": 0.8,
+      "cO": 85.6,
+      "cF": 89.5,
+      "gO": 82.7,
+      "gF": 95.9,
+      "aO": 84.1,
+      "aF": 92.4,
+      "cS": [
+        89.1,
+        86.2,
+        86.3
+      ],
+      "gS": [
+        92.1,
+        90.2,
+        81.7
+      ],
+      "aS": [
+        93.3,
+        84.3,
+        84.6
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        5,
+        12,
+        12
+      ],
+      "disputes": [
+        1,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 8,
+        "crit": 0,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-03",
+          "CONC-05",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hy41-l4-v21::profile_opencode-go-hy41-flash-high_sdlc-free",
+      "ctier": "L4",
+      "l": "hy41-flash-high@sdlc-free",
+      "wv": "OpenCode Go Hy4.1 (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 80.8,
+      "g": 74.6,
+      "a": 75.1,
+      "cons": 76.8,
+      "sp": 6.2,
+      "cO": 79.6,
+      "cF": 82.6,
+      "gO": 71.9,
+      "gF": 78.6,
+      "aO": 71.8,
+      "aF": 80,
+      "cS": [
+        89.2,
+        79,
+        74.2
+      ],
+      "gS": [
+        87.7,
+        69.6,
+        66.4
+      ],
+      "aS": [
+        90.1,
+        67.6,
+        67.5
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        9,
+        21,
+        21
+      ],
+      "disputes": [
+        2,
+        1,
+        2
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 15,
+        "crit": 1,
+        "mat": 13,
+        "strong": 1,
+        "ids": [
+          "SEC-03",
+          "SEC-04",
+          "SEC-05",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "CONC-05",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-03",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hy41-l4-v21::profile_opencode-go-hy41-flash-high_sdlc-balanced",
+      "ctier": "L4",
+      "l": "hy41-flash-high@sdlc-balanced",
+      "wv": "OpenCode Go Hy4.1 (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82.6,
+      "g": 77,
+      "a": 73.8,
+      "cons": 77.8,
+      "sp": 8.8,
+      "cO": 79,
+      "cF": 88,
+      "gO": 69.9,
+      "gF": 87.7,
+      "aO": 68.8,
+      "aF": 81.2,
+      "cS": [
+        85.2,
+        80.9,
+        81.8
+      ],
+      "gS": [
+        82,
+        75.2,
+        73.7
+      ],
+      "aS": [
+        82,
+        69.8,
+        69.6
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        9,
+        18,
+        17
+      ],
+      "disputes": [
+        2,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 16,
+        "crit": 2,
+        "mat": 14,
+        "strong": 0,
+        "ids": [
+          "SEC-01",
+          "SEC-03",
+          "SEC-04",
+          "SEC-07",
+          "CONC-01",
+          "CONC-02",
+          "CONC-03",
+          "CONC-05",
+          "UI-01",
+          "UI-02",
+          "UI-03",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
     }
   ],
   "riskAuditV1": [
@@ -3639,6 +4716,425 @@ export const JUDGE_DATA: JudgeDataset = {
           "CONC-04",
           "UI-04",
           "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-l3-r2::profile_agy-helium-xhigh-only_sdlc-balanced",
+      "ctier": "L3",
+      "l": "agy-helium-xhigh-only@sdlc-balanced #r2",
+      "wv": "HvH r2 L3 (v1)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v1",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 88.8,
+      "g": 86.4,
+      "a": 95.5,
+      "cons": 90.2,
+      "sp": 9.1,
+      "cO": 88,
+      "cF": 89.9,
+      "gO": 84.5,
+      "gF": 89.3,
+      "aO": 93.3,
+      "aF": 98.7,
+      "cS": [
+        90.6,
+        87.5,
+        88.2
+      ],
+      "gS": [
+        95.1,
+        81.8,
+        82.2
+      ],
+      "aS": [
+        96.4,
+        95.6,
+        94.5
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        3,
+        9,
+        4
+      ],
+      "disputes": [
+        4,
+        0,
+        5
+      ],
+      "audit": {
+        "total": 21,
+        "trig": 7,
+        "crit": 1,
+        "mat": 6,
+        "strong": 0,
+        "ids": [
+          "RBAC-03",
+          "RBAC-05",
+          "CONC-04",
+          "UI-04",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-l3-r2::profile_agy-hydrogen-xhigh-only_sdlc-balanced",
+      "ctier": "L3",
+      "l": "agy-hydrogen-xhigh-only@sdlc-balanced #r2",
+      "wv": "HvH r2 L3 (v1)",
+      "h": "agy",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v1",
+      "flowVer": "2.3",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 88.9,
+      "g": 86.8,
+      "a": 89.7,
+      "cons": 88.5,
+      "sp": 2.9,
+      "cO": 87.5,
+      "cF": 91.1,
+      "gO": 83.2,
+      "gF": 92.3,
+      "aO": 87.4,
+      "aF": 93.2,
+      "cS": [
+        92.3,
+        85.4,
+        89.1
+      ],
+      "gS": [
+        92.6,
+        84.6,
+        83.3
+      ],
+      "aS": [
+        97.6,
+        81.4,
+        90.3
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        4,
+        13,
+        9
+      ],
+      "disputes": [
+        2,
+        1,
+        2
+      ],
+      "audit": {
+        "total": 21,
+        "trig": 7,
+        "crit": 0,
+        "mat": 7,
+        "strong": 0,
+        "ids": [
+          "RBAC-05",
+          "CONC-02",
+          "CONC-04",
+          "UI-04",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-l3-r2::profile_agy-helium-xhigh-only_sdlc-free",
+      "ctier": "L3",
+      "l": "agy-helium-xhigh-only@sdlc-free #r2",
+      "wv": "HvH r2 L3 (v1)",
+      "h": "agy",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 91.1,
+      "g": 92,
+      "a": 91.4,
+      "cons": 91.5,
+      "sp": 0.9,
+      "cO": 89.8,
+      "cF": 93.1,
+      "gO": 88.1,
+      "gF": 97.9,
+      "aO": 88,
+      "aF": 96.5,
+      "cS": [
+        92.2,
+        90.1,
+        91
+      ],
+      "gS": [
+        96.1,
+        91.5,
+        88.5
+      ],
+      "aS": [
+        96.2,
+        86.1,
+        91.8
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        2,
+        7,
+        7
+      ],
+      "disputes": [
+        3,
+        1,
+        1
+      ],
+      "audit": {
+        "total": 21,
+        "trig": 6,
+        "crit": 0,
+        "mat": 6,
+        "strong": 0,
+        "ids": [
+          "CONC-04",
+          "UI-04",
+          "PLAN-01",
+          "PLAN-03",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "hvh-l3-r2::profile_agy-hydrogen-xhigh-only_sdlc-free",
+      "ctier": "L3",
+      "l": "agy-hydrogen-xhigh-only@sdlc-free #r2",
+      "wv": "HvH r2 L3 (v1)",
+      "h": "agy",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 89,
+      "g": 89.5,
+      "a": 89.5,
+      "cons": 89.3,
+      "sp": 0.5,
+      "cO": 87.7,
+      "cF": 90.9,
+      "gO": 85.6,
+      "gF": 95.3,
+      "aO": 86.3,
+      "aF": 94.2,
+      "cS": [
+        92.2,
+        86,
+        88.7
+      ],
+      "gS": [
+        94.2,
+        87.1,
+        87.2
+      ],
+      "aS": [
+        95.1,
+        85.3,
+        88
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        2,
+        11,
+        8
+      ],
+      "disputes": [
+        1,
+        1,
+        2
+      ],
+      "audit": {
+        "total": 21,
+        "trig": 7,
+        "crit": 0,
+        "mat": 7,
+        "strong": 0,
+        "ids": [
+          "RBAC-05",
+          "CONC-04",
+          "UI-03",
+          "UI-04",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "ds-l3-v1::profile_opencode-deepseek-v41-flash-high_sdlc-free",
+      "ctier": "L3",
+      "l": "deepseek-v41-flash-high@sdlc-free",
+      "wv": "OpenCode DeepSeek (1214, L3 v1)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 84.6,
+      "g": 80.2,
+      "a": 76.1,
+      "cons": 80.3,
+      "sp": 8.5,
+      "cO": 83.7,
+      "cF": 86,
+      "gO": 73.4,
+      "gF": 90.5,
+      "aO": 71.9,
+      "aF": 82.4,
+      "cS": [
+        82.8,
+        85.5,
+        85.6
+      ],
+      "gS": [
+        80.3,
+        82.3,
+        78.3
+      ],
+      "aS": [
+        76.9,
+        73.1,
+        78.3
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        4,
+        12,
+        13
+      ],
+      "disputes": [
+        2,
+        2,
+        1
+      ],
+      "audit": {
+        "total": 21,
+        "trig": 8,
+        "crit": 1,
+        "mat": 7,
+        "strong": 0,
+        "ids": [
+          "RBAC-03",
+          "RBAC-05",
+          "CONC-02",
+          "CONC-04",
+          "UI-04",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "ds-l3-v1::profile_opencode-go-deepseek-v41-flash-high_sdlc-balanced",
+      "ctier": "L3",
+      "l": "deepseek-v41-flash-high@sdlc-balanced",
+      "wv": "OpenCode Go DeepSeek (1214, L3 v1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 87.1,
+      "g": 87.2,
+      "a": 86.9,
+      "cons": 87.1,
+      "sp": 0.3,
+      "cO": 85.5,
+      "cF": 89.5,
+      "gO": 84,
+      "gF": 92,
+      "aO": 83.8,
+      "aF": 91.6,
+      "cS": [
+        89.4,
+        82.2,
+        89.7
+      ],
+      "gS": [
+        92.6,
+        86.5,
+        82.6
+      ],
+      "aS": [
+        95.2,
+        82,
+        83.6
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        4,
+        11,
+        9
+      ],
+      "disputes": [
+        3,
+        2,
+        0
+      ],
+      "audit": {
+        "total": 21,
+        "trig": 6,
+        "crit": 0,
+        "mat": 6,
+        "strong": 0,
+        "ids": [
+          "RBAC-05",
+          "CONC-04",
+          "UI-03",
+          "UI-04",
           "PLAN-04",
           "PLAN-05"
         ]

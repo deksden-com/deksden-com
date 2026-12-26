@@ -11,7 +11,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'dd-eval',
     short: 'Бенчмарк-раннер для агентных пайплайнов',
     definition:
-      'Скрипт, который прогоняет задачи L1–L4 в отдельных git worktree с PostgreSQL, запускает 8 проверок и отдаёт код с логами судьям.',
+      'Скрипт, который прогоняет задачи L1–L5 в отдельных git worktree с PostgreSQL, запускает 8 проверок и отдаёт код с логами судьям.',
   },
   'dd-flow': {
     id: 'dd-flow',
@@ -48,6 +48,13 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     definition:
       'Приглашения в воркспейс на одноразовых SHA-256 токенах с TTL, отзывом, строгим порядком 401/404/403/409, защитой от 40P01 и ?next= open-redirect и E2E на 390px.',
   },
+  l5: {
+    id: 'l5',
+    term: 'L5 (workspace-webhooks-outbox-v3)',
+    short: 'Максимальная задача 5/5: transactional outbox, HMAC и SSRF',
+    definition:
+      'Подписки на вебхуки с transactional outbox, HMAC-подписями, ретраями/dead-letter, блокировкой SSRF (DNS rebinding, IPv4/IPv6 приватные сети), гонками доставки и 24 рисками в каталоге risk-audit:v2.',
+  },
   'sdlc-deep': {
     id: 'sdlc-deep',
     term: 'sdlc-deep',
@@ -81,7 +88,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Консенсус (3J / 1J)',
     short: 'Среднее трёх судей (Claude, Codex, Agy)',
     definition:
-      'На L4, в L3 (Balanced v2) и во всей новой 3D-матрице L2/L3/L4 (risk-audit:v1 и v2.1) каждый прогон оценивают три разных семейства (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon), консенсус — их среднее. На ранних L2 и L3 (direct) судил один нейтральный Claude.',
+      'На L4, L5, в L3 (Balanced v2) и во всей новой линейке risk-audit (v1, v2 и v2.1) каждый прогон оценивают три разных семейства (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon), консенсус — их среднее. На ранних L2 и L3 (direct) судил один нейтральный Claude.',
   },
   outcome: {
     id: 'outcome',
@@ -193,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. На 33 прогонах PASS+FAIL ρ держится на уровне 0.80–0.87.',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 77 тройкам — 0.81–0.90).',
   },
   kendall: {
     id: 'kendall',
@@ -214,14 +221,14 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Self-Bias (семейный сдвиг)',
     short: 'Надбавка моделям своего семейства',
     definition:
-      'Разница между (Судья − Claude) на «своих» моделях и на «чужих». У Agy (Gemini) она равна +2.15..+2.17 п., у Codex — +1.88..+3.22 п.',
+      'Разница между (Судья − Claude) на «своих» моделях и на «чужих». В базовом срезе direct (33 L4) у Agy (Gemini) она равна +2.15..+2.17 п., у Codex — +1.88..+3.22 п.',
   },
   'discrimination-gap': {
     id: 'discrimination-gap',
     term: 'Discrimination Gap (PASS − FAIL)',
     short: 'Разрыв между рабочими и провальными прогонами',
     definition:
-      'Разница среднего балла на 24 PASS и 9 FAIL. Чем больше Gap (16.8 у Claude, 17.3 у Agy против 11.1 у Codex), тем заметнее брак в оценках.',
+      'Разница среднего балла на PASS и FAIL. В базовом срезе direct (24 PASS vs 9 FAIL) Gap составляет 16.8 у Claude, 17.3 у Agy против 11.1 у Codex.',
   },
   pareto: {
     id: 'pareto',
@@ -251,6 +258,27 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     definition:
       'Среда Google Antigravity. На наших прогонах почти не уходит в repair-раунды (чаще всего 0) и проходит волны быстрее среднего L4 Codex.',
   },
+  opencode: {
+    id: 'opencode',
+    term: 'OpenCode (OpenCode Go)',
+    short: 'CLI-упряжка с подпиской Go для DeepSeek и Hy4.1',
+    definition:
+      'Мультипровайдерный CLI с учётом точной ревизии модели (например rev 1214) и полным трекингом токенов (completeness: complete). Нейтральное семейство к тройке судей Claude/Codex/Agy.',
+  },
+  'deepseek-v41-flash': {
+    id: 'deepseek-v41-flash',
+    term: 'DeepSeek v4.1 Flash (rev 1214)',
+    short: 'Лидер цена/качество на L3–L5 в OpenCode Go',
+    definition:
+      'Модель opencode-go/deepseek-v4.1-flash (ревизия 1214, усилия high и max). Тарифы API: $0.15 in / $0.003 cache / $0.60 out за 1M. На L4 balanced@2.4 max взяла 87.5 3J (3/3 Ess, 0 crit, ~$0.38), на L5 balanced@2.4 — 81.6 3J (~$1.08, паритет с Codex sol-terra за ~$9.89).',
+  },
+  'hy41-flash': {
+    id: 'hy41-flash',
+    term: 'Hy4.1 Flash (high)',
+    short: 'Ультра-дешёвая модель в OpenCode Go ($0.07/$0.281)',
+    definition:
+      'Модель opencode-go/hy4-flash с тарифом $0.07 in / $0.003 cache / $0.281 out за 1M. Даёт минимум цены ($0.14–$0.35), но заметно слабее на рисках безопасности и гонках (L4: 76.8–77.8, L5 balanced: 78.8 и 5 critical, 1/3 Ess).',
+  },
   helium: {
     id: 'helium',
     term: 'Gemini 4 Helium',
@@ -270,21 +298,21 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Risk Catalog (Memory Bank)',
     short: 'Структурированный каталог рисков по доменам',
     definition:
-      'База рисков кейса в формате Memory Bank (index.md + файлы доменов): L2 v1 содержит 14 рисков (3 домена), L3 v1 — 21 риск (4 домена), L4 v2.1 — 26 рисков (4 домена). Позволяет аудитору проверять каждый риск до судейства.',
+      'База рисков кейса в формате Memory Bank (index.md + файлы доменов): L2 v1 — 14 рисков (3 домена), L3 v1 — 21 риск (4 домена), L4 v2.1 — 26 рисков (4 домена), L5 v2 — 24 риска (6 доменов). Позволяет аудитору проверять каждый риск до судейства.',
   },
   'risk-audit': {
     id: 'risk-audit',
     term: 'Domain Risk Audit (v1 / v2 / v2.1)',
     short: 'Независимая проверка каталога рисков по доменам',
     definition:
-      'Предварительный прогон аудитора (codex:gpt-6.2-sol@high) по каталогу рисков до судейства: L2 v1 (14 рисков), L3 v1 (21 риск), L4 v2 (25 рисков) и откалиброванный L4 v2.1 (26 рисков: сплит SEC-02/SEC-07 и исключение базовой опечатки PLAN-04 из a6b543d0).',
+      'Предварительный прогон аудитора (codex:gpt-6.2-sol@high) по каталогу рисков до судейства: L2 v1 (14 рисков), L3 v1 (21 риск), L4 v2 (25 рисков), откалиброванный L4 v2.1 (26 рисков) и L5 v2 (24 риска по crypto/SSRF/concurrency/domain/ops/plan).',
   },
   'judging-scheme': {
     id: 'judging-scheme',
     term: 'Схема судейства (direct / v1 / v2 / v2.1)',
     short: 'Версия линейки оценки в benchmarks.jsonl',
     definition:
-      'direct — классическое судейство по рубрике без аудита рисков. risk-audit:v2 (25 рисков L4), risk-audit:v2.1 (откалиброванные 26 рисков L4) и risk-audit:v1 (14 рисков L2 / 21 риск L3) — отдельные линейки поверх доменного аудита; хранятся и сравниваются раздельно.',
+      'direct — классическое судейство по рубрике без аудита рисков. risk-audit:v2 (25 рисков L4 / 24 риска L5), risk-audit:v2.1 (откалиброванные 26 рисков L4) и risk-audit:v1 (14 рисков L2 / 21 риск L3) — отдельные линейки поверх доменного аудита; хранятся и сравниваются раздельно.',
   },
   head: {
     id: 'head',
