@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 13 v2 + 17 v2.1 + 14 v1 = 77 runs, 231 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 14 v2 + 19 v2.1 + 14 v1 = 80 runs, 240 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -1717,48 +1717,48 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (86 всего)",
+        "j": "Claude (92 всего)",
         "crit": 2,
         "high": 4,
-        "med": 80,
-        "attr": "Planner 52 · Worker 26 · None 8"
+        "med": 86,
+        "attr": "Planner 55 · Worker 28 · None 9"
       },
       {
-        "j": "Codex (204 всего)",
-        "crit": 27,
+        "j": "Codex (225 всего)",
+        "crit": 30,
         "high": 10,
-        "med": 167,
-        "attr": "Planner 97 · Worker 80 · None 27"
+        "med": 185,
+        "attr": "Planner 114 · Worker 82 · None 29"
       },
       {
-        "j": "Agy (178 всего)",
-        "crit": 23,
-        "high": 26,
-        "med": 129,
-        "attr": "Planner 97 · Worker 81 · None 0"
+        "j": "Agy (196 всего)",
+        "crit": 25,
+        "high": 28,
+        "med": 143,
+        "attr": "Planner 112 · Worker 84 · None 0"
       }
     ],
     "riskAuditV21": [
       {
-        "j": "Claude (94 всего)",
+        "j": "Claude (105 всего)",
         "crit": 0,
         "high": 1,
-        "med": 93,
-        "attr": "Planner 67 · Worker 20 · None 7"
+        "med": 104,
+        "attr": "Planner 76 · Worker 21 · None 8"
       },
       {
-        "j": "Codex (252 всего)",
+        "j": "Codex (288 всего)",
         "crit": 10,
         "high": 11,
-        "med": 231,
-        "attr": "Planner 141 · Worker 82 · None 29"
+        "med": 267,
+        "attr": "Planner 164 · Worker 86 · None 38"
       },
       {
-        "j": "Agy (225 всего)",
+        "j": "Agy (247 всего)",
         "crit": 4,
-        "high": 22,
-        "med": 199,
-        "attr": "Planner 144 · Worker 80 · None 1"
+        "high": 27,
+        "med": 216,
+        "attr": "Planner 163 · Worker 83 · None 1"
       }
     ],
     "riskAuditV1": [
@@ -1786,25 +1786,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "allRuns": [
       {
-        "j": "Claude (316 всего)",
+        "j": "Claude (333 всего)",
         "crit": 2,
         "high": 19,
-        "med": 295,
-        "attr": "Planner 208 · Worker 85 · None 23"
+        "med": 312,
+        "attr": "Planner 220 · Worker 88 · None 25"
       },
       {
-        "j": "Codex (771 всего)",
-        "crit": 43,
+        "j": "Codex (828 всего)",
+        "crit": 46,
         "high": 48,
-        "med": 680,
-        "attr": "Planner 413 · Worker 288 · None 70"
+        "med": 734,
+        "attr": "Planner 453 · Worker 294 · None 81"
       },
       {
-        "j": "Agy (574 всего)",
-        "crit": 43,
-        "high": 62,
-        "med": 469,
-        "attr": "Planner 340 · Worker 233 · None 1"
+        "j": "Agy (614 всего)",
+        "crit": 45,
+        "high": 69,
+        "med": 500,
+        "attr": "Planner 374 · Worker 239 · None 1"
       }
     ]
   },
@@ -1984,6 +1984,17 @@ export const JUDGE_DATA: JudgeDataset = {
       "claudeNote": "На L5 bal@2.4: 83.2 (Out 79.8 / Flow 88.4, ess PASS, 9 деф., 3 диспута). На L4: 80.8 (free) и 82.6 (bal).",
       "codexNote": "На L5 bal@2.4: 76.4 (Out 68.4 / Flow 88.3, ess FAIL, 23 деф.). На L4: 74.6 (free) и 77.0 (bal).",
       "agyNote": "На L5 bal@2.4: 76.7 (Out 71.7 / Flow 84.1, ess FAIL, 22 деф.). На L4: 75.1 (free) и 73.8 (bal)."
+    },
+    {
+      "id": "l5-kimi-max-conc03-deadlock-split",
+      "key": "kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced",
+      "title": "17. Kimi K3.2 max L5: лучший риск-профиль (9/24), но YNN по CONC-03",
+      "badge": "risk-audit:v2 · OpenCode",
+      "verdictWho": "Claude PASS vs Codex/Agy FAIL",
+      "summary": "На L5 (balanced@2.4) Kimi K3.2 Flash max закрыла все SSRF-риски и CRYPTO-01/03 (9/24 рисков, 1 crit, 0 ремонтов, 8/8 PASS). Но все три судьи нашли один системный дефект CONC-03 (AB-BA deadlock 40P01 на workspace_members и запас lease 1 мс поверх 5s HTTP-таймаута): Claude классифицировал его как medium, а Codex и Agy — как critical (Δ = 5.7 п.).",
+      "claudeNote": "86.1 (Out 85.9 / Flow 86.5, ess PASS, 6 деф., 0 диспутов): зафиксировал CONC-03 как medium и отметил цельную 4-волновую реализацию.",
+      "codexNote": "80.5 (Out 74.6 / Flow 89.4, ess FAIL, 21 деф., 0 диспутов): поднял CONC-03 до critical (перекрытие lease во время отправки + AB-BA deadlock при взаимных назначениях).",
+      "agyNote": "80.4 (Out 78 / Flow 83.9, ess FAIL на plan / PASS на code, 18 деф., 0 диспутов): снизил балл за тот же AB-BA цикл блокировок в плане и отсутствие буфера lease."
     }
   ],
   "riskAuditV2": [
@@ -2938,6 +2949,78 @@ export const JUDGE_DATA: JudgeDataset = {
           "PLAN-01",
           "PLAN-02",
           "PLAN-03"
+        ]
+      }
+    },
+    {
+      "k": "kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced",
+      "ctier": "L5",
+      "l": "kimi-k32-flash-max@sdlc-balanced",
+      "wv": "OpenCode Go Kimi K3.2 max (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.1,
+      "g": 80.5,
+      "a": 80.4,
+      "cons": 82.3,
+      "sp": 5.7,
+      "cO": 85.9,
+      "cF": 86.5,
+      "gO": 74.6,
+      "gF": 89.4,
+      "aO": 78,
+      "aF": 83.9,
+      "cS": [
+        86.9,
+        86,
+        85.5
+      ],
+      "gS": [
+        82.7,
+        82.9,
+        76
+      ],
+      "aS": [
+        86.8,
+        75.1,
+        79.2
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        6,
+        21,
+        18
+      ],
+      "disputes": [
+        0,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 9,
+        "crit": 1,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01"
         ]
       }
     }
@@ -4176,6 +4259,150 @@ export const JUDGE_DATA: JudgeDataset = {
           "PLAN-02",
           "PLAN-04",
           "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "kimi-l4-v21::profile_opencode-go-kimi-k32-flash-max_sdlc-free",
+      "ctier": "L4",
+      "l": "kimi-k32-flash-max@sdlc-free",
+      "wv": "OpenCode Go Kimi K3.2 max (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 87.3,
+      "g": 85.6,
+      "a": 87.5,
+      "cons": 86.8,
+      "sp": 1.9,
+      "cO": 86.3,
+      "cF": 88.9,
+      "gO": 80.6,
+      "gF": 93.1,
+      "aO": 84.3,
+      "aF": 92.2,
+      "cS": [
+        92.2,
+        86.4,
+        83.3
+      ],
+      "gS": [
+        91,
+        85.7,
+        80.1
+      ],
+      "aS": [
+        95.1,
+        85.4,
+        81.9
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        4,
+        19,
+        10
+      ],
+      "disputes": [
+        0,
+        2,
+        3
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 8,
+        "crit": 0,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "CONC-02",
+          "CONC-03",
+          "UI-01",
+          "UI-02",
+          "UI-05",
+          "UI-06",
+          "PLAN-04"
+        ]
+      }
+    },
+    {
+      "k": "kimi-l4-v21::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced",
+      "ctier": "L4",
+      "l": "kimi-k32-flash-max@sdlc-balanced",
+      "wv": "OpenCode Go Kimi K3.2 max (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.2,
+      "g": 83.5,
+      "a": 86.1,
+      "cons": 85.3,
+      "sp": 2.7,
+      "cO": 85.6,
+      "cF": 87.1,
+      "gO": 77.3,
+      "gF": 92.8,
+      "aO": 82.1,
+      "aF": 92,
+      "cS": [
+        89.3,
+        86.3,
+        82.9
+      ],
+      "gS": [
+        86.1,
+        85.8,
+        78.6
+      ],
+      "aS": [
+        93.7,
+        82.6,
+        81.8
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        7,
+        17,
+        12
+      ],
+      "disputes": [
+        2,
+        0,
+        1
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 10,
+        "crit": 0,
+        "mat": 9,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "CONC-05",
+          "UI-05",
+          "UI-06",
+          "PLAN-03",
+          "PLAN-04"
         ]
       }
     }

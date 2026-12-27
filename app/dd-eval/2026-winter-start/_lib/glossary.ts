@@ -200,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 77 тройкам — 0.81–0.90).',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 80 тройкам — 0.81–0.90).',
   },
   kendall: {
     id: 'kendall',
@@ -261,7 +261,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   opencode: {
     id: 'opencode',
     term: 'OpenCode (OpenCode Go)',
-    short: 'CLI-упряжка с подпиской Go для DeepSeek и Hy4.1',
+    short: 'CLI-упряжка с подпиской Go для DeepSeek, Kimi и Hy4.1',
     definition:
       'Мультипровайдерный CLI с учётом точной ревизии модели (например rev 1214) и полным трекингом токенов (completeness: complete). Нейтральное семейство к тройке судей Claude/Codex/Agy.',
   },
@@ -278,6 +278,13 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     short: 'Ультра-дешёвая модель в OpenCode Go ($0.07/$0.281)',
     definition:
       'Модель opencode-go/hy4-flash с тарифом $0.07 in / $0.003 cache / $0.281 out за 1M. Даёт минимум цены ($0.14–$0.35), но заметно слабее на рисках безопасности и гонках (L4: 76.8–77.8, L5 balanced: 78.8 и 5 critical, 1/3 Ess).',
+  },
+  'kimi-k32-flash': {
+    id: 'kimi-k32-flash',
+    term: 'Kimi K3.2 Flash (max)',
+    short: 'Тяжёлая reasoning-модель в OpenCode Go ($0.30/$1.20)',
+    definition:
+      'Модель opencode-go/kimi-k3.2-flash (усилие max) с тарифом $0.30 in / $0.006 cache / $1.20 out за 1M. На L5 balanced@2.4 взяла #3 (#2 среди balanced, 82.3 3J) и минимум crit-рисков (9/24, 1 crit CONC-03, 0 ремонтов), но потратила 161.6M total токенов и 209.5м (API экв. ≈$5.45).',
   },
   helium: {
     id: 'helium',

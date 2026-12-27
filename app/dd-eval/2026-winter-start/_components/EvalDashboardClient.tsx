@@ -56,7 +56,7 @@ const fmtChk = (r: EvalRunRow) => {
 }
 
 const PROFILES = [
-  { id: 'all', label: 'Все 18' },
+  { id: 'all', label: 'Все 19' },
   { id: 'sota-codex-agy-v1', label: 'SOTA (Codex+Agy)' },
   { id: 'codex-astra-xhigh', label: 'Astra 6.2 xhigh' },
   { id: 'codex-astra-63-high', label: 'Astra 6.3 high' },
@@ -74,6 +74,7 @@ const PROFILES = [
   { id: 'agy-neon-xhigh-helium-xhigh', label: 'Neon xhigh + Helium xhigh' },
   { id: 'opencode-deepseek-v41-flash-high', label: 'DeepSeek 4.1 (1214) high' },
   { id: 'opencode-go-deepseek-v41-flash-max', label: 'DeepSeek 4.1 (1214) max' },
+  { id: 'opencode-go-kimi-k32-flash-max', label: 'Kimi K3.2 Flash max' },
   { id: 'opencode-go-hy41-flash-high', label: 'Hy4.1 Flash high' },
 ]
 
@@ -319,7 +320,7 @@ export function EvalDashboardClient({
           {activeL2} <Term id="l2">L2</Term>, {activeL3} <Term id="l3">L3</Term>, {activeL4} <Term id="l4">L4</Term> ({activeL4Direct} <code>direct</code> + {activeL4V2} <code>v2</code> + {activeL4V21}{' '}
           <Term id="risk-audit"><code>v2.1</code></Term>) и {activeL5} <Term id="l5">L5</Term>: полная 3D-матрица{' '}
           <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code>, серия 3+3{' '}
-          <Term id="neon-xhigh">Neon High vs XHigh</Term>, повторы <code>r2</code> и волна OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term> и <Term id="hy41-flash">Hy4.1 Flash</Term>). Офлайн:{' '}
+          <Term id="neon-xhigh">Neon High vs XHigh</Term>, повторы <code>r2</code> и волна OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term>, <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term> и <Term id="hy41-flash">Hy4.1 Flash</Term>). Офлайн:{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
             полный PDF-отчёт
           </a>{' '}
@@ -1106,14 +1107,17 @@ export function EvalDashboardClient({
             const heL4r2 = byK('hvh-l4-r2::profile_agy-helium-xhigh-only_sdlc-balanced')
             const heL4v21 = byK('hvh-v21::profile_agy-helium-xhigh-only_sdlc-balanced')
             const hyL5Bal = byK('hy41-l5-v2::profile_opencode-go-hy41-flash-high_sdlc-balanced')
+            const kimiL4Free = byK('kimi-l4-v21::profile_opencode-go-kimi-k32-flash-max_sdlc-free')
+            const kimiL4Bal = byK('kimi-l4-v21::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced')
+            const kimiL5Bal = byK('kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced')
             return (
               <section className="ev-card ev-stack">
                 <div>
                   <h2 style={{ fontSize: 15.5 }}>
-                    OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term> · <Term id="hy41-flash">Hy4.1 Flash</Term>) и база <Term id="l5">L5</Term>
+                    OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term> · <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term> · <Term id="hy41-flash">Hy4.1 Flash</Term>) и база <Term id="l5">L5</Term>
                   </h2>
                   <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                    {l5OpenCodeRows.length} активных 3-судейских прогонов (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) с расчётным pay-as-you-go API-эквивалентом (тарифы <code>opencode.db</code>, in / cache / out за 1M: <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10, <code>terra</code> $1/$0.05/$5; включая reasoning по цене output). В подписке OpenCode Go это отражает расход квоты.
+                    {l5OpenCodeRows.length} активных 3-судейских прогонов (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) с расчётным pay-as-you-go API-эквивалентом (тарифы <code>opencode.db</code>, in / cache / out за 1M: <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>kimi-k3.2-flash</code> $0.30/$0.006/$1.20, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10, <code>terra</code> $1/$0.05/$5; включая reasoning по цене output). В подписке OpenCode Go это отражает расход квоты.
                   </p>
                 </div>
                 <div className="ev-scroll-x">
@@ -1177,7 +1181,7 @@ export function EvalDashboardClient({
                     </tbody>
                   </table>
                 </div>
-                <div className="ev-grid-3" style={{ gap: 10 }}>
+                <div className="ev-grid-2" style={{ gap: 10 }}>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-success)', marginBottom: 4 }}>
                       DeepSeek v4.1 Flash (rev 1214): цена/качество
@@ -1187,6 +1191,17 @@ export function EvalDashboardClient({
                     </div>
                     <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
                       L5 <code>max@bal</code>: <strong>{dsL5Bal?.cons.toFixed(1)}</strong> за <strong>{fmtCost(dsL5Bal?.costApi)}</strong> — паритет с Codex <code>sol-terra@v2.4</code> ({cdxV24L5?.cons.toFixed(1)}, {fmtCost(cdxV24L5?.costApi)}, ~9×). <code>free → balanced@2.4</code> дал {dsL3Bal && dsL3Free ? fmtSigned(dsL3Bal.cons - dsL3Free.cons, 1) : '+6.8'} на L3 и {dsL5Bal && dsL5Free ? fmtSigned(dsL5Bal.cons - dsL5Free.cons, 1) : '+6.4'} на L5.
+                    </div>
+                  </div>
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
+                      Kimi K3.2 Flash (max): минимум рисков, но тяжёлый расход
+                    </div>
+                    <div>
+                      L5 <code>bal@2.4</code>: <strong>{kimiL5Bal?.cons.toFixed(1)}</strong> (#3 на L5, #2 среди <code>balanced</code>, <strong>{kimiL5Bal?.audit?.trig}/{kimiL5Bal?.audit?.total}</strong> рисков, <strong>{kimiL5Bal?.audit?.crit} crit</strong>, 0 ремонтов, <code>YNN</code> по <code>CONC-03</code>), L4: <strong>{kimiL4Bal?.cons.toFixed(1)}</strong> (bal) / <strong>{kimiL4Free?.cons.toFixed(1)}</strong> (free, <code>YNY</code>).
+                    </div>
+                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                      API экв.: <strong>{fmtCost(kimiL5Bal?.costApi)}</strong> на L5 ({fmtDur(kimiL5Bal?.dur)}, {fmtK(kimiL5Bal?.tot)} total / {fmtK(kimiL5Bal?.unc)} unc) и <strong>{fmtCost(kimiL4Bal?.costApi)}–{fmtCost(kimiL4Free?.costApi)}</strong> на L4 (в <code>bal</code> −52% total и −34% времени). Парный <strong>L5 <code>sdlc-free</code></strong> остановлен на <code>06-plan</code> по 5h-квоте OpenCode Go (42.58M tok, 58.6м).
                     </div>
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
@@ -1255,7 +1270,7 @@ export function EvalDashboardClient({
                     Волны risk-audit: v1 (L2/L3), v2.1 (L4 3D + 3+3 + r2), L5 и OpenCode Go
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    <code>sota-v23</code> взял <strong>91.1 3J</strong> в <code>risk-audit:v2</code> (<strong>5/25</strong> рисков, <strong>0 crit</strong>). В 3D-матрице <Term id="helium">Helium XHigh</Term> обошёл <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), а в повторе <code>r2</code> подтвердил преимущество на L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) и L4 (87.9 vs 85.8). На новом <Term id="l5">L5</Term> (webhooks/outbox) <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) дал <strong>81.6</strong> (≈$1.08 — паритет с <code>codex-sol-terra@v2.4</code> за ≈$9.89), а на L4 <strong>87.5</strong> (3/3 Ess, ≈$0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> дешевле ($0.14–$0.35), но оставляет 1–5 critical и упал на L5 <code>free</code> (фикс <code>conflict-resolver</code> внесён в <code>dd-flow-cli</code>).
+                    <code>sota-v23</code> взял <strong>91.1 3J</strong> в <code>risk-audit:v2</code> (<strong>5/25</strong> рисков, <strong>0 crit</strong>). В 3D-матрице <Term id="helium">Helium XHigh</Term> обошёл <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), а в повторе <code>r2</code> подтвердил преимущество на L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) и L4 (87.9 vs 85.8). На новом <Term id="l5">L5</Term> (webhooks/outbox) <Term id="kimi-k32-flash">Kimi K3.2 Flash max</Term> (<code>bal@2.4</code>) взяла <strong>82.3</strong> (#3 на L5 / #2 среди <code>balanced</code>, минимум crit 9/24 и 0 ремонтов, но 209.5м / 161.6M tok / ≈$5.45; L4: 85.3–86.8), <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) дал <strong>81.6</strong> (≈$1.08 — паритет с <code>codex-sol-terra@v2.4</code> за ≈$9.89), а на L4 <strong>87.5</strong> (3/3 Ess, ≈$0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> дешевле ($0.14–$0.35), но оставляет 1–5 critical и упал на L5 <code>free</code> (фикс <code>conflict-resolver</code> внесён в <code>dd-flow-cli</code>).
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">

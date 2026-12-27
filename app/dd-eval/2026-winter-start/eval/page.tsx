@@ -7,10 +7,10 @@ import { buildWinterPageMetadata } from '../_lib/seo'
 export const metadata: Metadata = buildWinterPageMetadata({
   title: 'dd-eval Зима 2026: результаты L2–L5, Codex vs Agy vs OpenCode и SDLC — Deksden',
   description:
-    'Матрица из 73 активных и 17 архивных прогонов dd-eval на L2–L5 (direct, risk-audit:v1, v2 и v2.1): 3D-матрица Helium vs Hydrogen, серия 3+3 Neon High vs XHigh, повторы r2, OpenCode Go (DeepSeek v4.1 Flash rev 1214 и Hy4.1 Flash) и база L5.',
+    'Матрица из 76 активных и 17 архивных прогонов dd-eval на L2–L5 (direct, risk-audit:v1, v2 и v2.1): 3D-матрица Helium vs Hydrogen, серия 3+3 Neon High vs XHigh, повторы r2, OpenCode Go (DeepSeek v4.1 Flash rev 1214, Kimi K3.2 Flash max и Hy4.1 Flash) и база L5.',
   ogTitle: 'dd-eval Зима 2026: результаты L2–L5, Codex vs Agy vs OpenCode',
   ogDescription:
-    '90 прогонов, 254 вердикта (вкл. L5 webhooks/outbox, DeepSeek 1214 и Hy4.1), графики токенов/времени/API-эквивалента и выгрузка PDF / XLSX.',
+    '93 прогона, 263 вердикта (вкл. L5 webhooks/outbox, DeepSeek 1214, Kimi K3.2 и Hy4.1), графики токенов/времени/API-эквивалента и выгрузка PDF / XLSX.',
   routePath: DD_EVAL_WINTER_CONFIG.ROUTES.eval,
 })
 
