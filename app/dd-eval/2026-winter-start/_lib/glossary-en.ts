@@ -196,7 +196,7 @@ export const GLOSSARY_EN: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Rank correlation between judges',
     definition:
-      'Coefficient from −1 to +1 measuring how closely two judges order runs. In the direct baseline (33 PASS+FAIL runs), ρ sits at 0.80–0.87 (0.84–0.92 across all 92 triples).',
+      'Coefficient from −1 to +1 measuring how closely two judges order runs. In the direct baseline (33 PASS+FAIL runs), ρ sits at 0.80–0.87 (0.85–0.93 across all 93 triples).',
   },
   kendall: {
     id: 'kendall',
@@ -336,7 +336,7 @@ export const GLOSSARY_EN: Record<string, GlossaryEntry> = {
     term: 'GPT-6.1 Terra (xhigh)',
     short: 'Mid-tier Codex workhorse ($1/$0.05/$5)',
     definition:
-      'Model gpt-6.1-terra in Codex ($1.00 in / $0.05 cache / $5.00 out per 1M). L4 balanced@2.4 scored 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced on L4 v2.1); L5 free scored 78.1 3J (YNY, 47.0m, 12.36M tok — lowest L5 volume, $1.78). Paired L5 balanced@2.4 hit an 8-round HITL loop on AC-5 lease/fencing ($4.05).',
+      'Model gpt-6.1-terra in Codex ($1.00 in / $0.05 cache / $5.00 out per 1M). Closed 4/4 PASS: L4 bal@2.4 — 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced on L4 v2.1), L4 free — 82.7 (YYY, $1.04), L5 bal@2.4 r2 — 80.5 (YNY, 11/24, 2 crit, 55.0m, 20.82M tok, $3.07; after HITL defaults fix, r1 looped on 0015-plan), L5 free — 78.1 (YNY, 47.0m, 12.36M tok — lowest L5 volume, $1.78).',
   },
   'gpt-6-luna': {
     id: 'gpt-6-luna',

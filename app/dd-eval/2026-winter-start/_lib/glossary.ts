@@ -200,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 92 тройкам — 0.84–0.92).',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 93 тройкам — 0.85–0.93).',
   },
   kendall: {
     id: 'kendall',
@@ -340,7 +340,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'GPT-6.1 Terra (xhigh)',
     short: 'Средняя рабочая модель Codex ($1/$0.05/$5)',
     definition:
-      'Модель gpt-6.1-terra в Codex ($1.00 in / $0.05 cache / $5.00 out за 1M). На L4 balanced@2.4 взяла 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced на L4 v2.1), на L5 free — 78.1 3J (YNY, 47.0м, 12.36M tok — мин. объём на L5, $1.78). На L5 balanced@2.4 попала в 8-раундовую HITL-петлю по AC-5 lease/fencing ($4.05).',
+      'Модель gpt-6.1-terra в Codex ($1.00 in / $0.05 cache / $5.00 out за 1M). Закрыла 4/4 PASS: L4 bal@2.4 — 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced на L4 v2.1), L4 free — 82.7 (YYY, $1.04), L5 bal@2.4 r2 — 80.5 (YNY, 11/24, 2 crit, 55.0м, 20.82M tok, $3.07; после фикса HITL-дефолтов, r1 ушёл в HITL-петлю на 0015-plan), L5 free — 78.1 (YNY, 47.0м, 12.36M tok — мин. объём на L5, $1.78).',
   },
   'gpt-6-luna': {
     id: 'gpt-6-luna',

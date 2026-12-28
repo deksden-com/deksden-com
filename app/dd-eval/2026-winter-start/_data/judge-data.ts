@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 20 v2 + 25 v2.1 + 14 v1 = 92 runs, 276 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 21 v2 + 25 v2.1 + 14 v1 = 93 runs, 279 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -1717,25 +1717,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (137 всего)",
+        "j": "Claude (142 всего)",
         "crit": 2,
         "high": 7,
-        "med": 128,
-        "attr": "Planner 77 · Worker 44 · None 16"
+        "med": 133,
+        "attr": "Planner 79 · Worker 46 · None 17"
       },
       {
-        "j": "Codex (365 всего)",
-        "crit": 60,
-        "high": 14,
-        "med": 291,
-        "attr": "Planner 175 · Worker 142 · None 48"
+        "j": "Codex (382 всего)",
+        "crit": 64,
+        "high": 15,
+        "med": 303,
+        "attr": "Planner 181 · Worker 151 · None 50"
       },
       {
-        "j": "Agy (317 всего)",
-        "crit": 53,
-        "high": 49,
-        "med": 215,
-        "attr": "Planner 173 · Worker 144 · None 0"
+        "j": "Agy (334 всего)",
+        "crit": 56,
+        "high": 50,
+        "med": 228,
+        "attr": "Planner 179 · Worker 155 · None 0"
       }
     ],
     "riskAuditV21": [
@@ -1786,25 +1786,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "allRuns": [
       {
-        "j": "Claude (413 всего)",
+        "j": "Claude (418 всего)",
         "crit": 2,
         "high": 22,
-        "med": 389,
-        "attr": "Planner 264 · Worker 115 · None 34"
+        "med": 394,
+        "attr": "Planner 266 · Worker 117 · None 35"
       },
       {
-        "j": "Codex (1059 всего)",
-        "crit": 81,
-        "high": 57,
-        "med": 921,
-        "attr": "Planner 557 · Worker 394 · None 108"
+        "j": "Codex (1076 всего)",
+        "crit": 85,
+        "high": 58,
+        "med": 933,
+        "attr": "Planner 563 · Worker 403 · None 110"
       },
       {
-        "j": "Agy (821 всего)",
-        "crit": 77,
-        "high": 102,
-        "med": 642,
-        "attr": "Planner 482 · Worker 337 · None 2"
+        "j": "Agy (838 всего)",
+        "crit": 80,
+        "high": 103,
+        "med": 655,
+        "attr": "Planner 488 · Worker 348 · None 2"
       }
     ]
   },
@@ -2010,13 +2010,13 @@ export const JUDGE_DATA: JudgeDataset = {
     {
       "id": "l4-l5-codex-terra-xhigh-luna-max-split",
       "key": "terra-l4-v21::profile_codex-terra-only_sdlc-balanced",
-      "title": "19. Codex Terra 6.1 xhigh vs Luna 6 max (L4/L5): #1 single-model bal L4 v2.1 (88.0 YYY), HITL-петля L5 и 4/4 Luna за ≈$2.24",
+      "title": "19. Codex Terra 6.1 xhigh vs Luna 6 max (L4/L5): оба 4/4 PASS — Terra L4 88.0 YYY & L5 bal r2 80.5 YNY ($3.07) vs Luna 4/4 за ≈$2.24",
       "badge": "risk-audit:v2 / v2.1 · Codex",
-      "verdictWho": "Полное согласие на L4 (Δ = 1.2–2.4)",
-      "summary": "На L4 v2.1 Terra 6.1 xhigh balanced@2.4 взяла 88.0 3J (YYY, 10/26, 0 crit, $1.19), обойдя Helium r2 (87.9) и DeepSeek max (87.5), но на L5 balanced@2.4 попала в 8-раундовую HITL-петлю по AC-5 lease/fencing (0/0 чеков, $4.05). Luna 6 max (после снятия clamp max→xhigh в dd-harness) закрыла 4/4 (8/8 PASS, ≈$2.24 суммарно) и на L5 обошла Terra free (79.8 / 79.2 YNN vs 78.1 YNY), но почти в 3× медленнее (~139м vs 47м).",
-      "claudeNote": "Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).",
-      "codexNote": "Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).",
-      "agyNote": "Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL)."
+      "verdictWho": "Δ = 1.2–2.4 на L4 bal и Terra L5 bal r2 (всего 1.2–4.8)",
+      "summary": "На L4 v2.1 Terra 6.1 xhigh balanced@2.4 взяла 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced). Первая попытка L5 balanced@2.4 (2ec5f8) попала в 8-раундовую HITL-петлю по AC-5 ($4.05), а повтор r2 после фикса HITL-дефолтов в dd-eval прошёл чисто: 80.5 3J (YNY, Δ=1.9, 11/24, 2 crit, 55.0м, $3.07 — на 1.0 п. ниже sol-terra за $9.89). Luna 6 max (без clamp max→xhigh) также закрыла 4/4 (≈$2.24 суммарно; L5 79.8/79.2 YNN за ~139м).",
+      "claudeNote": "Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 bal r2: 81.2 (ess PASS), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).",
+      "codexNote": "Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 bal r2: 81.0 (ess FAIL), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).",
+      "agyNote": "Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 bal r2: 79.3 (ess PASS), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL)."
     }
   ],
   "riskAuditV2": [
@@ -3336,6 +3336,80 @@ export const JUDGE_DATA: JudgeDataset = {
         "strong": 0,
         "ids": [
           "CRYPTO-02",
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "terra-l5-v2::profile_codex-terra-only_sdlc-balanced",
+      "ctier": "L5",
+      "l": "codex-terra-only@sdlc-balanced",
+      "wv": "Codex Terra 6.1 xhigh (L5 v2)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 81.2,
+      "g": 81,
+      "a": 79.3,
+      "cons": 80.5,
+      "sp": 1.9,
+      "cO": 79.8,
+      "cF": 83.4,
+      "gO": 73.7,
+      "gF": 91.9,
+      "aO": 74.7,
+      "aF": 86.3,
+      "cS": [
+        81.3,
+        84.3,
+        78.2
+      ],
+      "gS": [
+        85.3,
+        81.9,
+        75.8
+      ],
+      "aS": [
+        83.8,
+        76.5,
+        77.6
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        5,
+        17,
+        17
+      ],
+      "disputes": [
+        3,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 11,
+        "crit": 2,
+        "mat": 9,
+        "strong": 0,
+        "ids": [
           "CRYPTO-03",
           "CONC-03",
           "CONC-04",

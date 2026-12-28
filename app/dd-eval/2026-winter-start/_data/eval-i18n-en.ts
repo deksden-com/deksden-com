@@ -242,7 +242,9 @@ export const RUN_NOTES_EN: Record<string, string> = {
   'terra-l4-v21::profile_codex-terra-only_sdlc-free':
     'Codex Terra 6.1 (xhigh, free@1.0): 82.7 3J (82.7/85.1/80.3), ess 3/3 (YYY), 8/8 PASS, 1 repair, 11/26 risks (1 crit: PLAN-02 — API test worker edited route outside scope). 1349.3s (22.5m), 11w, 6.59M total, 369k unc (cache 94.3%), API eq ≈ $1.04.',
   'terra-l5-v2::profile_codex-terra-only_sdlc-free':
-    'Codex Terra 6.1 L5 (xhigh, free@1.0): 78.1 3J (76.9/79.8/77.7), ess 2/3 (YNY), 8/8 PASS, 2 repairs, 12/24 risks (2 crit: CONC-03, PLAN-01). Lowest total tokens on L5 (12.36M, 586k unc, cache 95.2%, 2819.9s / 47.0m, 13w, API eq ≈ $1.78). Paired L5 balanced@2.4 failed at 0015-plan (15.4m, 23.15M tok, $4.05, 8 HITL rounds in AC-5 lease/fencing loop).',
+    'Codex Terra 6.1 L5 (xhigh, free@1.0): 78.1 3J (76.9/79.8/77.7), ess 2/3 (YNY), 8/8 PASS, 2 repairs, 12/24 risks (2 crit: CONC-03, PLAN-01). Lowest total tokens on L5 (12.36M, 586k unc, cache 95.2%, 2819.9s / 47.0m, 13w, API eq ≈ $1.78). Paired L5 balanced@2.4 (r2 after dd-eval HITL defaults fix) passed 8/8 with 80.5 3J (YNY, 55.0m, $3.07; r1 2ec5f8 hit an HITL loop at 0015-plan).',
+  'terra-l5-v2::profile_codex-terra-only_sdlc-balanced':
+    'Codex Terra 6.1 L5 (xhigh, balanced@2.4, r2 rerun after dd-eval HITL defaults fix): 80.5 3J (81.2/81.0/79.3), ess 2/3 (YNY), 8/8 PASS, 1 repair, 0 unplanned HITL, 11/24 risks (2 crit: CONC-03, PLAN-01). 3300.2s (55.0m), 30w, 20.82M total, 1169k unc (cache 94.3%), API eq ≈ $3.07. First attempt (2ec5f8) hit an 8-round HITL loop at 0015-plan ($4.05).',
   'luna-l4-v21::profile_codex-luna-only-max_sdlc-balanced':
     'Codex Luna 6 (max, balanced@2.4, after removing max→xhigh clamp in dd-harness): 84.1 3J (83.3/84.4/84.5), ess 3/3 (YYY), 8/8 PASS, 0 repairs, 9/26 risks (0 crit). 3299.0s (55.0m), 22w, 16.42M total, 1042k unc (cache 93.5%), API eq ≈ $0.43.',
   'luna-l4-v21::profile_codex-luna-only-max_sdlc-free':
@@ -429,14 +431,14 @@ export const JUDGE_CASE_STUDIES_EN: Record<
     agyNote: 'L4 free: 86.8 (ess PASS) · L4 bal: 78.2 (ess FAIL) · L5 bal: 76.0 (Out 72.8 / Flow 80.7, ess FAIL, 21 def., 1 dispute) · L5 free: 71.2 (ess FAIL).',
   },
   'l4-l5-codex-terra-xhigh-luna-max-split': {
-    title: '19. Codex Terra 6.1 xhigh vs Luna 6 max (L4/L5): #1 single-model bal L4 v2.1 (88.0 YYY), L5 HITL loop & 4/4 Luna for ≈$2.24',
+    title: '19. Codex Terra 6.1 xhigh vs Luna 6 max (L4/L5): both 4/4 PASS — Terra L4 88.0 YYY & L5 bal r2 80.5 YNY ($3.07) vs Luna 4/4 for ≈$2.24',
     badge: 'risk-audit:v2 / v2.1 · Codex',
-    verdictWho: 'Tight agreement on L4 (Δ = 1.2–2.4)',
+    verdictWho: 'Δ = 1.2–2.4 on L4 bal & Terra L5 bal r2 (all 1.2–4.8)',
     summary:
-      'On L4 v2.1, Terra 6.1 xhigh balanced@2.4 hit 88.0 3J (YYY, 10/26, 0 crit, $1.19), beating Helium r2 (87.9) and DeepSeek max (87.5), yet on L5 balanced@2.4 entered an 8-round HITL loop over AC-5 lease/fencing (0/0 checks, $4.05). Luna 6 max (after removing the max→xhigh clamp in dd-harness) passed 4/4 (8/8 PASS, ≈$2.24 total) and edged Terra on L5 (79.8 / 79.2 YNN vs 78.1 YNY) at ~3× duration (~139m vs 47m).',
-    claudeNote: 'Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).',
-    codexNote: 'Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).',
-    agyNote: 'Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL).',
+      'On L4 v2.1, Terra 6.1 xhigh balanced@2.4 hit 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced). First L5 balanced@2.4 attempt (2ec5f8) hit an 8-round HITL loop over AC-5 ($4.05), while r2 rerun after the dd-eval HITL defaults fix passed cleanly: 80.5 3J (YNY, Δ=1.9, 11/24, 2 crit, 55.0m, $3.07 — 1.0 pt behind sol-terra at $9.89). Luna 6 max (without max→xhigh clamp) also passed 4/4 (≈$2.24 total; L5 79.8/79.2 YNN at ~139m).',
+    claudeNote: 'Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 bal r2: 81.2 (ess PASS), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).',
+    codexNote: 'Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 bal r2: 81.0 (ess FAIL), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).',
+    agyNote: 'Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 bal r2: 79.3 (ess PASS), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL).',
   },
 }
 

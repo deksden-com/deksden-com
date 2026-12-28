@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval benchmark outputs (105 runs across L2, L3, L4, L5 (88 active + 17 archived, 299 judge verdicts))
+// Auto-generated from verified dd-eval benchmark outputs (106 runs across L2, L3, L4, L5 (89 active + 17 archived, 302 judge verdicts))
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface EvalAuditSummary {
@@ -11033,7 +11033,136 @@ export const EVAL_DATA: EvalDataset = {
         ],
         "disputes": 3
       },
-      "note": "Codex Terra 6.1 L5 (xhigh, free@1.0): 78.1 3J (76.9/79.8/77.7), ess 2/3 (YNY), 8/8 PASS, 2 ремонта, 12/24 рисков (2 crit: CONC-03, PLAN-01). Минимум total-токенов на L5 (12.36M, 586k unc, cache 95.2%, 2819.9с / 47.0м, 13w, API экв. ≈ $1.78). Парный L5 balanced@2.4 упал на 0015-plan (15.4м, 23.15M tok, $4.05, 8 HITL-раундов по петле AC-5 lease/fencing)."
+      "note": "Codex Terra 6.1 L5 (xhigh, free@1.0): 78.1 3J (76.9/79.8/77.7), ess 2/3 (YNY), 8/8 PASS, 2 ремонта, 12/24 рисков (2 crit: CONC-03, PLAN-01). Минимум total-токенов на L5 (12.36M, 586k unc, cache 95.2%, 2819.9с / 47.0м, 13w, API экв. ≈ $1.78). Парный L5 balanced@2.4 (повтор r2 после фикса HITL-дефолтов) прошёл 8/8 PASS с 80.5 3J (YNY, 55.0м, $3.07; первая попытка 2ec5f8 ушла в HITL-петлю на 0015-plan)."
+    },
+    {
+      "k": "terra-l5-v2::profile_codex-terra-only_sdlc-balanced",
+      "ctier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "expGroup": "l5-opencode",
+      "l": "codex-terra-only@sdlc-balanced",
+      "pr": "codex-terra-only",
+      "h": "codex",
+      "m": "gpt-6.1-terra xhigh",
+      "fl": "sdlc-balanced",
+      "ti": "solo-senior",
+      "wv": "Codex Terra 6.1 xhigh (L5 v2)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 1,
+      "w": 30,
+      "cw": 13,
+      "dur": 3300.2,
+      "mpw": 1.83,
+      "sw": {
+        "specify": 1,
+        "plan": 3,
+        "planReview": 13,
+        "code": 13
+      },
+      "sd": {
+        "specify": 188.3,
+        "plan": 416,
+        "planReview": 325.8,
+        "code": 2655.8
+      },
+      "unc": 1168615,
+      "cac": 19462247,
+      "chp": 94.3,
+      "out": 184909,
+      "tot": 20815771,
+      "reas": null,
+      "costApi": 3.07,
+      "um": "partial-28/28",
+      "cons": 80.5,
+      "oA": 76.1,
+      "fA": 87.2,
+      "sp": 1.9,
+      "c": 81.2,
+      "cO": 79.8,
+      "cF": 83.4,
+      "cSt": [
+        81.3,
+        84.3,
+        78.2
+      ],
+      "g": 81,
+      "gO": 73.7,
+      "gF": 91.9,
+      "gSt": [
+        85.3,
+        81.9,
+        75.8
+      ],
+      "a": 79.3,
+      "aO": 74.7,
+      "aF": 86.3,
+      "aSt": [
+        83.8,
+        76.5,
+        77.6
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        5,
+        17,
+        17
+      ],
+      "rb": {
+        "specify:gaps": 7.5,
+        "specify:obligations": 8.83,
+        "specify:handoff": 6.17,
+        "specify:grounding": 8.17,
+        "specify:hitl": 9.17,
+        "specify:stage-integrity": 9.67,
+        "specify:evidence": 9.5,
+        "plan:grounding": 8.83,
+        "plan:decision-quality": 6.67,
+        "plan:executable-work-graph": 8.5,
+        "plan:verification": 8,
+        "plan:worker-context": 7.67,
+        "plan:routing": 9.5,
+        "plan:projection-integrity": 8,
+        "plan:evidence": 7.83,
+        "code:correctness": 6.57,
+        "code:tests-and-checks": 7.67,
+        "code:code-quality": 7.57,
+        "code:wave-execution": 8.33,
+        "code:repair-discipline": 8.67
+      },
+      "tg": null,
+      "audit": {
+        "total": 24,
+        "trig": 11,
+        "crit": 2,
+        "mat": 9,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ],
+        "disputes": 3
+      },
+      "note": "Codex Terra 6.1 L5 (xhigh, balanced@2.4, повтор r2 после фикса HITL-дефолтов в dd-eval): 80.5 3J (81.2/81.0/79.3), ess 2/3 (YNY), 8/8 PASS, 1 ремонт, 0 внеплановых HITL, 11/24 рисков (2 crit: CONC-03, PLAN-01). 3300.2с (55.0м), 30w, 20.82M total, 1169k unc (cache 94.3%), API экв. ≈ $3.07. Первая попытка (2ec5f8) ушла в 8-раундовую HITL-петлю на 0015-plan ($4.05)."
     },
     {
       "k": "luna-l4-v21::profile_codex-luna-only-max_sdlc-balanced",
@@ -12656,6 +12785,22 @@ export const EVAL_DATA: EvalDataset = {
       "dur": 2819.9,
       "unc": 586418,
       "um": "partial-14/14"
+    },
+    {
+      "tier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "model": "codex-terra-only",
+      "flow": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "c": 81.2,
+      "o": 79.8,
+      "f": 83.4,
+      "chk": "8/8",
+      "w": 30,
+      "rep": 1,
+      "dur": 3300.2,
+      "unc": 1168615,
+      "um": "partial-28/28"
     },
     {
       "tier": "L4",
