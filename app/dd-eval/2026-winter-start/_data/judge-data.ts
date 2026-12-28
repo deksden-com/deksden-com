@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 14 v2 + 19 v2.1 + 14 v1 = 80 runs, 240 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 15 v2 + 19 v2.1 + 14 v1 = 81 runs, 243 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -1717,25 +1717,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (92 всего)",
+        "j": "Claude (101 всего)",
         "crit": 2,
         "high": 4,
-        "med": 86,
-        "attr": "Planner 55 · Worker 28 · None 9"
+        "med": 95,
+        "attr": "Planner 62 · Worker 30 · None 9"
       },
       {
-        "j": "Codex (225 всего)",
-        "crit": 30,
+        "j": "Codex (253 всего)",
+        "crit": 37,
         "high": 10,
-        "med": 185,
-        "attr": "Planner 114 · Worker 82 · None 29"
+        "med": 206,
+        "attr": "Planner 132 · Worker 86 · None 35"
       },
       {
-        "j": "Agy (196 всего)",
-        "crit": 25,
-        "high": 28,
-        "med": 143,
-        "attr": "Planner 112 · Worker 84 · None 0"
+        "j": "Agy (221 всего)",
+        "crit": 32,
+        "high": 31,
+        "med": 158,
+        "attr": "Planner 133 · Worker 88 · None 0"
       }
     ],
     "riskAuditV21": [
@@ -1786,25 +1786,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "allRuns": [
       {
-        "j": "Claude (333 всего)",
+        "j": "Claude (342 всего)",
         "crit": 2,
         "high": 19,
-        "med": 312,
-        "attr": "Planner 220 · Worker 88 · None 25"
+        "med": 321,
+        "attr": "Planner 227 · Worker 90 · None 25"
       },
       {
-        "j": "Codex (828 всего)",
-        "crit": 46,
+        "j": "Codex (856 всего)",
+        "crit": 53,
         "high": 48,
-        "med": 734,
-        "attr": "Planner 453 · Worker 294 · None 81"
+        "med": 755,
+        "attr": "Planner 471 · Worker 298 · None 87"
       },
       {
-        "j": "Agy (614 всего)",
-        "crit": 45,
-        "high": 69,
-        "med": 500,
-        "attr": "Planner 374 · Worker 239 · None 1"
+        "j": "Agy (639 всего)",
+        "crit": 52,
+        "high": 72,
+        "med": 515,
+        "attr": "Planner 395 · Worker 243 · None 1"
       }
     ]
   },
@@ -3021,6 +3021,81 @@ export const JUDGE_DATA: JudgeDataset = {
           "OPS-02",
           "OPS-04",
           "PLAN-01"
+        ]
+      }
+    },
+    {
+      "k": "kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-free",
+      "ctier": "L5",
+      "l": "kimi-k32-flash-max@sdlc-free",
+      "wv": "OpenCode Go Kimi K3.2 max (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 85.6,
+      "g": 77.4,
+      "a": 79,
+      "cons": 80.7,
+      "sp": 8.2,
+      "cO": 84.8,
+      "cF": 86.7,
+      "gO": 72.3,
+      "gF": 85,
+      "aO": 75.3,
+      "aF": 84.6,
+      "cS": [
+        88.4,
+        82.8,
+        85.4
+      ],
+      "gS": [
+        79.1,
+        77.7,
+        75.3
+      ],
+      "aS": [
+        85.7,
+        75.4,
+        75.9
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        9,
+        28,
+        25
+      ],
+      "disputes": [
+        2,
+        1,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 12,
+        "crit": 3,
+        "mat": 9,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "SSRF-02",
+          "SSRF-04",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-02"
         ]
       }
     }

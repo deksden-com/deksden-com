@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval benchmark outputs (93 runs across L2, L3, L4, L5 (76 active + 17 archived, 263 judge verdicts))
+// Auto-generated from verified dd-eval benchmark outputs (94 runs across L2, L3, L4, L5 (77 active + 17 archived, 266 judge verdicts))
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface EvalAuditSummary {
@@ -9968,7 +9968,137 @@ export const EVAL_DATA: EvalDataset = {
         ],
         "disputes": 0
       },
-      "note": "#3 на L5 v2 (#2 среди balanced; max, balanced@2.4): 82.3 3J (86.1/80.5/80.4), ess 1/3 (раскол по CONC-03), 8/8 PASS, 0 ремонтов, минимум crit-рисков 9/24 (1 crit: CONC-03). Но тяжёлый расход: 12572.8с (209.5м), 23w, 161.60M total, 5873k unc (cache 96.3%), API экв. ≈ $5.45. Парный L5 free остановлен на 06-plan по 5h-квоте OpenCode Go (42.58M tok, 58.6м)."
+      "note": "#3 на L5 v2 (#2 среди balanced; max, balanced@2.4): 82.3 3J (86.1/80.5/80.4), ess 1/3 (раскол по CONC-03), 8/8 PASS, 0 ремонтов, минимум crit-рисков 9/24 (1 crit: CONC-03). Но тяжёлый расход: 12572.8с (209.5м), 23w, 161.60M total, 5873k unc (cache 96.3%), API экв. ≈ $5.45. По сравнению с L5 free: +1.6 п., −3 риска (crit 3 → 1)."
+    },
+    {
+      "k": "kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-free",
+      "ctier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "expGroup": "l5-opencode",
+      "l": "kimi-k32-flash-max@sdlc-free",
+      "pr": "opencode-go-kimi-k32-flash-max",
+      "h": "opencode",
+      "m": "opencode-go/kimi-k3.2-flash max",
+      "fl": "sdlc-free",
+      "ti": "solo-senior",
+      "wv": "OpenCode Go Kimi K3.2 max (L5 v2)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 33,
+      "cw": 20,
+      "dur": 9383.7,
+      "mpw": 4.74,
+      "sw": {
+        "specify": 1,
+        "plan": 3,
+        "planReview": 9,
+        "code": 20
+      },
+      "sd": {
+        "specify": 1242.7,
+        "plan": 12642.3,
+        "planReview": 11911.4,
+        "code": 21703.8
+      },
+      "unc": 5796717,
+      "cac": 108097024,
+      "chp": 94.9,
+      "out": 759734,
+      "tot": 115577976,
+      "reas": 924501,
+      "costApi": 4.41,
+      "um": "partial-42/46",
+      "cons": 80.7,
+      "oA": 77.5,
+      "fA": 85.4,
+      "sp": 8.2,
+      "c": 85.6,
+      "cO": 84.8,
+      "cF": 86.7,
+      "cSt": [
+        88.4,
+        82.8,
+        85.4
+      ],
+      "g": 77.4,
+      "gO": 72.3,
+      "gF": 85,
+      "gSt": [
+        79.1,
+        77.7,
+        75.3
+      ],
+      "a": 79,
+      "aO": 75.3,
+      "aF": 84.6,
+      "aSt": [
+        85.7,
+        75.4,
+        75.9
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        9,
+        28,
+        25
+      ],
+      "rb": {
+        "specify:gaps": 6.77,
+        "specify:obligations": 8.43,
+        "specify:handoff": 7.5,
+        "specify:grounding": 9.5,
+        "specify:hitl": 8.57,
+        "specify:stage-integrity": 9.67,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.17,
+        "plan:decision-quality": 5.83,
+        "plan:executable-work-graph": 8.9,
+        "plan:verification": 7.47,
+        "plan:worker-context": 7.6,
+        "plan:routing": 9.43,
+        "plan:projection-integrity": 7.63,
+        "plan:evidence": 7.27,
+        "code:correctness": 6.47,
+        "code:tests-and-checks": 8.43,
+        "code:code-quality": 7.67,
+        "code:wave-execution": 8.07,
+        "code:repair-discipline": 9
+      },
+      "tg": null,
+      "audit": {
+        "total": 24,
+        "trig": 12,
+        "crit": 3,
+        "mat": 9,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "SSRF-02",
+          "SSRF-04",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-02"
+        ],
+        "disputes": 3
+      },
+      "note": "Kimi K3.2 Flash L5 (max, free@1.0): 80.7 3J (85.6/77.4/79.0), ess 1/3, 8/8 PASS, 0 ремонтов, 12/24 рисков (3 crit: CRYPTO-02, SSRF-02, CONC-03). Быстрее и дешевле balanced (9383.7с / 156.4м, 33w, 115.58M* total, 5797k* unc, cache 94.9%, API экв. ≈ $4.41 по 42/46 ходам; 4 null — мгновенные отказы по Weekly-лимиту), но уступил balanced@2.4 на −1.6 п. и +2 crit."
     }
   ],
   "rubricMeta": [
@@ -10927,6 +11057,22 @@ export const EVAL_DATA: EvalDataset = {
       "dur": 12572.8,
       "unc": 5872500,
       "um": "official"
+    },
+    {
+      "tier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "model": "opencode-go-kimi-k32-flash-max",
+      "flow": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "c": 85.6,
+      "o": 84.8,
+      "f": 86.7,
+      "chk": "8/8",
+      "w": 33,
+      "rep": 0,
+      "dur": 9383.7,
+      "unc": 5796717,
+      "um": "partial-42/46"
     }
   ]
 }

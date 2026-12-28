@@ -200,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 80 тройкам — 0.81–0.90).',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 81 тройке — 0.82–0.91).',
   },
   kendall: {
     id: 'kendall',
@@ -284,7 +284,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Kimi K3.2 Flash (max)',
     short: 'Тяжёлая reasoning-модель в OpenCode Go ($0.30/$1.20)',
     definition:
-      'Модель opencode-go/kimi-k3.2-flash (усилие max) с тарифом $0.30 in / $0.006 cache / $1.20 out за 1M. На L5 balanced@2.4 взяла #3 (#2 среди balanced, 82.3 3J) и минимум crit-рисков (9/24, 1 crit CONC-03, 0 ремонтов), но потратила 161.6M total токенов и 209.5м (API экв. ≈$5.45).',
+      'Модель opencode-go/kimi-k3.2-flash (усилие max) с тарифом $0.30 in / $0.006 cache / $1.20 out за 1M. Закрыла 4/4 (8/8 PASS): L5 balanced@2.4 взяла #3 (#2 среди balanced, 82.3 3J, 9/24, 1 crit CONC-03, 0 ремонтов, 161.6M tok, 209.5м, ≈$5.45), L5 free@1.0 — 80.7 3J (12/24, 3 crit, 115.6M* tok, 156.4м, ≈$4.41*).',
   },
   helium: {
     id: 'helium',
