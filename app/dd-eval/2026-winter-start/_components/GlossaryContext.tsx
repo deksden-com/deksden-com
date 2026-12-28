@@ -10,10 +10,11 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { GLOSSARY, type GlossaryEntry } from '../_lib/glossary'
+import { getGlossaryEntry } from '../_lib/glossary-en'
+import { useEvalLocale } from './EvalLocaleContext'
 
 interface PopoverState {
-  entry: GlossaryEntry
+  id: string
   rect: { left: number; top: number; bottom: number; width: number }
   pinned: boolean
 }
@@ -29,6 +30,7 @@ interface GlossaryContextValue {
 const GlossaryContext = createContext<GlossaryContextValue | null>(null)
 
 export function GlossaryProvider({ children }: { children: ReactNode }) {
+  const { locale, isEn } = useEvalLocale()
   const [popover, setPopover] = useState<PopoverState | null>(null)
   const [coords, setCoords] = useState<{ left: number; top: number; width: number }>({
     left: 12,
@@ -54,22 +56,22 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
   const openTerm = useCallback(
     (id: string, el: HTMLElement, pinned: boolean) => {
       cancelClose()
-      const entry = GLOSSARY[id]
+      const entry = getGlossaryEntry(id, locale)
       if (!entry) return
       const r = el.getBoundingClientRect()
       scrollYOnOpenRef.current = window.scrollY
       setPopover((prev) => {
-        if (pinned && prev?.pinned && prev.entry.id === id) {
+        if (pinned && prev?.pinned && prev.id === id) {
           return null
         }
         return {
-          entry,
+          id,
           rect: { left: r.left, top: r.top, bottom: r.bottom, width: r.width },
           pinned,
         }
       })
     },
-    [cancelClose]
+    [cancelClose, locale]
   )
 
   const scheduleClose = useCallback(() => {
@@ -79,8 +81,10 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
     }, 130)
   }, [cancelClose])
 
+  const activeEntry = popover ? getGlossaryEntry(popover.id, locale) ?? null : null
+
   useLayoutEffect(() => {
-    if (!popover || typeof window === 'undefined') return
+    if (!popover || !activeEntry || typeof window === 'undefined') return
     const vw = window.innerWidth
     const vh = window.innerHeight
     const boxW = Math.min(340, vw - 24)
@@ -92,7 +96,7 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
     const rawTop = showAbove ? popover.rect.top - measuredH - 8 : popover.rect.bottom + 8
     const top = Math.max(12, Math.min(vh - measuredH - 12, rawTop))
     setCoords({ left, top, width: boxW })
-  }, [popover])
+  }, [popover, activeEntry, locale])
 
   useEffect(() => {
     if (!popover) return
@@ -128,7 +132,7 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
   return (
     <GlossaryContext.Provider
       value={{
-        activeId: popover?.entry.id ?? null,
+        activeId: activeEntry?.id ?? null,
         openTerm,
         scheduleClose,
         cancelClose,
@@ -136,30 +140,30 @@ export function GlossaryProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      {popover && (
+      {popover && activeEntry && (
         <div
           ref={popoverRef}
           className="ev-popover"
           role="dialog"
-          aria-label={popover.entry.term}
+          aria-label={activeEntry.term}
           style={{ left: coords.left, top: coords.top, width: coords.width }}
           onMouseEnter={cancelClose}
           onMouseLeave={scheduleClose}
         >
           <div className="ev-popover-head">
-            <span className="ev-popover-title">{popover.entry.term}</span>
+            <span className="ev-popover-title">{activeEntry.term}</span>
             <button
               type="button"
               className="ev-pill ev-pill-compact"
               onClick={closeImmediate}
-              aria-label="Закрыть определение"
+              aria-label={isEn ? 'Close definition' : 'Закрыть определение'}
               style={{ minHeight: 22, padding: '0 6px', fontSize: 11 }}
             >
               ✕
             </button>
           </div>
-          <div className="ev-popover-short">{popover.entry.short}</div>
-          <div>{popover.entry.definition}</div>
+          <div className="ev-popover-short">{activeEntry.short}</div>
+          <div>{activeEntry.definition}</div>
         </div>
       )}
     </GlossaryContext.Provider>

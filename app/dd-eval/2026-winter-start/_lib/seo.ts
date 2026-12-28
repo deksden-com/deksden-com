@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getSiteUrl } from '@/lib/site-config'
 import { findWinterPublicAsset } from './assets'
+import type { EvalLocale } from './locale'
 
 export function buildWinterPageMetadata(opts: {
   title: string
@@ -8,9 +9,15 @@ export function buildWinterPageMetadata(opts: {
   ogTitle: string
   ogDescription: string
   routePath: string
+  locale?: EvalLocale
+  fromQuery?: boolean
 }): Metadata {
   const siteUrl = getSiteUrl()
-  const canonicalUrl = `${siteUrl}${opts.routePath}`
+  const baseCanonicalUrl = `${siteUrl}${opts.routePath}`
+  const isEn = opts.locale === 'en'
+  const effectiveLocale: EvalLocale = isEn ? 'en' : 'ru'
+  const localizedUrl = `${baseCanonicalUrl}?lang=${effectiveLocale}`
+  const canonicalUrl = opts.fromQuery ? localizedUrl : baseCanonicalUrl
   const ogImg = findWinterPublicAsset('og-winter-start')
 
   return {
@@ -18,12 +25,18 @@ export function buildWinterPageMetadata(opts: {
     description: opts.description,
     alternates: {
       canonical: canonicalUrl,
+      languages: {
+        en: `${baseCanonicalUrl}?lang=en`,
+        ru: `${baseCanonicalUrl}?lang=ru`,
+        'x-default': `${baseCanonicalUrl}?lang=en`,
+      },
     },
     openGraph: {
       type: 'article',
-      locale: 'ru_RU',
+      locale: isEn ? 'en_US' : 'ru_RU',
+      alternateLocale: isEn ? ['ru_RU'] : ['en_US'],
       siteName: 'Deksden',
-      url: canonicalUrl,
+      url: localizedUrl,
       title: opts.ogTitle,
       description: opts.ogDescription,
       ...(ogImg ? { images: [{ url: ogImg, width: 1200, height: 630 }] } : {}),

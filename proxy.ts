@@ -42,6 +42,18 @@ export async function proxy(request: NextRequest) {
   const isPublicStandalonePath =
     pathname === '/dd-eval' || pathname.startsWith('/dd-eval/')
 
+  const evalLocaleAlias = pathname.match(/^\/(en|ru)(\/dd-eval(?:\/.*)?)$/)
+  if (evalLocaleAlias) {
+    const [, lang, targetPath] = evalLocaleAlias
+    const nextUrl = request.nextUrl.clone()
+    if (host === 'www.deksden.com') {
+      nextUrl.host = 'deksden.com'
+    }
+    nextUrl.pathname = targetPath
+    nextUrl.searchParams.set('lang', lang)
+    return NextResponse.redirect(nextUrl, 307)
+  }
+
   if (host === 'www.deksden.com') {
     const nextUrl = request.nextUrl.clone()
     nextUrl.host = 'deksden.com'
@@ -62,7 +74,14 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isPublicStandalonePath) {
-    return NextResponse.next({ request })
+    const reqHeaders = new Headers(request.headers)
+    const rawLang = request.nextUrl.searchParams.get('lang')?.trim().toLowerCase()
+    if (rawLang === 'en' || rawLang === 'ru') {
+      reqHeaders.set('x-dd-eval-query-lang', rawLang)
+    } else {
+      reqHeaders.delete('x-dd-eval-query-lang')
+    }
+    return NextResponse.next({ request: { headers: reqHeaders } })
   }
 
   const response =

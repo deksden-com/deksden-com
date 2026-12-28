@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 17 v2 + 21 v2.1 + 14 v1 = 85 runs, 255 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 20 v2 + 25 v2.1 + 14 v1 = 92 runs, 276 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -1717,48 +1717,48 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (116 всего)",
+        "j": "Claude (137 всего)",
         "crit": 2,
-        "high": 6,
-        "med": 108,
-        "attr": "Planner 70 · Worker 33 · None 13"
+        "high": 7,
+        "med": 128,
+        "attr": "Planner 77 · Worker 44 · None 16"
       },
       {
-        "j": "Codex (307 всего)",
-        "crit": 48,
-        "high": 11,
-        "med": 248,
-        "attr": "Planner 164 · Worker 99 · None 44"
+        "j": "Codex (365 всего)",
+        "crit": 60,
+        "high": 14,
+        "med": 291,
+        "attr": "Planner 175 · Worker 142 · None 48"
       },
       {
-        "j": "Agy (269 всего)",
-        "crit": 44,
-        "high": 41,
-        "med": 184,
-        "attr": "Planner 161 · Worker 108 · None 0"
+        "j": "Agy (317 всего)",
+        "crit": 53,
+        "high": 49,
+        "med": 215,
+        "attr": "Planner 173 · Worker 144 · None 0"
       }
     ],
     "riskAuditV21": [
       {
-        "j": "Claude (117 всего)",
+        "j": "Claude (140 всего)",
         "crit": 0,
         "high": 1,
-        "med": 116,
-        "attr": "Planner 86 · Worker 23 · None 8"
+        "med": 139,
+        "attr": "Planner 98 · Worker 32 · None 10"
       },
       {
-        "j": "Codex (321 всего)",
-        "crit": 13,
-        "high": 11,
-        "med": 297,
-        "attr": "Planner 186 · Worker 94 · None 41"
+        "j": "Codex (379 всего)",
+        "crit": 15,
+        "high": 16,
+        "med": 348,
+        "attr": "Planner 207 · Worker 126 · None 46"
       },
       {
-        "j": "Agy (277 всего)",
-        "crit": 6,
-        "high": 33,
-        "med": 238,
-        "attr": "Planner 184 · Worker 92 · None 1"
+        "j": "Agy (333 всего)",
+        "crit": 8,
+        "high": 39,
+        "med": 286,
+        "attr": "Planner 210 · Worker 121 · None 2"
       }
     ],
     "riskAuditV1": [
@@ -1786,25 +1786,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "allRuns": [
       {
-        "j": "Claude (369 всего)",
+        "j": "Claude (413 всего)",
         "crit": 2,
-        "high": 21,
-        "med": 346,
-        "attr": "Planner 245 · Worker 95 · None 29"
+        "high": 22,
+        "med": 389,
+        "attr": "Planner 264 · Worker 115 · None 34"
       },
       {
-        "j": "Codex (943 всего)",
-        "crit": 67,
-        "high": 49,
-        "med": 827,
-        "attr": "Planner 525 · Worker 319 · None 99"
+        "j": "Codex (1059 всего)",
+        "crit": 81,
+        "high": 57,
+        "med": 921,
+        "attr": "Planner 557 · Worker 394 · None 108"
       },
       {
-        "j": "Agy (717 всего)",
-        "crit": 66,
-        "high": 88,
-        "med": 563,
-        "attr": "Planner 444 · Worker 272 · None 1"
+        "j": "Agy (821 всего)",
+        "crit": 77,
+        "high": 102,
+        "med": 642,
+        "attr": "Planner 482 · Worker 337 · None 2"
       }
     ]
   },
@@ -2006,6 +2006,17 @@ export const JUDGE_DATA: JudgeDataset = {
       "claudeNote": "L4 free: 84.7 (ess PASS) · L4 bal: 84.9 (ess PASS) · L5 bal: 81.2 (Out 80.6 / Flow 82.1, ess PASS, 7 деф., 3 диспута) · L5 free: 78.8 (ess FAIL).",
       "codexNote": "L4 free: 86.2 (ess FAIL) · L4 bal: 78.8 (ess FAIL) · L5 bal: 74.7 (Out 69.4 / Flow 82.7, ess FAIL, 24 деф., 3 диспута) · L5 free: 70.0 (ess FAIL).",
       "agyNote": "L4 free: 86.8 (ess PASS) · L4 bal: 78.2 (ess FAIL) · L5 bal: 76.0 (Out 72.8 / Flow 80.7, ess FAIL, 21 деф., 1 диспут) · L5 free: 71.2 (ess FAIL)."
+    },
+    {
+      "id": "l4-l5-codex-terra-xhigh-luna-max-split",
+      "key": "terra-l4-v21::profile_codex-terra-only_sdlc-balanced",
+      "title": "19. Codex Terra 6.1 xhigh vs Luna 6 max (L4/L5): #1 single-model bal L4 v2.1 (88.0 YYY), HITL-петля L5 и 4/4 Luna за ≈$2.24",
+      "badge": "risk-audit:v2 / v2.1 · Codex",
+      "verdictWho": "Полное согласие на L4 (Δ = 1.2–2.4)",
+      "summary": "На L4 v2.1 Terra 6.1 xhigh balanced@2.4 взяла 88.0 3J (YYY, 10/26, 0 crit, $1.19), обойдя Helium r2 (87.9) и DeepSeek max (87.5), но на L5 balanced@2.4 попала в 8-раундовую HITL-петлю по AC-5 lease/fencing (0/0 чеков, $4.05). Luna 6 max (после снятия clamp max→xhigh в dd-harness) закрыла 4/4 (8/8 PASS, ≈$2.24 суммарно) и на L5 обошла Terra free (79.8 / 79.2 YNN vs 78.1 YNY), но почти в 3× медленнее (~139м vs 47м).",
+      "claudeNote": "Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).",
+      "codexNote": "Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).",
+      "agyNote": "Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL)."
     }
   ],
   "riskAuditV2": [
@@ -3254,6 +3265,237 @@ export const JUDGE_DATA: JudgeDataset = {
           "DOM-01",
           "DOM-02",
           "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "terra-l5-v2::profile_codex-terra-only_sdlc-free",
+      "ctier": "L5",
+      "l": "codex-terra-only@sdlc-free",
+      "wv": "Codex Terra 6.1 xhigh (L5 v2)",
+      "h": "codex",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 76.9,
+      "g": 79.8,
+      "a": 77.7,
+      "cons": 78.1,
+      "sp": 2.9,
+      "cO": 73.6,
+      "cF": 81.8,
+      "gO": 73.1,
+      "gF": 89.9,
+      "aO": 74.1,
+      "aF": 83.2,
+      "cS": [
+        86.2,
+        72.7,
+        71.7
+      ],
+      "gS": [
+        82.7,
+        86.3,
+        70.4
+      ],
+      "aS": [
+        87.4,
+        75.6,
+        70.3
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        8,
+        17,
+        14
+      ],
+      "disputes": [
+        1,
+        0,
+        2
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 12,
+        "crit": 2,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "luna-l5-v2::profile_codex-luna-only-max_sdlc-free",
+      "ctier": "L5",
+      "l": "codex-luna-only-max@sdlc-free",
+      "wv": "Codex Luna 6 max (L5 v2)",
+      "h": "codex",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82,
+      "g": 78.4,
+      "a": 79,
+      "cons": 79.8,
+      "sp": 3.6,
+      "cO": 79.2,
+      "cF": 86.3,
+      "gO": 72.6,
+      "gF": 87,
+      "aO": 76.1,
+      "aF": 83.3,
+      "cS": [
+        86.2,
+        79.1,
+        80.9
+      ],
+      "gS": [
+        87.8,
+        72.7,
+        74.4
+      ],
+      "aS": [
+        90.9,
+        70.1,
+        75.9
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        5,
+        22,
+        16
+      ],
+      "disputes": [
+        1,
+        1,
+        2
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 16,
+        "crit": 2,
+        "mat": 14,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "CRYPTO-04",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-03"
+        ]
+      }
+    },
+    {
+      "k": "luna-l5-v2::profile_codex-luna-only-max_sdlc-balanced",
+      "ctier": "L5",
+      "l": "codex-luna-only-max@sdlc-balanced",
+      "wv": "Codex Luna 6 max (L5 v2)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 81.1,
+      "g": 79.3,
+      "a": 77.3,
+      "cons": 79.2,
+      "sp": 3.8,
+      "cO": 78.6,
+      "cF": 84.8,
+      "gO": 70.1,
+      "gF": 93.1,
+      "aO": 71.8,
+      "aF": 85.6,
+      "cS": [
+        85.8,
+        82.9,
+        74.6
+      ],
+      "gS": [
+        85.4,
+        79.6,
+        72.9
+      ],
+      "aS": [
+        86.7,
+        74.3,
+        70.9
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        8,
+        19,
+        18
+      ],
+      "disputes": [
+        3,
+        1,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 14,
+        "crit": 4,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-01",
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "CRYPTO-04",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
           "DOM-04",
           "OPS-01",
           "OPS-02",
@@ -4791,6 +5033,301 @@ export const JUDGE_DATA: JudgeDataset = {
           "UI-06",
           "PLAN-02",
           "PLAN-03",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "terra-l4-v21::profile_codex-terra-only_sdlc-balanced",
+      "ctier": "L4",
+      "l": "codex-terra-only@sdlc-balanced",
+      "wv": "Codex Terra 6.1 xhigh (L4 v2.1)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 86.8,
+      "g": 88.1,
+      "a": 89.2,
+      "cons": 88,
+      "sp": 2.4,
+      "cO": 85.3,
+      "cF": 89,
+      "gO": 84.2,
+      "gF": 94,
+      "aO": 86.2,
+      "aF": 93.8,
+      "cS": [
+        89.3,
+        84.6,
+        86.5
+      ],
+      "gS": [
+        92,
+        88.3,
+        84
+      ],
+      "aS": [
+        97.8,
+        87.2,
+        82.8
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        4,
+        13,
+        12
+      ],
+      "disputes": [
+        4,
+        2,
+        1
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 10,
+        "crit": 0,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-03",
+          "CONC-04",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "terra-l4-v21::profile_codex-terra-only_sdlc-free",
+      "ctier": "L4",
+      "l": "codex-terra-only@sdlc-free",
+      "wv": "Codex Terra 6.1 xhigh (L4 v2.1)",
+      "h": "codex",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82.7,
+      "g": 85.1,
+      "a": 80.3,
+      "cons": 82.7,
+      "sp": 4.8,
+      "cO": 81.7,
+      "cF": 84.2,
+      "gO": 82.1,
+      "gF": 89.5,
+      "aO": 79.9,
+      "aF": 81,
+      "cS": [
+        89.3,
+        78.9,
+        79.9
+      ],
+      "gS": [
+        90.4,
+        88,
+        76.8
+      ],
+      "aS": [
+        89,
+        78.1,
+        74
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        5,
+        13,
+        14
+      ],
+      "disputes": [
+        2,
+        2,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 11,
+        "crit": 1,
+        "mat": 10,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-04",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-02",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "luna-l4-v21::profile_codex-luna-only-max_sdlc-balanced",
+      "ctier": "L4",
+      "l": "codex-luna-only-max@sdlc-balanced",
+      "wv": "Codex Luna 6 max (L4 v2.1)",
+      "h": "codex",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 83.3,
+      "g": 84.4,
+      "a": 84.5,
+      "cons": 84.1,
+      "sp": 1.2,
+      "cO": 83,
+      "cF": 83.8,
+      "gO": 78.8,
+      "gF": 92.7,
+      "aO": 82.2,
+      "aF": 87.9,
+      "cS": [
+        89.2,
+        82.5,
+        78.4
+      ],
+      "gS": [
+        88.9,
+        84.9,
+        79.3
+      ],
+      "aS": [
+        96.9,
+        79.3,
+        77.3
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        7,
+        14,
+        12
+      ],
+      "disputes": [
+        0,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 9,
+        "crit": 0,
+        "mat": 9,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-03",
+          "CONC-04",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "luna-l4-v21::profile_codex-luna-only-max_sdlc-free",
+      "ctier": "L4",
+      "l": "codex-luna-only-max@sdlc-free",
+      "wv": "Codex Luna 6 max (L4 v2.1)",
+      "h": "codex",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82.1,
+      "g": 80.4,
+      "a": 77.5,
+      "cons": 80,
+      "sp": 4.6,
+      "cO": 80.6,
+      "cF": 84.3,
+      "gO": 75.8,
+      "gF": 87.2,
+      "aO": 75.9,
+      "aF": 79.9,
+      "cS": [
+        87.2,
+        77,
+        82.1
+      ],
+      "gS": [
+        84,
+        83.3,
+        73.8
+      ],
+      "aS": [
+        84.6,
+        75.9,
+        72.1
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        7,
+        18,
+        18
+      ],
+      "disputes": [
+        2,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 13,
+        "crit": 1,
+        "mat": 12,
+        "strong": 0,
+        "ids": [
+          "SEC-02",
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-04",
+          "CONC-06",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-01",
+          "PLAN-02",
           "PLAN-04",
           "PLAN-05"
         ]

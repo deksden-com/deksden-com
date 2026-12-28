@@ -1,15 +1,35 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { EVAL_DATA, type EvalRunRow, type JudgingScheme } from '../_data/eval-data'
+import {
+  getDomainLabel,
+  getRubricLabel,
+  getRunNote,
+  getWaveLabel,
+} from '../_data/eval-i18n-en'
 import { DD_EVAL_WINTER_CONFIG } from '../_lib/config'
+import {
+  parseEvalUrlState,
+  replaceSearchParams,
+  serializeEvalUrlState,
+  type EvalAspectGroup,
+  type EvalClassFilter,
+  type EvalFlowFilter,
+  type EvalJudgeKey,
+  type EvalParetoX,
+  type EvalSchemeFilter,
+  type EvalSortKey,
+  type EvalTabKey,
+  type EvalTierFilter,
+  type EvalTokMode,
+  type EvalVendorFilter,
+  type RawSearchParams,
+} from '../_lib/url-state'
+import { useEvalLocale } from './EvalLocaleContext'
 import { EvalShell } from './EvalShell'
 import { HoverTooltip, type TooltipState } from './HoverTooltip'
 import { Term } from './Term'
-
-type TabKey = 'overview' | 'resources' | 'aspects' | 'cards'
-type JudgeKey = 'consensus' | 'claude' | 'codex' | 'agy'
-type SortKey = 'label' | 'score' | 'duration' | 'uncached' | 'output' | 'works'
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const mean = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0)
@@ -37,7 +57,6 @@ const isIncompleteUsage = (um?: string | null) =>
 const exact3J = (r: EvalRunRow) => (isNum(r.g) && isNum(r.a) ? (r.c + r.g + r.a) / 3 : r.c)
 const fmtSigned = (v: number, digits = 2, suffix = '') => `${v > 0 ? '+' : ''}${v.toFixed(digits)}${suffix}`
 const pctChange = (next: number, base: number) => (base ? ((next / base - 1) * 100) : 0)
-const fmtDur = (s: number | null | undefined) => (isNum(s) ? `${(s / 60).toFixed(1)}м` : 'n/a')
 const fmtK = (n: number | null | undefined) =>
   !isNum(n) ? 'n/a' : n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1000)}k`
 const fmtCost = (n: number | null | undefined) => (isNum(n) ? `$${n.toFixed(2)}` : '—')
@@ -56,7 +75,7 @@ const fmtChk = (r: EvalRunRow) => {
 }
 
 const PROFILES = [
-  { id: 'all', label: 'Все 20' },
+  { id: 'all', label: 'Все 21', labelEn: 'All 21' },
   { id: 'sota-codex-agy-v1', label: 'SOTA (Codex+Agy)' },
   { id: 'codex-astra-xhigh', label: 'Astra 6.2 xhigh' },
   { id: 'codex-astra-63-high', label: 'Astra 6.3 high' },
@@ -65,6 +84,7 @@ const PROFILES = [
   { id: 'codex-terra-only', label: 'Terra only' },
   { id: 'codex-sol-luna', label: 'Sol + Luna' },
   { id: 'codex-luna-only', label: 'Luna only' },
+  { id: 'codex-luna-only-max', label: 'Luna max' },
   { id: 'agy-neon-only', label: 'Neon only' },
   { id: 'agy-neon-hydrogen', label: 'Neon + Hydrogen' },
   { id: 'agy-hydrogen-only', label: 'Hydrogen only' },
@@ -79,38 +99,126 @@ const PROFILES = [
   { id: 'opencode-go-hy41-flash-high', label: 'Hy4.1 Flash high' },
 ]
 
+const VALID_RUN_KEYS = new Set(EVAL_DATA.canonical.map((r) => r.k))
+const VALID_PROFILE_IDS = new Set(PROFILES.map((p) => p.id).filter((id) => id !== 'all'))
+
 interface EvalDashboardClientProps {
   heroImageSrc?: string | null
   flowsTriptychSrc?: string | null
+  initialSearchParams?: RawSearchParams
 }
 
 export function EvalDashboardClient({
   heroImageSrc,
   flowsTriptychSrc,
+  initialSearchParams,
 }: EvalDashboardClientProps) {
-  const [tab, setTab] = useState<TabKey>('overview')
-  const [ctier, setCtier] = useState<'all' | 'L2' | 'L3' | 'L4' | 'L5'>('all')
-  const [schemeFilter, setSchemeFilter] = useState<'all' | JudgingScheme>('all')
-  const [includeArchive, setIncludeArchive] = useState(false)
-  const [vendor, setVendor] = useState<'all' | 'codex' | 'agy' | 'opencode'>('all')
-  const [flow, setFlow] = useState<'all' | 'sdlc-deep' | 'sdlc-free' | 'sdlc-balanced'>('all')
-  const [tier, setTier] = useState<string>('all')
-  const [selectedProfiles, setSelectedProfiles] = useState<string[]>([])
-  const [judge, setJudge] = useState<JudgeKey>('consensus')
-  const [sortKey, setSortKey] = useState<SortKey>('score')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
-  const [tokMode, setTokMode] = useState<'uncached' | 'output' | 'cachePct' | 'efficiency'>('uncached')
-  const [px, setPx] = useState<'dur' | 'uncached' | 'output' | 'works'>('dur')
-  const [agroup, setAgroup] = useState<'cells' | 'ctier' | 'vendor' | 'flow' | 'profile'>('cells')
+  const { locale, isEn } = useEvalLocale()
+  const initialState = useMemo(
+    () => parseEvalUrlState(initialSearchParams, VALID_RUN_KEYS, VALID_PROFILE_IDS),
+    [initialSearchParams]
+  )
+
+  const [tab, setTab] = useState<EvalTabKey>(initialState.tab)
+  const [ctier, setCtier] = useState<EvalTierFilter>(initialState.ctier)
+  const [schemeFilter, setSchemeFilter] = useState<EvalSchemeFilter>(initialState.schemeFilter)
+  const [includeArchive, setIncludeArchive] = useState<boolean>(initialState.includeArchive)
+  const [vendor, setVendor] = useState<EvalVendorFilter>(initialState.vendor)
+  const [flow, setFlow] = useState<EvalFlowFilter>(initialState.flow)
+  const [tier, setTier] = useState<EvalClassFilter>(initialState.tier)
+  const [selectedProfiles, setSelectedProfiles] = useState<string[]>(initialState.selectedProfiles)
+  const [judge, setJudge] = useState<EvalJudgeKey>(initialState.judge)
+  const [sortKey, setSortKey] = useState<EvalSortKey>(initialState.sortKey)
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(initialState.sortDir)
+  const [tokMode, setTokMode] = useState<EvalTokMode>(initialState.tokMode)
+  const [px, setPx] = useState<EvalParetoX>(initialState.px)
+  const [agroup, setAgroup] = useState<EvalAspectGroup>(initialState.agroup)
   const [showHelp, setShowHelp] = useState(false)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [openCards, setOpenCards] = useState<Record<string, boolean>>({})
   const [tip, setTip] = useState<TooltipState | null>(null)
-  const [compareKeys, setCompareKeys] = useState<string[]>([
-    'wave4-astra::profile_codex-astra-xhigh_sdlc-free',
-    'wave6b-astra63-free::profile_codex-astra-63-high_sdlc-free',
-    'wave2-codex::profile_codex-sol-luna_sdlc-deep',
+  const [compareKeys, setCompareKeys] = useState<string[]>(initialState.compareKeys)
+  const skipNextWriteRef = useRef(true)
+
+  const applyParsedState = (next: ReturnType<typeof parseEvalUrlState>) => {
+    skipNextWriteRef.current = true
+    setTab(next.tab)
+    setCtier(next.ctier)
+    setSchemeFilter(next.schemeFilter)
+    setIncludeArchive(next.includeArchive)
+    setVendor(next.vendor)
+    setFlow(next.flow)
+    setTier(next.tier)
+    setSelectedProfiles(next.selectedProfiles)
+    setJudge(next.judge)
+    setSortKey(next.sortKey)
+    setSortDir(next.sortDir)
+    setCompareKeys(next.compareKeys)
+    setTokMode(next.tokMode)
+    setPx(next.px)
+    setAgroup(next.agroup)
+  }
+
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const sp: RawSearchParams = {}
+      const params = new URLSearchParams(window.location.search)
+      for (const [k, v] of params.entries()) {
+        if (!(k in sp)) sp[k] = v
+      }
+      applyParsedState(parseEvalUrlState(sp, VALID_RUN_KEYS, VALID_PROFILE_IDS))
+    }
+    syncFromLocation()
+    window.addEventListener('popstate', syncFromLocation)
+    return () => window.removeEventListener('popstate', syncFromLocation)
+  }, [])
+
+  useEffect(() => {
+    if (skipNextWriteRef.current) {
+      skipNextWriteRef.current = false
+      return
+    }
+    replaceSearchParams(
+      serializeEvalUrlState({
+        tab,
+        ctier,
+        schemeFilter,
+        includeArchive,
+        vendor,
+        flow,
+        tier,
+        selectedProfiles,
+        judge,
+        sortKey,
+        sortDir,
+        compareKeys,
+        tokMode,
+        px,
+        agroup,
+      })
+    )
+  }, [
+    tab,
+    ctier,
+    schemeFilter,
+    includeArchive,
+    vendor,
+    flow,
+    tier,
+    selectedProfiles,
+    judge,
+    sortKey,
+    sortDir,
+    compareKeys,
+    tokMode,
+    px,
+    agroup,
   ])
+
+  const minUnit = isEn ? 'm' : 'м'
+  const secUnit = isEn ? 's' : 'с'
+  const ptsUnit = isEn ? 'pts' : 'п.'
+  const fmtDur = (s: number | null | undefined) => (isNum(s) ? `${(s / 60).toFixed(1)}${minUnit}` : 'n/a')
 
   const getScore = (r: EvalRunRow): number | null => {
     if (judge === 'claude') return r.c
@@ -247,7 +355,7 @@ export function EvalDashboardClient({
     },
   })
 
-  const ariaSortOf = (k: SortKey): 'ascending' | 'descending' | 'none' =>
+  const ariaSortOf = (k: EvalSortKey): 'ascending' | 'descending' | 'none' =>
     sortKey === k ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'
 
   const rowTipLines = (r: EvalRunRow): string[] => {
@@ -259,15 +367,22 @@ export function EvalDashboardClient({
     const auditLine = r.audit
       ? ` · ${shortScheme(r.scheme)}: ${r.audit.trig}/${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s, disp=${r.audit.disputes})`
       : ''
-    return [
-      `Балл: ${isNum(sc) ? sc.toFixed(1) : 'n/a'} · ${jLine}`,
-      `Схема: ${r.scheme}${r.flowVer ? ` · flow v${r.flowVer}` : ''}${auditLine}`,
-      `Чеки: ${fmtChk(r)} · Время: ${fmtDur(r.dur)} · ${r.w}w / ${r.rep}r`,
-      `Uncached: ${fmtK(r.unc)} · Out: ${fmtK(r.out)} · Cache: ${isNum(r.chp) ? `${r.chp}%` : 'n/a'}${isNum(r.costApi) ? ` · API ≈ ${fmtCost(r.costApi)}` : ''}`,
-    ]
+    return isEn
+      ? [
+          `Score: ${isNum(sc) ? sc.toFixed(1) : 'n/a'} · ${jLine}`,
+          `Scheme: ${r.scheme}${r.flowVer ? ` · flow v${r.flowVer}` : ''}${auditLine}`,
+          `Checks: ${fmtChk(r)} · Time: ${fmtDur(r.dur)} · ${r.w}w / ${r.rep}r`,
+          `Uncached: ${fmtK(r.unc)} · Out: ${fmtK(r.out)} · Cache: ${isNum(r.chp) ? `${r.chp}%` : 'n/a'}${isNum(r.costApi) ? ` · API ≈ ${fmtCost(r.costApi)}` : ''}`,
+        ]
+      : [
+          `Балл: ${isNum(sc) ? sc.toFixed(1) : 'n/a'} · ${jLine}`,
+          `Схема: ${r.scheme}${r.flowVer ? ` · flow v${r.flowVer}` : ''}${auditLine}`,
+          `Чеки: ${fmtChk(r)} · Время: ${fmtDur(r.dur)} · ${r.w}w / ${r.rep}r`,
+          `Uncached: ${fmtK(r.unc)} · Out: ${fmtK(r.out)} · Cache: ${isNum(r.chp) ? `${r.chp}%` : 'n/a'}${isNum(r.costApi) ? ` · API ≈ ${fmtCost(r.costApi)}` : ''}`,
+        ]
   }
 
-  const toggleSort = (k: SortKey) => {
+  const toggleSort = (k: EvalSortKey) => {
     if (sortKey === k) setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))
     else {
       setSortKey(k)
@@ -295,48 +410,92 @@ export function EvalDashboardClient({
     <EvalShell
       activePage="eval"
       heroImageSrc={heroImageSrc}
-      heroImageAlt="Зимний стенд dd-eval 2026: матрица L2–L5"
+      heroImageAlt={
+        isEn
+          ? 'dd-eval Winter 2026 benchmark rig: L2–L5 matrix'
+          : 'Зимний стенд dd-eval 2026: матрица L2–L5'
+      }
       showHelp={showHelp}
       onToggleHelp={() => setShowHelp((v) => !v)}
     >
       {/* Hero Header Card */}
       <section className="ev-card ev-stack">
         <div className="ev-row">
-          <span className="ev-badge ev-soft-primary">Все эвалы (L2 · L3 · L4 · L5)</span>
-          <span className="ev-badge ev-soft-muted ev-badge-wrap">
-            {activeCount} активных (+{archCount} архивных = {EVAL_DATA.canonical.length})
+          <span className="ev-badge ev-soft-primary">
+            {isEn ? 'All evals (L2 · L3 · L4 · L5)' : 'Все эвалы (L2 · L3 · L4 · L5)'}
           </span>
-          <span className="ev-badge ev-soft-success">{totalVerdicts} вердиктов ({activeVerdicts} акт.)</span>
+          <span className="ev-badge ev-soft-muted ev-badge-wrap">
+            {isEn
+              ? `${activeCount} active (+${archCount} archived = ${EVAL_DATA.canonical.length})`
+              : `${activeCount} активных (+${archCount} архивных = ${EVAL_DATA.canonical.length})`}
+          </span>
+          <span className="ev-badge ev-soft-success">
+            {isEn
+              ? `${totalVerdicts} verdicts (${activeVerdicts} active)`
+              : `${totalVerdicts} вердиктов (${activeVerdicts} акт.)`}
+          </span>
           <span className="ev-badge ev-soft-primary">audit v2.1 ({activeL4V21} L4)</span>
           <span className="ev-badge ev-soft-success">audit v1 ({activeAuditV1} L2/L3)</span>
           <span className="ev-badge ev-soft-warning">audit v2 ({activeL4V2} L4 + {activeL5} L5)</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
-          Зимние замеры <Term id="dd-eval">dd-eval</Term> (L2–L5): модели, упряжки{' '}
-          <Term id="codex">Codex</Term>, <Term id="agy">Agy</Term> и <Term id="opencode">OpenCode</Term>, потоки <Term id="dd-flow">SDLC</Term>
+          {isEn ? (
+            <>
+              Winter <Term id="dd-eval">dd-eval</Term> benchmarks (L2–L5): models,{' '}
+              <Term id="codex">Codex</Term>, <Term id="agy">Agy</Term> &amp; <Term id="opencode">OpenCode</Term> harnesses, and <Term id="dd-flow">SDLC</Term> flows
+            </>
+          ) : (
+            <>
+              Зимние замеры <Term id="dd-eval">dd-eval</Term> (L2–L5): модели, упряжки{' '}
+              <Term id="codex">Codex</Term>, <Term id="agy">Agy</Term> и <Term id="opencode">OpenCode</Term>, потоки <Term id="dd-flow">SDLC</Term>
+            </>
+          )}
         </h1>
         <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 920, fontSize: 13.5 }}>
-          Проверял пайплайны на учебном full-stack проекте <Term id="dd-tasks">dd-tasks</Term> со стадией{' '}
-          <Term id="hitl">HITL</Term>, гонками в БД через <Term id="for-update">FOR UPDATE</Term> и вебхуками <Term id="l5">L5</Term> (outbox/HMAC/SSRF). В актуальной выборке{' '}
-          {activeL2} <Term id="l2">L2</Term>, {activeL3} <Term id="l3">L3</Term>, {activeL4} <Term id="l4">L4</Term> ({activeL4Direct} <code>direct</code> + {activeL4V2} <code>v2</code> + {activeL4V21}{' '}
-          <Term id="risk-audit"><code>v2.1</code></Term>) и {activeL5} <Term id="l5">L5</Term>: полная 3D-матрица{' '}
-          <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code>, серия 3+3{' '}
-          <Term id="neon-xhigh">Neon High vs XHigh</Term>, повторы <code>r2</code> и волна OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term>, <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term>, <Term id="muse-ember-11">Muse Ember 1.1</Term> и <Term id="hy41-flash">Hy4.1 Flash</Term>). Офлайн:{' '}
-          <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            полный PDF-отчёт
-          </a>{' '}
-          или{' '}
-          <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.matrixXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            таблица XLSX с формулами
-          </a>
-          .
+          {isEn ? (
+            <>
+              Evaluating pipelines on the full-stack <Term id="dd-tasks">dd-tasks</Term> benchmark with{' '}
+              <Term id="hitl">HITL</Term>, DB concurrency via <Term id="for-update">FOR UPDATE</Term>, and <Term id="l5">L5</Term> webhooks (outbox/HMAC/SSRF). Active sample:{' '}
+              {activeL2} <Term id="l2">L2</Term>, {activeL3} <Term id="l3">L3</Term>, {activeL4} <Term id="l4">L4</Term> ({activeL4Direct} <code>direct</code> + {activeL4V2} <code>v2</code> + {activeL4V21}{' '}
+              <Term id="risk-audit"><code>v2.1</code></Term>), and {activeL5} <Term id="l5">L5</Term>: full 3D matrix{' '}
+              <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code>, 3+3 series{' '}
+              <Term id="neon-xhigh">Neon High vs XHigh</Term>, <code>r2</code> repeats, OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term>, <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term>, <Term id="muse-ember-11">Muse Ember 1.1</Term>, <Term id="hy41-flash">Hy4.1 Flash</Term>), and Codex (<Term id="gpt-61-terra">Terra 6.1 xhigh</Term>, <Term id="gpt-6-luna">Luna 6 max</Term>). Offline:{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                full PDF report (RU)
+              </a>{' '}
+              or{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.matrixXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                XLSX workbook with formulas (RU)
+              </a>
+              .
+            </>
+          ) : (
+            <>
+              Проверял пайплайны на учебном full-stack проекте <Term id="dd-tasks">dd-tasks</Term> со стадией{' '}
+              <Term id="hitl">HITL</Term>, гонками в БД через <Term id="for-update">FOR UPDATE</Term> и вебхуками <Term id="l5">L5</Term> (outbox/HMAC/SSRF). В актуальной выборке{' '}
+              {activeL2} <Term id="l2">L2</Term>, {activeL3} <Term id="l3">L3</Term>, {activeL4} <Term id="l4">L4</Term> ({activeL4Direct} <code>direct</code> + {activeL4V2} <code>v2</code> + {activeL4V21}{' '}
+              <Term id="risk-audit"><code>v2.1</code></Term>) и {activeL5} <Term id="l5">L5</Term>: полная 3D-матрица{' '}
+              <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code>, серия 3+3{' '}
+              <Term id="neon-xhigh">Neon High vs XHigh</Term>, повторы <code>r2</code>, волна OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term>, <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term>, <Term id="muse-ember-11">Muse Ember 1.1</Term>, <Term id="hy41-flash">Hy4.1 Flash</Term>) и Codex (<Term id="gpt-61-terra">Terra 6.1 xhigh</Term>, <Term id="gpt-6-luna">Luna 6 max</Term>). Офлайн:{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                полный PDF-отчёт
+              </a>{' '}
+              или{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.matrixXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                таблица XLSX с формулами
+              </a>
+              .
+            </>
+          )}
         </p>
 
         {/* Filter Bar */}
         <div className="ev-card ev-card-sm ev-stack" style={{ background: 'var(--ev-bg)' }}>
           <div className="ev-between" style={{ alignItems: 'center' }}>
             <div className="ev-row">
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Уровень:</span>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
+                {isEn ? 'Tier:' : 'Уровень:'}
+              </span>
               {(['all', 'L2', 'L3', 'L4', 'L5'] as const).map((t) => (
                 <button
                   key={t}
@@ -344,7 +503,9 @@ export function EvalDashboardClient({
                   className={`ev-pill ev-pill-compact ${ctier === t ? 'active' : ''}`}
                   onClick={() => setCtier(t)}
                 >
-                  {t === 'all' ? `Все (${includeArchive ? EVAL_DATA.canonical.length : activeCount})` : t}
+                  {t === 'all'
+                    ? `${isEn ? 'All' : 'Все'} (${includeArchive ? EVAL_DATA.canonical.length : activeCount})`
+                    : t}
                 </button>
               ))}
               <button
@@ -352,15 +513,21 @@ export function EvalDashboardClient({
                 className={`ev-pill ev-pill-compact ${includeArchive ? 'active' : ''}`}
                 onClick={() => setIncludeArchive((v) => !v)}
               >
-                {includeArchive ? `Архив +${archCount} вкл.` : 'Архив скрыт'}
+                {includeArchive
+                  ? isEn
+                    ? `Archive +${archCount} on`
+                    : `Архив +${archCount} вкл.`
+                  : isEn
+                    ? 'Archive hidden'
+                    : 'Архив скрыт'}
               </button>
               <span style={{ color: 'var(--ev-muted)' }}>|</span>
               <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
-                <Term id="judging-scheme">Схема</Term>:
+                <Term id="judging-scheme">{isEn ? 'Scheme' : 'Схема'}</Term>:
               </span>
               {(
                 [
-                  ['all', `Все (${directCount + auditTotalCount})`],
+                  ['all', `${isEn ? 'All' : 'Все'} (${directCount + auditTotalCount})`],
                   ['direct', `direct (${directCount})`],
                   ['risk-audit:v2.1', `v2.1 (${auditV21Count})`],
                   ['risk-audit:v1', `v1 L2/L3 (${auditV1Count})`],
@@ -382,13 +549,21 @@ export function EvalDashboardClient({
               className="ev-pill ev-pill-compact ev-mobile-only"
               onClick={() => setMobileFiltersOpen((v) => !v)}
             >
-              {mobileFiltersOpen ? 'Скрыть фильтры ▲' : 'Ещё фильтры ▼'}
+              {mobileFiltersOpen
+                ? isEn
+                  ? 'Hide filters ▲'
+                  : 'Скрыть фильтры ▲'
+                : isEn
+                  ? 'More filters ▼'
+                  : 'Ещё фильтры ▼'}
             </button>
           </div>
 
           <div className={`ev-stack ev-filter-body ${mobileFiltersOpen ? '' : 'is-collapsed-mobile'}`} style={{ gap: 8 }}>
             <div className="ev-row">
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Упряжка:</span>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
+                {isEn ? 'Harness:' : 'Упряжка:'}
+              </span>
               {(['all', 'codex', 'agy', 'opencode'] as const).map((v) => (
                 <button
                   key={v}
@@ -396,11 +571,13 @@ export function EvalDashboardClient({
                   className={`ev-pill ev-pill-compact ${vendor === v ? 'active' : ''}`}
                   onClick={() => setVendor(v)}
                 >
-                  {v === 'all' ? 'Все' : v === 'codex' ? 'Codex' : v === 'agy' ? 'Agy' : 'OpenCode'}
+                  {v === 'all' ? (isEn ? 'All' : 'Все') : v === 'codex' ? 'Codex' : v === 'agy' ? 'Agy' : 'OpenCode'}
                 </button>
               ))}
               <span style={{ color: 'var(--ev-muted)' }}>|</span>
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Флоу:</span>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
+                {isEn ? 'Flow:' : 'Флоу:'}
+              </span>
               {(['all', 'sdlc-deep', 'sdlc-free', 'sdlc-balanced'] as const).map((f) => (
                 <button
                   key={f}
@@ -408,18 +585,22 @@ export function EvalDashboardClient({
                   className={`ev-pill ev-pill-compact ${flow === f ? 'active' : ''}`}
                   onClick={() => setFlow(f)}
                 >
-                  {f === 'all' ? 'Все' : f}
+                  {f === 'all' ? (isEn ? 'All' : 'Все') : f}
                 </button>
               ))}
               <span style={{ color: 'var(--ev-muted)' }}>|</span>
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Класс:</span>
-              {[
-                ['all', 'Все'],
-                ['astra', 'Astra'],
-                ['solo-senior', 'Senior solo'],
-                ['hybrid', 'Hybrid'],
-                ['solo-junior', 'Junior solo'],
-              ].map(([k, lbl]) => (
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
+                {isEn ? 'Class:' : 'Класс:'}
+              </span>
+              {(
+                [
+                  ['all', isEn ? 'All' : 'Все'],
+                  ['astra', 'Astra'],
+                  ['solo-senior', 'Senior solo'],
+                  ['hybrid', 'Hybrid'],
+                  ['solo-junior', 'Junior solo'],
+                ] as Array<[EvalClassFilter, string]>
+              ).map(([k, lbl]) => (
                 <button
                   key={k}
                   type="button"
@@ -431,16 +612,16 @@ export function EvalDashboardClient({
               ))}
               <span className="ev-row" style={{ marginLeft: 'auto', gap: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ev-muted)' }}>
-                  <Term id="judge">Судья</Term>:
+                  <Term id="judge">{isEn ? 'Judge' : 'Судья'}</Term>:
                 </span>
                 <select
                   value={judge}
-                  onChange={(e) => setJudge(e.target.value as JudgeKey)}
+                  onChange={(e) => setJudge(e.target.value as EvalJudgeKey)}
                   className="ev-select"
-                  aria-label="Выбор судьи"
+                  aria-label={isEn ? 'Select judge' : 'Выбор судьи'}
                 >
-                  <option value="consensus">Консенсус Avg(C,G,A)</option>
-                  <option value="claude">Claude (нейтрал)</option>
+                  <option value="consensus">{isEn ? 'Consensus Avg(C,G,A)' : 'Консенсус Avg(C,G,A)'}</option>
+                  <option value="claude">{isEn ? 'Claude (neutral)' : 'Claude (нейтрал)'}</option>
                   <option value="codex">Codex (gpt-6.2-sol)</option>
                   <option value="agy">Agy (gemini-4-neon)</option>
                 </select>
@@ -449,7 +630,11 @@ export function EvalDashboardClient({
 
             <div className="ev-row">
               <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>
-                Модели <span style={{ fontWeight: 400 }}>(мульти)</span>:
+                {isEn ? (
+                  <>Models <span style={{ fontWeight: 400 }}>(multi)</span>:</>
+                ) : (
+                  <>Модели <span style={{ fontWeight: 400 }}>(мульти)</span>:</>
+                )}
               </span>
               {PROFILES.map((p) => {
                 const isActive =
@@ -464,21 +649,21 @@ export function EvalDashboardClient({
                     className={`ev-pill ev-pill-compact ${isActive ? 'active' : ''}`}
                     onClick={() => toggleProfile(p.id)}
                   >
-                    {p.label}
+                    {isEn && p.labelEn ? p.labelEn : p.label}
                   </button>
                 )
               })}
               {selectedProfiles.length > 0 && (
                 <>
                   <span className="ev-badge ev-soft-primary">
-                    Выбрано: {selectedProfiles.length}
+                    {isEn ? `Selected: ${selectedProfiles.length}` : `Выбрано: ${selectedProfiles.length}`}
                   </span>
                   <button
                     type="button"
                     className="ev-pill ev-pill-compact"
                     onClick={() => setSelectedProfiles([])}
                   >
-                    Сбросить
+                    {isEn ? 'Clear' : 'Сбросить'}
                   </button>
                 </>
               )}
@@ -489,12 +674,22 @@ export function EvalDashboardClient({
         {/* 5 Dynamic KPIs */}
         {!rows.length ? (
           <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-            Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (<code>risk-audit:v1</code> — только L2/L3; <code>risk-audit:v2</code> — L4 и L5; <code>risk-audit:v2.1</code> — только L4).
+            {isEn ? (
+              <>
+                No runs match this filter combination. Reset some filters (<code>risk-audit:v1</code> is L2/L3 only; <code>risk-audit:v2</code> is L4 and L5; <code>risk-audit:v2.1</code> is L4 only).
+              </>
+            ) : (
+              <>
+                Под такой фильтр нет ни одного прогона. Сбросьте часть фильтров (<code>risk-audit:v1</code> — только L2/L3; <code>risk-audit:v2</code> — L4 и L5; <code>risk-audit:v2.1</code> — только L4).
+              </>
+            )}
           </div>
         ) : (
           <div className="ev-grid-5">
             <div className="ev-card ev-card-sm">
-              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Лидер выборки ({rows.length} яч.)</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                {isEn ? `Slice leader (${rows.length} cells)` : `Лидер выборки (${rows.length} яч.)`}
+              </div>
               <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ev-primary)' }}>
                 {best ? getScore(best)?.toFixed(1) : 'n/a'}
               </div>
@@ -502,37 +697,41 @@ export function EvalDashboardClient({
                 [{best?.ctier}] {best?.l}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                Среднее: {safeMean(rows.map(getScore))?.toFixed(1) ?? 'n/a'}
+                {isEn ? 'Mean:' : 'Среднее:'} {safeMean(rows.map(getScore))?.toFixed(1) ?? 'n/a'}
               </div>
             </div>
 
             <div className="ev-card ev-card-sm">
-              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Доля зелёных чеков</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                {isEn ? 'Green check rate' : 'Доля зелёных чеков'}
+              </div>
               <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ev-success)' }}>
                 {rows.filter(isRowPass).length} / {rows.length}
               </div>
               <div style={{ fontSize: 12 }}>
-                {((rows.filter(isRowPass).length / rows.length) * 100).toFixed(1)}% зелёных
+                {((rows.filter(isRowPass).length / rows.length) * 100).toFixed(1)}% {isEn ? 'passed' : 'зелёных'}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                <Term id="repairs">Repairs</Term> в ср.: {(safeMean(rows.map((r) => r.rep)) ?? 0).toFixed(2)}
+                <Term id="repairs">Repairs</Term> {isEn ? 'avg:' : 'в ср.:'} {(safeMean(rows.map((r) => r.rep)) ?? 0).toFixed(2)}
               </div>
             </div>
 
             <div className="ev-card ev-card-sm">
-              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>Среднее время</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
+                {isEn ? 'Mean duration' : 'Среднее время'}
+              </div>
               <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700 }}>
                 {(() => {
                   const m = safeMean(rows.map((r) => r.dur / 60))
-                  return m != null ? `${m.toFixed(1)} мин` : 'n/a'
+                  return m != null ? `${m.toFixed(1)} ${isEn ? 'min' : 'мин'}` : 'n/a'
                 })()}
               </div>
               <div style={{ fontSize: 12 }}>
-                Мин: {(Math.min(...rows.map((r) => r.dur)) / 60).toFixed(1)}м · Макс:{' '}
-                {(Math.max(...rows.map((r) => r.dur)) / 60).toFixed(1)}м
+                {isEn ? 'Min:' : 'Мин:'} {(Math.min(...rows.map((r) => r.dur)) / 60).toFixed(1)}{minUnit} · {isEn ? 'Max:' : 'Макс:'}{' '}
+                {(Math.max(...rows.map((r) => r.dur)) / 60).toFixed(1)}{minUnit}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                {safeMean(rows.map((r) => r.mpw))?.toFixed(2) ?? '—'} мин/work
+                {safeMean(rows.map((r) => r.mpw))?.toFixed(2) ?? '—'} {isEn ? 'min/work' : 'мин/work'}
               </div>
             </div>
 
@@ -548,22 +747,28 @@ export function EvalDashboardClient({
                 <Term id="cache-hit">Cache Hit</Term>: {safeMean(rows.map((r) => r.chp))?.toFixed(1) ?? 'n/a'}%
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                Замерено у {rows.filter((r) => isNum(r.unc)).length}/{rows.length} яч.
+                {isEn
+                  ? `Measured on ${rows.filter((r) => isNum(r.unc)).length}/${rows.length} cells`
+                  : `Замерено у ${rows.filter((r) => isNum(r.unc)).length}/${rows.length} яч.`}
               </div>
             </div>
 
             <div className="ev-card ev-card-sm">
               <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                Среднее число <Term id="works">работ</Term>
+                {isEn ? (
+                  <>Mean <Term id="works">works</Term></>
+                ) : (
+                  <>Среднее число <Term id="works">работ</Term></>
+                )}
               </div>
               <div className="ev-tabular" style={{ fontSize: 22, fontWeight: 700 }}>
                 {safeMean(rows.map((r) => r.w))?.toFixed(1) ?? 'n/a'}
               </div>
               <div style={{ fontSize: 12 }}>
-                Code-воркеров: {safeMean(rows.map((r) => r.cw))?.toFixed(1) ?? 'n/a'}
+                {isEn ? 'Code workers:' : 'Code-воркеров:'} {safeMean(rows.map((r) => r.cw))?.toFixed(1) ?? 'n/a'}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                План-ревью в ср.: {safeMean(rows.map((r) => r.sw?.planReview))?.toFixed(1) ?? 'n/a'}
+                {isEn ? 'Plan-review avg:' : 'План-ревью в ср.:'} {safeMean(rows.map((r) => r.sw?.planReview))?.toFixed(1) ?? 'n/a'}
               </div>
             </div>
           </div>
@@ -573,12 +778,19 @@ export function EvalDashboardClient({
       {/* Main Tabs */}
       <nav className="ev-tabs" role="tablist">
         {(
-          [
-            ['overview', '1. Лидерборд и дуэли'],
-            ['resources', '2. Ресурсы: Время · Токены · Воркеры'],
-            ['aspects', '3. Аспекты и сравнение 2–3 ячеек'],
-            ['cards', `4. Карточки (${rows.length}) и L2→L3→L5`],
-          ] as Array<[TabKey, string]>
+          (isEn
+            ? [
+                ['overview', '1. Leaderboard & Duels'],
+                ['resources', '2. Resources: Time · Tokens · Workers'],
+                ['aspects', '3. Aspects & Compare 2–3 Cells'],
+                ['cards', `4. Cards (${rows.length}) & L2→L3→L5`],
+              ]
+            : [
+                ['overview', '1. Лидерборд и дуэли'],
+                ['resources', '2. Ресурсы: Время · Токены · Воркеры'],
+                ['aspects', '3. Аспекты и сравнение 2–3 ячеек'],
+                ['cards', `4. Карточки (${rows.length}) и L2→L3→L5`],
+              ]) as Array<[EvalTabKey, string]>
         ).map(([k, lbl]) => (
           <button
             key={k}
@@ -600,11 +812,25 @@ export function EvalDashboardClient({
           <section className="ev-card ev-stack">
             <div className="ev-between">
               <div>
-                <h2 style={{ fontSize: 15.5 }}>Сводка по уровням сложности (L2 · L3 · L4 · L5)</h2>
+                <h2 style={{ fontSize: 15.5 }}>
+                  {isEn
+                    ? 'Summary by complexity tier (L2 · L3 · L4 · L5)'
+                    : 'Сводка по уровням сложности (L2 · L3 · L4 · L5)'}
+                </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Клик по строке фильтрует дашборд. На ранних <Term id="l2">L2</Term> и <Term id="l3">L3</Term> (<code>direct</code>) — 1{' '}
-                  <Term id="judge">судья</Term> (Claude); в <Term id="l3">L3</Term> Balanced v2, всей линейке <Term id="risk-audit"><code>risk-audit</code></Term> и на <Term id="l4">L4</Term>–<Term id="l5">L5</Term> — <Term id="consensus">консенсус 3 судей</Term>.
-                  {schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 && ' В строках уровней смешаны direct и более строгие линейки risk-audit (v1/v2/v2.1); для честного сравнения выберите одну схему выше.'}
+                  {isEn ? (
+                    <>
+                      Click a row to filter the dashboard. Early <Term id="l2">L2</Term> and <Term id="l3">L3</Term> (<code>direct</code>) used 1{' '}
+                      <Term id="judge">judge</Term> (Claude); <Term id="l3">L3</Term> Balanced v2, the entire <Term id="risk-audit"><code>risk-audit</code></Term> line, and <Term id="l4">L4</Term>–<Term id="l5">L5</Term> use <Term id="consensus">3-judge consensus</Term>.
+                      {schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 && ' Tier rows mix direct with stricter risk-audit schemes (v1/v2/v2.1); pick a single scheme above for apples-to-apples comparisons.'}
+                    </>
+                  ) : (
+                    <>
+                      Клик по строке фильтрует дашборд. На ранних <Term id="l2">L2</Term> и <Term id="l3">L3</Term> (<code>direct</code>) — 1{' '}
+                      <Term id="judge">судья</Term> (Claude); в <Term id="l3">L3</Term> Balanced v2, всей линейке <Term id="risk-audit"><code>risk-audit</code></Term> и на <Term id="l4">L4</Term>–<Term id="l5">L5</Term> — <Term id="consensus">консенсус 3 судей</Term>.
+                      {schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 && ' В строках уровней смешаны direct и более строгие линейки risk-audit (v1/v2/v2.1); для честного сравнения выберите одну схему выше.'}
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -612,14 +838,14 @@ export function EvalDashboardClient({
               <table className="ev-table">
                 <thead>
                   <tr>
-                    <th>Уровень</th>
-                    <th style={{ textAlign: 'right' }}>Ячеек</th>
+                    <th>{isEn ? 'Tier' : 'Уровень'}</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Cells' : 'Ячеек'}</th>
                     <th style={{ textAlign: 'right' }}>PASS</th>
-                    <th style={{ textAlign: 'right' }}>Ср. балл</th>
-                    <th style={{ textAlign: 'right' }}>Ср. Works</th>
-                    <th style={{ textAlign: 'right' }}>Ср. Время</th>
-                    <th style={{ textAlign: 'right' }}>Ср. Uncached In</th>
-                    <th style={{ textAlign: 'right' }}>Ср. Output</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Avg Score' : 'Ср. балл'}</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Avg Works' : 'Ср. Works'}</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Avg Time' : 'Ср. Время'}</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Avg Uncached In' : 'Ср. Uncached In'}</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Avg Output' : 'Ср. Output'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -680,45 +906,71 @@ export function EvalDashboardClient({
           <section className="ev-card ev-stack">
             <div className="ev-between">
               <div>
-                <h2 style={{ fontSize: 15.5 }}>Сводная таблица прогонов (сортировка и сравнение)</h2>
+                <h2 style={{ fontSize: 15.5 }}>
+                  {isEn
+                    ? 'Full run leaderboard (sortable & comparable)'
+                    : 'Сводная таблица прогонов (сортировка и сравнение)'}
+                </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Клик по строке открывает карточку ячейки. Отметьте 2–3 чекбокса для сравнения во вкладке 3.
+                  {isEn
+                    ? 'Click any row to open its card. Check 2–3 boxes to compare them side by side in tab 3.'
+                    : 'Клик по строке открывает карточку ячейки. Отметьте 2–3 чекбокса для сравнения во вкладке 3.'}
                 </p>
               </div>
               <button type="button" className="ev-pill ev-pill-compact" onClick={() => setShowHelp((v) => !v)}>
-                ? Как читать
+                {isEn ? '? How to read' : '? Как читать'}
               </button>
             </div>
             {showHelp && (
               <div className="ev-help-box">
-                <div>
-                  <strong>Формула:</strong> <Term id="combined">Combined</Term> = 0.6 × <Term id="outcome">Outcome</Term>{' '}
-                  + 0.4 × <Term id="flow-score">Flow</Term>. <Term id="uncached-input">Uncached</Term> очищен от кэш-перекоса
-                  между <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>.
-                </div>
-                <div>
-                  <strong>Звёздочка <code>*</code> у токенов:</strong> для ранних прогонов с ретраем{' '}
-                  <code>exit 124</code> (<code>measured-X/Y</code>) — минимум по завершённым ходам в{' '}
-                  <code>coordinator.sqlite</code>; для новых прогонов <code>risk-audit:*</code> (<code>v1/v2/v2.1</code>, <code>partial-X/X</code>) — пометка{' '}
-                  <code>UsageSnapshot.completeness === &quot;partial&quot;</code> (например, <code>costUsd: null</code> или отсутствующий <code>reasoningTokens</code>; все ходы замерены).
-                </div>
+                {isEn ? (
+                  <>
+                    <div>
+                      <strong>Formula:</strong> <Term id="combined">Combined</Term> = 0.6 × <Term id="outcome">Outcome</Term>{' '}
+                      + 0.4 × <Term id="flow-score">Flow</Term>. <Term id="uncached-input">Uncached</Term> normalizes prompt-cache differences between <Term id="codex">Codex</Term> and <Term id="agy">Agy</Term>.
+                    </div>
+                    <div>
+                      <strong>Asterisk <code>*</code> on tokens:</strong> for early runs with <code>exit 124</code> retries (<code>measured-X/Y</code>) and newer runs missing failed turns (<code>partial-X/Y</code> with <code>X &lt; Y</code>, e.g. <code>kimi-l5-v2::free</code> <code>42/46</code>, <code>luna-l5-v2</code> <code>23/25</code> &amp; <code>22/23</code>) — lower bound over completed turns in <code>coordinator.sqlite</code>; for <code>partial-X/X</code> — marks <code>UsageSnapshot.completeness === &quot;partial&quot;</code> (e.g. <code>costUsd: null</code> or missing <code>reasoningTokens</code>; all turns measured).
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <strong>Формула:</strong> <Term id="combined">Combined</Term> = 0.6 × <Term id="outcome">Outcome</Term>{' '}
+                      + 0.4 × <Term id="flow-score">Flow</Term>. <Term id="uncached-input">Uncached</Term> очищен от кэш-перекоса
+                      между <Term id="codex">Codex</Term> и <Term id="agy">Agy</Term>.
+                    </div>
+                    <div>
+                      <strong>Звёздочка <code>*</code> у токенов:</strong> для прогонов с пропущенными сбойными ходами (<code>measured-X/Y</code> или <code>partial-X/Y</code> при <code>X &lt; Y</code>, напр. <code>kimi-l5-v2::free</code> <code>42/46</code>, <code>luna-l5-v2</code> <code>23/25</code> и <code>22/23</code>) — минимум по завершённым ходам в <code>coordinator.sqlite</code>; для <code>partial-X/X</code> — пометка <code>UsageSnapshot.completeness === &quot;partial&quot;</code> (например, <code>costUsd: null</code> или отсутствующий <code>reasoningTokens</code>; все ходы замерены).
+                    </div>
+                  </>
+                )}
               </div>
             )}
             {schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 && (
               <div className="ev-card ev-card-sm ev-between" style={{ background: 'color-mix(in srgb, var(--ev-warning) 9%, transparent)', fontSize: 12, alignItems: 'center', gap: 8 }}>
                 <span>
-                  <strong>Внимание к сравнимости:</strong> в общей таблице смешаны <Term id="judging-scheme"><code>direct</code></Term> и более строгие линейки с{' '}
-                  <Term id="risk-catalog">каталогами рисков</Term> (<code>v1</code>, <code>v2</code>, <code>v2.1</code>; на L4 обычно ниже <code>direct</code> на ~3–5 п.).
+                  {isEn ? (
+                    <>
+                      <strong>Comparability note:</strong> this table mixes <Term id="judging-scheme"><code>direct</code></Term> with stricter{' '}
+                      <Term id="risk-catalog">risk-audit</Term> schemes (<code>v1</code>, <code>v2</code>, <code>v2.1</code>; typically ~3–5 pts lower than <code>direct</code> on L4).
+                    </>
+                  ) : (
+                    <>
+                      <strong>Внимание к сравнимости:</strong> в общей таблице смешаны <Term id="judging-scheme"><code>direct</code></Term> и более строгие линейки с{' '}
+                      <Term id="risk-catalog">каталогами рисков</Term> (<code>v1</code>, <code>v2</code>, <code>v2.1</code>; на L4 обычно ниже <code>direct</code> на ~3–5 п.).
+                    </>
+                  )}
                 </span>
                 <div className="ev-row" style={{ gap: 5 }}>
                   <button type="button" className="ev-pill ev-pill-compact ev-soft-primary" onClick={() => setSchemeFilter('risk-audit:v2.1')}>
-                    Только v2.1 ({auditV21Count})
+                    {isEn ? `v2.1 only (${auditV21Count})` : `Только v2.1 (${auditV21Count})`}
                   </button>
                   <button type="button" className="ev-pill ev-pill-compact ev-soft-success" onClick={() => setSchemeFilter('risk-audit:v1')}>
-                    Только v1 L2/L3 ({auditV1Count})
+                    {isEn ? `v1 L2/L3 only (${auditV1Count})` : `Только v1 L2/L3 (${auditV1Count})`}
                   </button>
                   <button type="button" className="ev-pill ev-pill-compact ev-soft-warning" onClick={() => setSchemeFilter('risk-audit:v2')}>
-                    Только v2 ({auditV2Count})
+                    {isEn ? `v2 only (${auditV2Count})` : `Только v2 (${auditV2Count})`}
                   </button>
                 </div>
               </div>
@@ -727,18 +979,24 @@ export function EvalDashboardClient({
               <table className="ev-table">
                 <thead>
                   <tr>
-                    <th>Сравн.</th>
+                    <th>{isEn ? 'Cmp' : 'Сравн.'}</th>
                     <th>#</th>
                     <th aria-sort={ariaSortOf('label')}>
-                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('label')}>Профиль @ Флоу</button>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('label')}>
+                        {isEn ? 'Profile @ Flow' : 'Профиль @ Флоу'}
+                      </button>
                     </th>
-                    <th>Чеки</th>
+                    <th>{isEn ? 'Checks' : 'Чеки'}</th>
                     <th aria-sort={ariaSortOf('score')} style={{ textAlign: 'right' }}>
-                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('score')}>Балл</button>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('score')}>
+                        {isEn ? 'Score' : 'Балл'}
+                      </button>
                     </th>
                     <th style={{ textAlign: 'right' }}>C / G / A (Δ)</th>
                     <th aria-sort={ariaSortOf('duration')} style={{ textAlign: 'right' }}>
-                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('duration')}>Время</button>
+                      <button type="button" className="ev-sort-btn" onClick={() => toggleSort('duration')}>
+                        {isEn ? 'Time' : 'Время'}
+                      </button>
                     </th>
                     <th aria-sort={ariaSortOf('uncached')} style={{ textAlign: 'right' }}>
                       <button type="button" className="ev-sort-btn" onClick={() => toggleSort('uncached')}>Uncached In</button>
@@ -778,7 +1036,7 @@ export function EvalDashboardClient({
                             type="checkbox"
                             checked={compareKeys.includes(r.k)}
                             onChange={() => toggleCompare(r.k)}
-                            aria-label={`Сравнить ${r.l}`}
+                            aria-label={isEn ? `Compare ${r.l}` : `Сравнить ${r.l}`}
                           />
                         </td>
                         <td className="ev-tabular" style={{ color: 'var(--ev-muted)' }}>{idx + 1}</td>
@@ -787,23 +1045,38 @@ export function EvalDashboardClient({
                             <span className={`ev-badge ${tierBadgeCls(r.ctier)}`}>
                               {r.ctier}
                             </span>
-                            {r.arch && <span className="ev-badge ev-soft-error">Архив</span>}
+                            {r.arch && (
+                              <span className="ev-badge ev-soft-error">{isEn ? 'Arch' : 'Архив'}</span>
+                            )}
                             {isAuditScheme(r.scheme) && (
                               <span
                                 className={`ev-badge ${schemeBadgeCls(r.scheme)}`}
-                                title={r.audit ? `Сработало рисков (${r.scheme}): ${r.audit.trig} из ${r.audit.total} (${r.audit.crit} critical / ${r.audit.mat} material / ${r.audit.strong} strong, диспутов судей: ${r.audit.disputes})` : `Оценено поверх ${r.scheme}`}
+                                title={
+                                  r.audit
+                                    ? isEn
+                                      ? `Triggered risks (${r.scheme}): ${r.audit.trig} of ${r.audit.total} (${r.audit.crit} critical / ${r.audit.mat} material / ${r.audit.strong} strong, judge disputes: ${r.audit.disputes})`
+                                      : `Сработало рисков (${r.scheme}): ${r.audit.trig} из ${r.audit.total} (${r.audit.crit} critical / ${r.audit.mat} material / ${r.audit.strong} strong, диспутов судей: ${r.audit.disputes})`
+                                    : isEn
+                                      ? `Judged under ${r.scheme}`
+                                      : `Оценено поверх ${r.scheme}`
+                                }
                               >
                                 {shortScheme(r.scheme)}{r.audit ? ` · ${r.audit.trig}/${r.audit.total}` : ''}
                               </span>
                             )}
                             {r.flowVer && (
-                              <span className="ev-badge ev-soft-muted" title={`Семантическая версия флоу: ${r.flowVer}`}>
+                              <span
+                                className="ev-badge ev-soft-muted"
+                                title={isEn ? `Flow semantic version: ${r.flowVer}` : `Семантическая версия флоу: ${r.flowVer}`}
+                              >
                                 v{r.flowVer}
                               </span>
                             )}
                             <strong>{r.l}</strong>
                           </div>
-                          <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>{r.wv} · {r.m}</div>
+                          <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>
+                            {getWaveLabel(r.wv, locale)} · {r.m}
+                          </div>
                         </td>
                         <td>
                           <span className={`ev-badge ${pass ? 'ev-soft-success' : 'ev-soft-error'}`}>{fmtChk(r)}</span>
@@ -825,9 +1098,13 @@ export function EvalDashboardClient({
               </table>
             </div>
             <div className="ev-between" style={{ alignItems: 'center', fontSize: 12 }}>
-              <span style={{ color: 'var(--ev-muted)' }}>Показано {sortedRows.length} ячеек.</span>
+              <span style={{ color: 'var(--ev-muted)' }}>
+                {isEn ? `Showing ${sortedRows.length} cells.` : `Показано ${sortedRows.length} ячеек.`}
+              </span>
               <button type="button" className="ev-pill ev-soft-primary" onClick={() => setTab('aspects')}>
-                Сравнить выбранные ({compareKeys.length}) →
+                {isEn
+                  ? `Compare selected (${compareKeys.length}) →`
+                  : `Сравнить выбранные (${compareKeys.length}) →`}
               </button>
             </div>
           </section>
@@ -856,22 +1133,38 @@ export function EvalDashboardClient({
               <section className="ev-card ev-stack">
                 <div>
                   <h2 style={{ fontSize: 15.5 }}>
-                    Полная 3D-матрица: <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code> × <code>balanced</code> / <code>free</code> (L2 · L3 · L4)
+                    {isEn ? (
+                      <>
+                        Full 3D matrix: <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code> × <code>balanced</code> / <code>free</code> (L2 · L3 · L4)
+                      </>
+                    ) : (
+                      <>
+                        Полная 3D-матрица: <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code> × <code>balanced</code> / <code>free</code> (L2 · L3 · L4)
+                      </>
+                    )}
                   </h2>
                   <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                    12 ячеек × 3 судьи = 36 вердиктов поверх <Term id="risk-catalog">каталогов рисков</Term> (<code>v1</code> на L2/L3 и откалиброванный <code>v2.1</code> на L4, 8/8 PASS и 0 ремонтов везде). Фиксированный срез эксперимента, независимо от фильтров выше.
+                    {isEn ? (
+                      <>
+                        12 cells × 3 judges = 36 verdicts on top of <Term id="risk-catalog">risk catalogs</Term> (<code>v1</code> on L2/L3 and calibrated <code>v2.1</code> on L4, 8/8 PASS and 0 repairs everywhere). Fixed experimental slice, independent of filters above.
+                      </>
+                    ) : (
+                      <>
+                        12 ячеек × 3 судьи = 36 вердиктов поверх <Term id="risk-catalog">каталогов рисков</Term> (<code>v1</code> на L2/L3 и откалиброванный <code>v2.1</code> на L4, 8/8 PASS и 0 ремонтов везде). Фиксированный срез эксперимента, независимо от фильтров выше.
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="ev-scroll-x">
                   <table className="ev-table">
                     <thead>
                       <tr>
-                        <th>Тир / Схема</th>
-                        <th>Модель @ Флоу</th>
+                        <th>{isEn ? 'Tier / Scheme' : 'Тир / Схема'}</th>
+                        <th>{isEn ? 'Model @ Flow' : 'Модель @ Флоу'}</th>
                         <th style={{ textAlign: 'right' }}>3J (Out / Flow)</th>
-                        <th style={{ textAlign: 'center' }}>Риски</th>
+                        <th style={{ textAlign: 'center' }}>{isEn ? 'Risks' : 'Риски'}</th>
                         <th style={{ textAlign: 'center' }}>Ess</th>
-                        <th style={{ textAlign: 'right' }}>Время</th>
+                        <th style={{ textAlign: 'right' }}>{isEn ? 'Time' : 'Время'}</th>
                         <th style={{ textAlign: 'right' }}>Total*</th>
                         <th style={{ textAlign: 'right' }}>Uncached* (Cache%)</th>
                         <th style={{ textAlign: 'right' }}>Reas</th>
@@ -908,7 +1201,7 @@ export function EvalDashboardClient({
                             <td className="ev-tabular" style={{ textAlign: 'center', color: essOk === 3 ? 'var(--ev-success)' : 'var(--ev-warning)', fontWeight: 700 }}>
                               {essOk}/3
                             </td>
-                            <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.dur.toFixed(1)}с</td>
+                            <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.dur.toFixed(1)}{secUnit}</td>
                             <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.tot)}</td>
                             <td className="ev-tabular" style={{ textAlign: 'right' }}>
                               {fmtK(r.unc)} <span style={{ color: 'var(--ev-muted)', fontSize: 11 }}>({isNum(r.chp) ? `${r.chp}%` : 'n/a'})</span>
@@ -929,40 +1222,41 @@ export function EvalDashboardClient({
                     <div>
                       3J <strong>{fmtSigned(mean(he.map(exact3J)) - mean(hy.map(exact3J)), 2)}</strong> · Out{' '}
                       <strong>{fmtSigned(mean(he.map((r) => r.oA)) - mean(hy.map((r) => r.oA)), 2)}</strong> · Ess{' '}
-                      <strong>{essCount(he)}/{essTot(he)} vs {essCount(hy)}/{essTot(hy)}</strong> · Риски{' '}
+                      <strong>{essCount(he)}/{essTot(he)} vs {essCount(hy)}/{essTot(hy)}</strong> · {isEn ? 'Risks' : 'Риски'}{' '}
                       <strong>{fmtSigned(pctChange(trigSum(he), trigSum(hy)), 1, '%')}</strong> ({trigSum(he)} vs {trigSum(hy)}).
                     </div>
                     <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      Время {fmtSigned(pctChange(mean(he.map((r) => r.dur)), mean(hy.map((r) => r.dur))), 1, '%')} · Total{' '}
+                      {isEn ? 'Time' : 'Время'} {fmtSigned(pctChange(mean(he.map((r) => r.dur)), mean(hy.map((r) => r.dur))), 1, '%')} · Total{' '}
                       <strong>{fmtSigned(pctChange(mean(he.map((r) => r.tot ?? 0)), mean(hy.map((r) => r.tot ?? 0))), 1, '%')}</strong> ({fmtK(mean(he.map((r) => r.tot ?? 0)))} vs {fmtK(mean(hy.map((r) => r.tot ?? 0)))}) · Uncached{' '}
                       <strong>{fmtSigned(pctChange(mean(he.map((r) => r.unc ?? 0)), mean(hy.map((r) => r.unc ?? 0))), 1, '%')}</strong> (Works {mean(he.map((r) => r.w)).toFixed(1)} vs {mean(hy.map((r) => r.w)).toFixed(1)}).
                     </div>
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-success)', marginBottom: 4 }}>
-                      H2: balanced − free (асимметрия)
+                      H2: balanced − free ({isEn ? 'asymmetry' : 'асимметрия'})
                     </div>
                     <div>
                       <strong>Hydrogen:</strong> 3J <strong>{fmtSigned(mean(hyBal.map(exact3J)) - mean(hyFree.map(exact3J)), 2)}</strong> · Out{' '}
                       <strong>{fmtSigned(mean(hyBal.map((r) => r.oA)) - mean(hyFree.map((r) => r.oA)), 2)}</strong> · Ess{' '}
-                      <strong>{essCount(hyFree)}/{essTot(hyFree)} → {essCount(hyBal)}/{essTot(hyBal)}</strong> · Риски{' '}
+                      <strong>{essCount(hyFree)}/{essTot(hyFree)} → {essCount(hyBal)}/{essTot(hyBal)}</strong> · {isEn ? 'Risks' : 'Риски'}{' '}
                       {(mean(hyBal.map((r) => r.audit?.trig ?? 0)) - mean(hyFree.map((r) => r.audit?.trig ?? 0))).toFixed(2)}.
                     </div>
                     <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
                       <strong>Helium:</strong> 3J {fmtSigned(mean(heBal.map(exact3J)) - mean(heFree.map(exact3J)), 2)} · Out{' '}
                       {fmtSigned(mean(heBal.map((r) => r.oA)) - mean(heFree.map((r) => r.oA)), 2)} · Ess{' '}
-                      {essCount(heFree)}/{essTot(heFree)} → {essCount(heBal)}/{essTot(heBal)} (на L3 одинаковые 5 рисков).
+                      {essCount(heFree)}/{essTot(heFree)} → {essCount(heBal)}/{essTot(heBal)} ({isEn ? 'identical 5 risks on L3' : 'на L3 одинаковые 5 рисков'}).
                     </div>
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
-                      Калибровка L4: v2 → v2.1 (4e75d3)
+                      {isEn ? 'L4 calibration: v2 → v2.1 (4e75d3)' : 'Калибровка L4: v2 → v2.1 (4e75d3)'}
                     </div>
                     <div>
-                      Critical: <strong>{v2Crit} → {v21Crit}</strong> · Диспуты судей: <strong>{v2Disp} → {v21Disp}</strong> (сплит <code>SEC-02</code>/<code>SEC-07</code> и фикс baseline <code>PLAN-04</code>).
+                      Critical: <strong>{v2Crit} → {v21Crit}</strong> · {isEn ? 'Judge disputes:' : 'Диспуты судей:'} <strong>{v2Disp} → {v21Disp}</strong> ({isEn ? 'SEC-02/SEC-07 split and PLAN-04 baseline fix' : 'сплит SEC-02/SEC-07 и фикс baseline PLAN-04'}).
                     </div>
                     <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      Лидер L4 развернулся к Helium: balanced <strong>{exact3J(l4HeBal).toFixed(2)} vs {exact3J(l4HyBal).toFixed(2)}</strong>, free{' '}
+                      {isEn ? 'L4 leader flipped to Helium: balanced ' : 'Лидер L4 развернулся к Helium: balanced '}
+                      <strong>{exact3J(l4HeBal).toFixed(2)} vs {exact3J(l4HyBal).toFixed(2)}</strong>, free{' '}
                       <strong>{exact3J(l4HeFree).toFixed(2)} vs {exact3J(l4HyFree).toFixed(2)}</strong>.
                     </div>
                   </div>
@@ -996,22 +1290,38 @@ export function EvalDashboardClient({
               <section className="ev-card ev-stack">
                 <div>
                   <h2 style={{ fontSize: 15.5 }}>
-                    Контролируемый эксперимент 3+3 (L4 <code>risk-audit:v2.1</code>): <code>Neon High</code> vs <Term id="neon-xhigh">Neon XHigh</Term> + Helium XHigh
+                    {isEn ? (
+                      <>
+                        Controlled 3+3 experiment (L4 <code>risk-audit:v2.1</code>): <code>Neon High</code> vs <Term id="neon-xhigh">Neon XHigh</Term> + Helium XHigh
+                      </>
+                    ) : (
+                      <>
+                        Контролируемый эксперимент 3+3 (L4 <code>risk-audit:v2.1</code>): <code>Neon High</code> vs <Term id="neon-xhigh">Neon XHigh</Term> + Helium XHigh
+                      </>
+                    )}
                   </h2>
                   <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                    Серия <code>0c7200</code> на <code>sdlc-balanced@2.3</code> (6 ячеек × 3 судьи = 18 вердиктов): оценка разброса (SD) и окупаемости <code>xhigh</code> на стадиях <code>specify/plan</code>. Фиксированный срез эксперимента, независимо от фильтров выше.
+                    {isEn ? (
+                      <>
+                        Series <code>0c7200</code> on <code>sdlc-balanced@2.3</code> (6 cells × 3 judges = 18 verdicts): measuring variance (SD) and ROI of <code>xhigh</code> on <code>specify/plan</code>. Fixed experimental slice, independent of filters above.
+                      </>
+                    ) : (
+                      <>
+                        Серия <code>0c7200</code> на <code>sdlc-balanced@2.3</code> (6 ячеек × 3 судьи = 18 вердиктов): оценка разброса (SD) и окупаемости <code>xhigh</code> на стадиях <code>specify/plan</code>. Фиксированный срез эксперимента, независимо от фильтров выше.
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="ev-scroll-x">
                   <table className="ev-table">
                     <thead>
                       <tr>
-                        <th>Группа / Ячейка</th>
+                        <th>{isEn ? 'Group / Cell' : 'Группа / Ячейка'}</th>
                         <th style={{ textAlign: 'right' }}>3J (C / G / A)</th>
                         <th style={{ textAlign: 'right' }}>Out / Flow</th>
                         <th style={{ textAlign: 'center' }}>Ess</th>
-                        <th style={{ textAlign: 'center' }}>Риски</th>
-                        <th style={{ textAlign: 'right' }}>Время</th>
+                        <th style={{ textAlign: 'center' }}>{isEn ? 'Risks' : 'Риски'}</th>
+                        <th style={{ textAlign: 'right' }}>{isEn ? 'Time' : 'Время'}</th>
                         <th style={{ textAlign: 'right' }}>Total*</th>
                         <th style={{ textAlign: 'right' }}>Uncached*</th>
                         <th style={{ textAlign: 'right' }}>Reas</th>
@@ -1038,7 +1348,7 @@ export function EvalDashboardClient({
                             <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.oA.toFixed(1)} / {r.fA.toFixed(1)}</td>
                             <td className="ev-tabular" style={{ textAlign: 'center', color: ok === 3 ? 'var(--ev-success)' : 'var(--ev-warning)', fontWeight: 700 }}>{ok}/3</td>
                             <td className="ev-tabular" style={{ textAlign: 'center' }}>{r.audit ? `${r.audit.trig}/${r.audit.total}` : '—'}</td>
-                            <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.dur.toFixed(1)}с</td>
+                            <td className="ev-tabular" style={{ textAlign: 'right' }}>{r.dur.toFixed(1)}{secUnit}</td>
                             <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.tot)}</td>
                             <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.unc)}</td>
                             <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(r.reas)}</td>
@@ -1051,7 +1361,7 @@ export function EvalDashboardClient({
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{mean(sA.out).toFixed(2)} / {mean(sA.flw).toFixed(2)}</td>
                         <td className="ev-tabular" style={{ textAlign: 'center' }}>{essOk(grpA)}/9</td>
                         <td className="ev-tabular" style={{ textAlign: 'center' }}>{mean(sA.trig).toFixed(2)} ± {sampleStd(sA.trig).toFixed(2)}</td>
-                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{mean(sA.dur).toFixed(1)} ± {sampleStd(sA.dur).toFixed(1)}с</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{mean(sA.dur).toFixed(1)} ± {sampleStd(sA.dur).toFixed(1)}{secUnit}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(mean(sA.tot))} ± {fmtK(sampleStd(sA.tot))}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(mean(sA.unc))}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(mean(sA.reas))}</td>
@@ -1062,7 +1372,7 @@ export function EvalDashboardClient({
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{mean(sB.out).toFixed(2)} / {mean(sB.flw).toFixed(2)}</td>
                         <td className="ev-tabular" style={{ textAlign: 'center' }}>{essOk(grpB)}/9</td>
                         <td className="ev-tabular" style={{ textAlign: 'center' }}>{mean(sB.trig).toFixed(2)} ± {sampleStd(sB.trig).toFixed(2)}</td>
-                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{mean(sB.dur).toFixed(1)} ± {sampleStd(sB.dur).toFixed(1)}с</td>
+                        <td className="ev-tabular" style={{ textAlign: 'right' }}>{mean(sB.dur).toFixed(1)} ± {sampleStd(sB.dur).toFixed(1)}{secUnit}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(mean(sB.tot))} ± {fmtK(sampleStd(sB.tot))}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(mean(sB.unc))}</td>
                         <td className="ev-tabular" style={{ textAlign: 'right' }}>{fmtK(mean(sB.reas))}</td>
@@ -1084,11 +1394,23 @@ export function EvalDashboardClient({
                   </table>
                 </div>
                 <div style={{ fontSize: 12.2, color: 'var(--ev-muted)' }}>
-                  <strong>Вывод:</strong> прирост <code>xhigh</code> сосредоточен в планировании — Specify{' '}
-                  <strong>{fmtSigned(stageMean(grpB, 0) - stageMean(grpA, 0), 2)}</strong>, Plan{' '}
-                  <strong>{fmtSigned(stageMean(grpB, 1) - stageMean(grpA, 1), 2)}</strong> (у Claude{' '}
-                  <strong>{fmtSigned(claudePlanB - claudePlanA, 2)}</strong>), Code{' '}
-                  <strong>{fmtSigned(stageMean(grpB, 2) - stageMean(grpA, 2), 2)}</strong>. Все три судьи согласны по знаку (+{(mean(grpB.map((r) => r.c)) - mean(grpA.map((r) => r.c))).toFixed(2)} C, +{(mean(grpB.map((r) => r.g ?? 0)) - mean(grpA.map((r) => r.g ?? 0))).toFixed(2)} G, +{(mean(grpB.map((r) => r.a ?? 0)) - mean(grpA.map((r) => r.a ?? 0))).toFixed(2)} A), но цена растёт на +{pctChange(mean(sB.dur), mean(sA.dur)).toFixed(1)}% по времени и +{pctChange(mean(sB.reas), mean(sA.reas)).toFixed(1)}% по reasoning — оптимальным дефолтом остаётся <code>neon-high + helium-xhigh</code>.
+                  {isEn ? (
+                    <>
+                      <strong>Takeaway:</strong> <code>xhigh</code> gains concentrate in planning — Specify{' '}
+                      <strong>{fmtSigned(stageMean(grpB, 0) - stageMean(grpA, 0), 2)}</strong>, Plan{' '}
+                      <strong>{fmtSigned(stageMean(grpB, 1) - stageMean(grpA, 1), 2)}</strong> (Claude{' '}
+                      <strong>{fmtSigned(claudePlanB - claudePlanA, 2)}</strong>), Code{' '}
+                      <strong>{fmtSigned(stageMean(grpB, 2) - stageMean(grpA, 2), 2)}</strong>. All three judges agree on sign (+{(mean(grpB.map((r) => r.c)) - mean(grpA.map((r) => r.c))).toFixed(2)} C, +{(mean(grpB.map((r) => r.g ?? 0)) - mean(grpA.map((r) => r.g ?? 0))).toFixed(2)} G, +{(mean(grpB.map((r) => r.a ?? 0)) - mean(grpA.map((r) => r.a ?? 0))).toFixed(2)} A), yet cost jumps +{pctChange(mean(sB.dur), mean(sA.dur)).toFixed(1)}% in time and +{pctChange(mean(sB.reas), mean(sA.reas)).toFixed(1)}% in reasoning — leaving <code>neon-high + helium-xhigh</code> as the best default.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Вывод:</strong> прирост <code>xhigh</code> сосредоточен в планировании — Specify{' '}
+                      <strong>{fmtSigned(stageMean(grpB, 0) - stageMean(grpA, 0), 2)}</strong>, Plan{' '}
+                      <strong>{fmtSigned(stageMean(grpB, 1) - stageMean(grpA, 1), 2)}</strong> (у Claude{' '}
+                      <strong>{fmtSigned(claudePlanB - claudePlanA, 2)}</strong>), Code{' '}
+                      <strong>{fmtSigned(stageMean(grpB, 2) - stageMean(grpA, 2), 2)}</strong>. Все три судьи согласны по знаку (+{(mean(grpB.map((r) => r.c)) - mean(grpA.map((r) => r.c))).toFixed(2)} C, +{(mean(grpB.map((r) => r.g ?? 0)) - mean(grpA.map((r) => r.g ?? 0))).toFixed(2)} G, +{(mean(grpB.map((r) => r.a ?? 0)) - mean(grpA.map((r) => r.a ?? 0))).toFixed(2)} A), но цена растёт на +{pctChange(mean(sB.dur), mean(sA.dur)).toFixed(1)}% по времени и +{pctChange(mean(sB.reas), mean(sA.reas)).toFixed(1)}% по reasoning — оптимальным дефолтом остаётся <code>neon-high + helium-xhigh</code>.
+                    </>
+                  )}
                 </div>
               </section>
             )
@@ -1116,28 +1438,43 @@ export function EvalDashboardClient({
             const museL4Bal = byK('muse-l4-v21::profile_opencode-go-muse-ember-11-max_sdlc-balanced')
             const museL5Bal = byK('muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-balanced')
             const museL5Free = byK('muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-free')
+            const terraL4Bal = byK('terra-l4-v21::profile_codex-terra-only_sdlc-balanced')
+            const terraL4Free = byK('terra-l4-v21::profile_codex-terra-only_sdlc-free')
+            const terraL5Free = byK('terra-l5-v2::profile_codex-terra-only_sdlc-free')
+            const lunaL4Bal = byK('luna-l4-v21::profile_codex-luna-only-max_sdlc-balanced')
+            const lunaL4Free = byK('luna-l4-v21::profile_codex-luna-only-max_sdlc-free')
+            const lunaL5Free = byK('luna-l5-v2::profile_codex-luna-only-max_sdlc-free')
+            const lunaL5Bal = byK('luna-l5-v2::profile_codex-luna-only-max_sdlc-balanced')
             return (
               <section className="ev-card ev-stack">
                 <div>
                   <h2 style={{ fontSize: 15.5 }}>
-                    OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term> · <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term> · <Term id="muse-ember-11">Muse Ember 1.1</Term> · <Term id="hy41-flash">Hy4.1 Flash</Term>) и база <Term id="l5">L5</Term>
+                    OpenCode Go + Codex (<Term id="gpt-61-terra">Terra 6.1 xhigh</Term> · <Term id="gpt-6-luna">Luna 6 max</Term> · <Term id="deepseek-v41-flash">DeepSeek 1214</Term> · <Term id="kimi-k32-flash">Kimi K3.2</Term> · <Term id="muse-ember-11">Muse Ember 1.1</Term> · <Term id="hy41-flash">Hy4.1</Term>) {isEn ? '& ' : 'и база '}<Term id="l5">L5</Term>{isEn ? ' baseline' : ''}
                   </h2>
                   <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                    {l5OpenCodeRows.length} активных 3-судейских прогонов (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) с расчётным pay-as-you-go API-эквивалентом (тарифы <code>opencode.db</code>, in / cache / out за 1M: <code>muse-ember-1.1</code> $0.07/$0.002/$0.35, <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>kimi-k3.2-flash</code> $0.30/$0.006/$1.20, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10, <code>terra</code> $1/$0.05/$5; включая reasoning по цене output). В подписке OpenCode Go это отражает расход квоты.
+                    {isEn ? (
+                      <>
+                        {l5OpenCodeRows.length} active 3-judge runs (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) with estimated pay-as-you-go API equivalent (<code>opencode.db</code> rates, in / cache / out per 1M: <code>muse-ember-1.1</code> $0.07/$0.002/$0.35, <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>gpt-6-luna</code> $0.10/$0.01/$0.50, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>kimi-k3.2-flash</code> $0.30/$0.006/$1.20, <code>terra</code> $1/$0.05/$5, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10; reasoning billed at output rate). Under OpenCode Go subscription this measures quota burn.
+                      </>
+                    ) : (
+                      <>
+                        {l5OpenCodeRows.length} активных 3-судейских прогонов (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) с расчётным pay-as-you-go API-эквивалентом (тарифы <code>opencode.db</code>, in / cache / out за 1M: <code>muse-ember-1.1</code> $0.07/$0.002/$0.35, <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>gpt-6-luna</code> $0.10/$0.01/$0.50, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>kimi-k3.2-flash</code> $0.30/$0.006/$1.20, <code>terra</code> $1/$0.05/$5, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10; включая reasoning по цене output). В подписке OpenCode Go это отражает расход квоты.
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="ev-scroll-x">
                   <table className="ev-table">
                     <thead>
                       <tr>
-                        <th>Тир / Схема</th>
-                        <th>Модель @ Флоу</th>
+                        <th>{isEn ? 'Tier / Scheme' : 'Тир / Схема'}</th>
+                        <th>{isEn ? 'Model @ Flow' : 'Модель @ Флоу'}</th>
                         <th style={{ textAlign: 'right' }}>3J (Out / Flow)</th>
                         <th style={{ textAlign: 'center' }}>Ess</th>
-                        <th style={{ textAlign: 'center' }}>Риски (crit)</th>
-                        <th style={{ textAlign: 'right' }}>Время</th>
+                        <th style={{ textAlign: 'center' }}>{isEn ? 'Risks (crit)' : 'Риски (crit)'}</th>
+                        <th style={{ textAlign: 'right' }}>{isEn ? 'Time' : 'Время'}</th>
                         <th style={{ textAlign: 'right' }}>Total / Unc (Cache%)</th>
-                        <th style={{ textAlign: 'right' }}>API экв.</th>
+                        <th style={{ textAlign: 'right' }}>{isEn ? 'API eq.' : 'API экв.'}</th>
                         <th style={{ textAlign: 'right' }}>W / R</th>
                       </tr>
                     </thead>
@@ -1190,58 +1527,183 @@ export function EvalDashboardClient({
                 <div className="ev-grid-2" style={{ gap: 10 }}>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-success)', marginBottom: 4 }}>
-                      DeepSeek v4.1 Flash (rev 1214): цена/качество
+                      {isEn
+                        ? 'DeepSeek v4.1 Flash (rev 1214): price/quality'
+                        : 'DeepSeek v4.1 Flash (rev 1214): цена/качество'}
                     </div>
-                    <div>
-                      L4 <code>max@bal</code>: <strong>{dsL4Max?.cons.toFixed(1)}</strong> (3/3 Ess, 0 crit, <strong>{fmtCost(dsL4Max?.costApi)}</strong>) — уровень Helium r2 ({heL4r2?.cons.toFixed(1)}, {fmtCost(heL4r2?.costApi)}) и v2.1 ({fmtCost(heL4v21?.costApi)}), дешевле в <strong>~15–22×</strong>.
-                    </div>
-                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      L5 <code>max@bal</code>: <strong>{dsL5Bal?.cons.toFixed(1)}</strong> за <strong>{fmtCost(dsL5Bal?.costApi)}</strong> — паритет с Codex <code>sol-terra@v2.4</code> ({cdxV24L5?.cons.toFixed(1)}, {fmtCost(cdxV24L5?.costApi)}, ~9×). <code>free → balanced@2.4</code> дал {dsL3Bal && dsL3Free ? fmtSigned(dsL3Bal.cons - dsL3Free.cons, 1) : '+6.8'} на L3 и {dsL5Bal && dsL5Free ? fmtSigned(dsL5Bal.cons - dsL5Free.cons, 1) : '+6.4'} на L5.
-                    </div>
+                    {isEn ? (
+                      <>
+                        <div>
+                          L4 <code>max@bal</code>: <strong>{dsL4Max?.cons.toFixed(1)}</strong> (3/3 Ess, 0 crit, <strong>{fmtCost(dsL4Max?.costApi)}</strong>) — matches Helium r2 ({heL4r2?.cons.toFixed(1)}, {fmtCost(heL4r2?.costApi)}) and v2.1 ({fmtCost(heL4v21?.costApi)}) at <strong>~15–22×</strong> lower cost.
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 <code>max@bal</code>: <strong>{dsL5Bal?.cons.toFixed(1)}</strong> for <strong>{fmtCost(dsL5Bal?.costApi)}</strong> — parity with Codex <code>sol-terra@v2.4</code> ({cdxV24L5?.cons.toFixed(1)}, {fmtCost(cdxV24L5?.costApi)}, ~9×). <code>free → balanced@2.4</code> gained {dsL3Bal && dsL3Free ? fmtSigned(dsL3Bal.cons - dsL3Free.cons, 1) : '+6.8'} on L3 and {dsL5Bal && dsL5Free ? fmtSigned(dsL5Bal.cons - dsL5Free.cons, 1) : '+6.4'} on L5.
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          L4 <code>max@bal</code>: <strong>{dsL4Max?.cons.toFixed(1)}</strong> (3/3 Ess, 0 crit, <strong>{fmtCost(dsL4Max?.costApi)}</strong>) — уровень Helium r2 ({heL4r2?.cons.toFixed(1)}, {fmtCost(heL4r2?.costApi)}) и v2.1 ({fmtCost(heL4v21?.costApi)}), дешевле в <strong>~15–22×</strong>.
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 <code>max@bal</code>: <strong>{dsL5Bal?.cons.toFixed(1)}</strong> за <strong>{fmtCost(dsL5Bal?.costApi)}</strong> — паритет с Codex <code>sol-terra@v2.4</code> ({cdxV24L5?.cons.toFixed(1)}, {fmtCost(cdxV24L5?.costApi)}, ~9×). <code>free → balanced@2.4</code> дал {dsL3Bal && dsL3Free ? fmtSigned(dsL3Bal.cons - dsL3Free.cons, 1) : '+6.8'} на L3 и {dsL5Bal && dsL5Free ? fmtSigned(dsL5Bal.cons - dsL5Free.cons, 1) : '+6.4'} на L5.
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
-                      Kimi K3.2 Flash (max): минимум рисков, но тяжёлый расход
+                      {isEn
+                        ? 'Kimi K3.2 Flash (max): fewest critical risks, heavy footprint'
+                        : 'Kimi K3.2 Flash (max): минимум crit-рисков, но тяжёлый расход'}
                     </div>
-                    <div>
-                      L5 <code>bal@2.4</code>: <strong>{kimiL5Bal?.cons.toFixed(1)}</strong> (#3 на L5, #2 среди <code>balanced</code>, <strong>{kimiL5Bal?.audit?.trig}/{kimiL5Bal?.audit?.total}</strong> рисков, <strong>{kimiL5Bal?.audit?.crit} crit</strong>, 0 ремонтов, <code>YNN</code>), <code>free@1.0</code>: <strong>{kimiL5Free?.cons.toFixed(1)}</strong> ({kimiL5Free?.audit?.trig}/{kimiL5Free?.audit?.total}, {kimiL5Free?.audit?.crit} crit, +5.5 к DeepSeek free), L4: <strong>{kimiL4Bal?.cons.toFixed(1)}</strong> (bal) / <strong>{kimiL4Free?.cons.toFixed(1)}</strong> (free, <code>YNY</code>).
-                    </div>
-                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      API экв.: <strong>{fmtCost(kimiL5Bal?.costApi)}</strong> (L5 bal, {fmtDur(kimiL5Bal?.dur)}, {fmtK(kimiL5Bal?.tot)}) / <strong>{fmtCost(kimiL5Free?.costApi)}*</strong> (L5 free, {fmtDur(kimiL5Free?.dur)}, {fmtK(kimiL5Free?.tot)} по 42/46 ходам) и <strong>{fmtCost(kimiL4Bal?.costApi)}–{fmtCost(kimiL4Free?.costApi)}</strong> на L4 (в <code>bal</code> −52% total и −34% времени). <code>free → balanced@2.4</code> на L5 дал +1.6 п. и crit 3 → 1.
-                    </div>
+                    {isEn ? (
+                      <>
+                        <div>
+                          L5 <code>bal@2.4</code>: <strong>{kimiL5Bal?.cons.toFixed(1)}</strong> (#3 on L5, #2 among <code>balanced</code>, <strong>{kimiL5Bal?.audit?.trig}/{kimiL5Bal?.audit?.total}</strong> risks, <strong>{kimiL5Bal?.audit?.crit} crit</strong>, 0 repairs, <code>YNN</code>), <code>free@1.0</code>: <strong>{kimiL5Free?.cons.toFixed(1)}</strong> ({kimiL5Free?.audit?.trig}/{kimiL5Free?.audit?.total}, {kimiL5Free?.audit?.crit} crit, +5.5 vs DeepSeek free), L4: <strong>{kimiL4Bal?.cons.toFixed(1)}</strong> (bal) / <strong>{kimiL4Free?.cons.toFixed(1)}</strong> (free, <code>YNY</code>).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          API eq.: <strong>{fmtCost(kimiL5Bal?.costApi)}</strong> (L5 bal, {fmtDur(kimiL5Bal?.dur)}, {fmtK(kimiL5Bal?.tot)}) / <strong>{fmtCost(kimiL5Free?.costApi)}*</strong> (L5 free, {fmtDur(kimiL5Free?.dur)}, {fmtK(kimiL5Free?.tot)} across 42/46 turns) and <strong>{fmtCost(kimiL4Bal?.costApi)}–{fmtCost(kimiL4Free?.costApi)}</strong> on L4 (<code>bal</code> cut −52% total and −34% time). <code>free → balanced@2.4</code> on L5 gave +1.6 pts and crit 3 → 1.
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          L5 <code>bal@2.4</code>: <strong>{kimiL5Bal?.cons.toFixed(1)}</strong> (#3 на L5, #2 среди <code>balanced</code>, <strong>{kimiL5Bal?.audit?.trig}/{kimiL5Bal?.audit?.total}</strong> рисков, <strong>{kimiL5Bal?.audit?.crit} crit</strong>, 0 ремонтов, <code>YNN</code>), <code>free@1.0</code>: <strong>{kimiL5Free?.cons.toFixed(1)}</strong> ({kimiL5Free?.audit?.trig}/{kimiL5Free?.audit?.total}, {kimiL5Free?.audit?.crit} crit, +5.5 к DeepSeek free), L4: <strong>{kimiL4Bal?.cons.toFixed(1)}</strong> (bal) / <strong>{kimiL4Free?.cons.toFixed(1)}</strong> (free, <code>YNY</code>).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          API экв.: <strong>{fmtCost(kimiL5Bal?.costApi)}</strong> (L5 bal, {fmtDur(kimiL5Bal?.dur)}, {fmtK(kimiL5Bal?.tot)}) / <strong>{fmtCost(kimiL5Free?.costApi)}*</strong> (L5 free, {fmtDur(kimiL5Free?.dur)}, {fmtK(kimiL5Free?.tot)} по 42/46 ходам) и <strong>{fmtCost(kimiL4Bal?.costApi)}–{fmtCost(kimiL4Free?.costApi)}</strong> на L4 (в <code>bal</code> −52% total и −34% времени). <code>free → balanced@2.4</code> на L5 дал +1.6 п. и crit 3 → 1.
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
-                      Muse Ember 1.1 (max): рекорд скорости и цены ($0.90 за 4/4)
+                      {isEn
+                        ? 'Muse Ember 1.1 (max): speed & cost record ($0.90 for 4/4)'
+                        : 'Muse Ember 1.1 (max): рекорд скорости и цены ($0.90 за 4/4)'}
                     </div>
-                    <div>
-                      4/4 (8/8 PASS) быстрее всех моделей на L4 ({fmtDur(museL4Free?.dur)}–{fmtDur(museL4Bal?.dur)}) и L5 (<strong>{fmtDur(museL5Bal?.dur)}</strong> / {fmtDur(museL5Free?.dur)} — быстрее Helium {fmtDur(heBalL5?.dur)}). L4: <strong>{museL4Free?.cons.toFixed(1)}</strong> (<code>free</code>, 8/26, 0 crit, {fmtCost(museL4Free?.costApi)}) / <strong>{museL4Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, 16/26, 2 crit, {fmtCost(museL4Bal?.costApi)}).
-                    </div>
-                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      L5: <strong>{museL5Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, {museL5Bal?.audit?.trig}/{museL5Bal?.audit?.total}, {museL5Bal?.audit?.crit} crit, <strong>{fmtCost(museL5Bal?.costApi)}</strong>) / <strong>{museL5Free?.cons.toFixed(1)}</strong> (<code>free@1.0</code>, {museL5Free?.audit?.trig}/{museL5Free?.audit?.total}, {museL5Free?.audit?.crit} crit, {fmtCost(museL5Free?.costApi)}, 0 HITL). В L5 <code>free → bal@2.4</code>: +4.0 п., crit 4 → 2, −39% total-токенов; обходит Hy4.1 по рискам, скорости, цене и L5 <code>free</code> (при 77.3 vs 78.8 на L5 <code>bal</code>), но уступает DeepSeek/Kimi по глубине рисков.
-                    </div>
+                    {isEn ? (
+                      <>
+                        <div>
+                          4/4 (8/8 PASS), fastest model on L4 ({fmtDur(museL4Free?.dur)}–{fmtDur(museL4Bal?.dur)}) and L5 <code>bal</code> (<strong>{fmtDur(museL5Bal?.dur)}</strong> — faster than Helium bal {fmtDur(heBalL5?.dur)}; <code>free</code> {fmtDur(museL5Free?.dur)} vs Helium free 45.8m). L4: <strong>{museL4Free?.cons.toFixed(1)}</strong> (<code>free</code>, 8/26, 0 crit, {fmtCost(museL4Free?.costApi)}) / <strong>{museL4Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, 16/26, 2 crit, {fmtCost(museL4Bal?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5: <strong>{museL5Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, {museL5Bal?.audit?.trig}/{museL5Bal?.audit?.total}, {museL5Bal?.audit?.crit} crit, <strong>{fmtCost(museL5Bal?.costApi)}</strong>) / <strong>{museL5Free?.cons.toFixed(1)}</strong> (<code>free@1.0</code>, {museL5Free?.audit?.trig}/{museL5Free?.audit?.total}, {museL5Free?.audit?.crit} crit, {fmtCost(museL5Free?.costApi)}, 0 HITL). L5 <code>free → bal@2.4</code>: +4.0 pts, crit 4 → 2, −39% total tokens; beats Hy4.1 on risks, speed, cost, and L5 <code>free</code> (77.3 vs 78.8 on L5 <code>bal</code>), while trailing DeepSeek/Kimi on risk depth.
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          4/4 (8/8 PASS) быстрее всех моделей на L4 ({fmtDur(museL4Free?.dur)}–{fmtDur(museL4Bal?.dur)}) и L5 <code>bal</code> (<strong>{fmtDur(museL5Bal?.dur)}</strong> — быстрее Helium bal {fmtDur(heBalL5?.dur)}; <code>free</code> {fmtDur(museL5Free?.dur)} vs Helium free 45.8м). L4: <strong>{museL4Free?.cons.toFixed(1)}</strong> (<code>free</code>, 8/26, 0 crit, {fmtCost(museL4Free?.costApi)}) / <strong>{museL4Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, 16/26, 2 crit, {fmtCost(museL4Bal?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5: <strong>{museL5Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, {museL5Bal?.audit?.trig}/{museL5Bal?.audit?.total}, {museL5Bal?.audit?.crit} crit, <strong>{fmtCost(museL5Bal?.costApi)}</strong>) / <strong>{museL5Free?.cons.toFixed(1)}</strong> (<code>free@1.0</code>, {museL5Free?.audit?.trig}/{museL5Free?.audit?.total}, {museL5Free?.audit?.crit} crit, {fmtCost(museL5Free?.costApi)}, 0 HITL). В L5 <code>free → bal@2.4</code>: +4.0 п., crit 4 → 2, −39% total-токенов; обходит Hy4.1 по рискам, скорости, цене и L5 <code>free</code> (при 77.3 vs 78.8 на L5 <code>bal</code>), но уступает DeepSeek/Kimi по глубине рисков.
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-error)', marginBottom: 4 }}>
-                      Hy4.1 Flash (high): ультранизкая цена, слабый риск-профиль
+                      {isEn
+                        ? 'Hy4.1 Flash (high): ultra-low cost, weak risk profile'
+                        : 'Hy4.1 Flash (high): ультранизкая цена, слабый риск-профиль'}
                     </div>
-                    <div>
-                      L4: <strong>76.8–77.8</strong> ({fmtCost(0.14)}–{fmtCost(0.2)}), L5 <code>bal</code>: <strong>{hyL5Bal?.cons.toFixed(1)}</strong> ({fmtCost(hyL5Bal?.costApi)}), но лишь <strong>1/3 Ess</strong>, 15–17 рисков и <strong>5 critical</strong> на L5 (CRYPTO-01/02, SSRF-02, CONC-03, PLAN-01).
+                    {isEn ? (
+                      <>
+                        <div>
+                          L4: <strong>76.8–77.8</strong> ({fmtCost(0.14)}–{fmtCost(0.2)}), L5 <code>bal</code>: <strong>{hyL5Bal?.cons.toFixed(1)}</strong> ({fmtCost(hyL5Bal?.costApi)}), yet only <strong>1/3 Ess</strong>, 15–17 risks, and <strong>5 critical</strong> on L5 (CRYPTO-01/02, SSRF-02, CONC-03, PLAN-01).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          The paired <strong>L5 <code>sdlc-free</code> run failed</strong> (0/8 checks, 127.0m, 71.12M total / 2.07M unc, <strong>$0.48</strong> wasted) on a 300s <code>conflict-resolver</code> timeout in <code>events.ts</code> — fixed systemically in <code>dd-flow-cli</code>.
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          L4: <strong>76.8–77.8</strong> ({fmtCost(0.14)}–{fmtCost(0.2)}), L5 <code>bal</code>: <strong>{hyL5Bal?.cons.toFixed(1)}</strong> ({fmtCost(hyL5Bal?.costApi)}), но лишь <strong>1/3 Ess</strong>, 15–17 рисков и <strong>5 critical</strong> на L5 (CRYPTO-01/02, SSRF-02, CONC-03, PLAN-01).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          Парный прогон <strong>L5 <code>sdlc-free</code> упал</strong> (0/8 чеков, 127.0м, 71.12M total / 2.07M unc, <strong>$0.48</strong> потрачено впустую) из-за 300s таймаута <code>conflict-resolver</code> на <code>events.ts</code> — резолвер системно исправлен в <code>dd-flow-cli</code>.
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
+                      {isEn
+                        ? 'gpt-6.1-terra (xhigh): #1 single-model bal L4 v2.1, L5 HITL loop'
+                        : 'gpt-6.1-terra (xhigh): #1 single-model bal L4 v2.1, HITL-петля L5'}
                     </div>
-                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      Парный прогон <strong>L5 <code>sdlc-free</code> упал</strong> (0/8 чеков, 127.0м, 71.12M total / 2.07M unc, <strong>$0.48</strong> потрачено впустую) из-за 300s таймаута <code>conflict-resolver</code> на <code>events.ts</code> — резолвер системно исправлен в <code>dd-flow-cli</code>.
+                    {isEn ? (
+                      <>
+                        <div>
+                          L4 <code>bal@2.4</code>: <strong>{terraL4Bal?.cons.toFixed(1)}</strong> (<code>YYY</code>, 10/26, 0 crit, {fmtDur(terraL4Bal?.dur)}, <strong>{fmtCost(terraL4Bal?.costApi)}</strong> — #1 single-model balanced on L4 v2.1, ahead of Helium r2 87.9 and DeepSeek max 87.5); L4 <code>free</code>: <strong>{terraL4Free?.cons.toFixed(1)}</strong> (<code>YYY</code>, 11/26, 1 crit, {fmtDur(terraL4Free?.dur)}, {fmtCost(terraL4Free?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 <code>free</code>: <strong>{terraL5Free?.cons.toFixed(1)}</strong> (<code>YNY</code>, 12/24, 2 crit, {fmtDur(terraL5Free?.dur)}, <strong>{fmtK(terraL5Free?.tot)}</strong> — lowest L5 token volume, {fmtCost(terraL5Free?.costApi)}). Paired <strong>L5 <code>balanced@2.4</code> failed</strong> at <code>0015-plan</code> (15.4m, 23.15M tok, $4.05, 8 HITL rounds in AC-5 lease/fencing loop).
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          L4 <code>bal@2.4</code>: <strong>{terraL4Bal?.cons.toFixed(1)}</strong> (<code>YYY</code>, 10/26, 0 crit, {fmtDur(terraL4Bal?.dur)}, <strong>{fmtCost(terraL4Bal?.costApi)}</strong> — #1 single-model balanced на L4 v2.1, выше Helium r2 87.9 и DeepSeek max 87.5); L4 <code>free</code>: <strong>{terraL4Free?.cons.toFixed(1)}</strong> (<code>YYY</code>, 11/26, 1 crit, {fmtDur(terraL4Free?.dur)}, {fmtCost(terraL4Free?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 <code>free</code>: <strong>{terraL5Free?.cons.toFixed(1)}</strong> (<code>YNY</code>, 12/24, 2 crit, {fmtDur(terraL5Free?.dur)}, <strong>{fmtK(terraL5Free?.tot)}</strong> — минимум токенов на L5, {fmtCost(terraL5Free?.costApi)}). Парный <strong>L5 <code>balanced@2.4</code> упал</strong> на <code>0015-plan</code> (15.4м, 23.15M tok, $4.05, 8 HITL-раундов по петле AC-5 lease/fencing).
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--ev-success)', marginBottom: 4 }}>
+                      {isEn
+                        ? 'gpt-6-luna (max): 4/4 PASS for ≈$2.24, slow on L5'
+                        : 'gpt-6-luna (max): 4/4 PASS за ≈$2.24, но медленно на L5'}
                     </div>
+                    {isEn ? (
+                      <>
+                        <div>
+                          4/4 (8/8 PASS, true <code>max</code> after removing <code>dd-harness</code> clamp): L4 <code>bal@2.4</code> <strong>{lunaL4Bal?.cons.toFixed(1)}</strong> (<code>YYY</code>, 9/26, 0 crit, 0 repairs, {fmtDur(lunaL4Bal?.dur)}, <strong>{fmtCost(lunaL4Bal?.costApi)}</strong>) / L4 <code>free</code> <strong>{lunaL4Free?.cons.toFixed(1)}</strong> (<code>YNY</code>, 13/26, 1 crit, {fmtDur(lunaL4Free?.dur)}, {fmtCost(lunaL4Free?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 <code>free</code>: <strong>{lunaL5Free?.cons.toFixed(1)}</strong> (<code>YNN</code>, 16/24, 2 crit, {fmtDur(lunaL5Free?.dur)}, {fmtCost(lunaL5Free?.costApi)}*) / L5 <code>bal@2.4</code>: <strong>{lunaL5Bal?.cons.toFixed(1)}</strong> (<code>YNN</code>, 14/24, 4 crit, {fmtDur(lunaL5Bal?.dur)}, {fmtCost(lunaL5Bal?.costApi)}*). Beats Hy4.1, Muse Ember, and Terra free on L5 3J at sub-$1/run API eq., yet ~2.3h per L5 run.
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          4/4 (8/8 PASS, честный <code>max</code> после снятия clamp в <code>dd-harness</code>): L4 <code>bal@2.4</code> <strong>{lunaL4Bal?.cons.toFixed(1)}</strong> (<code>YYY</code>, 9/26, 0 crit, 0 ремонтов, {fmtDur(lunaL4Bal?.dur)}, <strong>{fmtCost(lunaL4Bal?.costApi)}</strong>) / L4 <code>free</code> <strong>{lunaL4Free?.cons.toFixed(1)}</strong> (<code>YNY</code>, 13/26, 1 crit, {fmtDur(lunaL4Free?.dur)}, {fmtCost(lunaL4Free?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 <code>free</code>: <strong>{lunaL5Free?.cons.toFixed(1)}</strong> (<code>YNN</code>, 16/24, 2 crit, {fmtDur(lunaL5Free?.dur)}, {fmtCost(lunaL5Free?.costApi)}*) / L5 <code>bal@2.4</code>: <strong>{lunaL5Bal?.cons.toFixed(1)}</strong> (<code>YNN</code>, 14/24, 4 crit, {fmtDur(lunaL5Bal?.dur)}, {fmtCost(lunaL5Bal?.costApi)}*). Выше Hy4.1, Muse Ember и Terra free по 3J на L5 дешевле $1/прогон, но ~2.3ч на прогон L5.
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2, gridColumn: '1 / -1' }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
-                      База L5 и эффект balanced@2.4
+                      {isEn ? 'L5 baseline & balanced@2.4 impact' : 'База L5 и эффект balanced@2.4'}
                     </div>
-                    <div>
-                      <code>codex-sol-terra</code> вырос с архивного <strong>{cdxV23L5?.cons.toFixed(1)}</strong> (<code>v2.3</code> FAIL, оверинжиниринг) до <strong>{cdxV24L5?.cons.toFixed(1)}</strong> (<code>v2.4</code>, 8/8 PASS, 9/24 рисков, {fmtCost(cdxV24L5?.costApi)}).
-                    </div>
-                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      Лидер L5 по качеству — <code>Helium XHigh</code>: <strong>84.4</strong> (free) / <strong>{heBalL5?.cons.toFixed(1)}</strong> (<code>bal@2.3</code>, {fmtDur(heBalL5?.dur)}, {fmtCost(heBalL5?.costApi)}), а по скорости и цене L5 теперь лидирует <code>Muse Ember 1.1</code> ({fmtDur(museL5Bal?.dur)} / <strong>{fmtCost(museL5Bal?.costApi)}</strong> в <code>bal@2.4</code>).
-                    </div>
+                    {isEn ? (
+                      <>
+                        <div>
+                          <code>codex-sol-terra</code> jumped from archived <strong>{cdxV23L5?.cons.toFixed(1)}</strong> (<code>v2.3</code> FAIL, over-engineering) to <strong>{cdxV24L5?.cons.toFixed(1)}</strong> (<code>v2.4</code>, 8/8 PASS, 9/24 risks, {fmtCost(cdxV24L5?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          L5 quality leader is <code>Helium XHigh</code>: <strong>84.4</strong> (free) / <strong>{heBalL5?.cons.toFixed(1)}</strong> (<code>bal@2.3</code>, {fmtDur(heBalL5?.dur)}, {fmtCost(heBalL5?.costApi)}), while <code>Muse Ember 1.1</code> leads L5 speed and cost ({fmtDur(museL5Bal?.dur)} / <strong>{fmtCost(museL5Bal?.costApi)}</strong> in <code>bal@2.4</code>).
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <code>codex-sol-terra</code> вырос с архивного <strong>{cdxV23L5?.cons.toFixed(1)}</strong> (<code>v2.3</code> FAIL, оверинжиниринг) до <strong>{cdxV24L5?.cons.toFixed(1)}</strong> (<code>v2.4</code>, 8/8 PASS, 9/24 рисков, {fmtCost(cdxV24L5?.costApi)}).
+                        </div>
+                        <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                          Лидер L5 по качеству — <code>Helium XHigh</code>: <strong>84.4</strong> (free) / <strong>{heBalL5?.cons.toFixed(1)}</strong> (<code>bal@2.3</code>, {fmtDur(heBalL5?.dur)}, {fmtCost(heBalL5?.costApi)}), а по скорости и цене L5 теперь лидирует <code>Muse Ember 1.1</code> ({fmtDur(museL5Bal?.dur)} / <strong>{fmtCost(museL5Bal?.costApi)}</strong> в <code>bal@2.4</code>).
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </section>
@@ -1252,51 +1714,101 @@ export function EvalDashboardClient({
           <section className="ev-grid-2">
             <div className="ev-card ev-stack">
               <h2 style={{ fontSize: 15.5 }}>
-                Главное за зиму: волна Terra и <Term id="sdlc-balanced">Balanced v2</Term>
+                {isEn ? (
+                  <>Winter highlights: Terra wave &amp; <Term id="sdlc-balanced">Balanced v2</Term></>
+                ) : (
+                  <>Главное за зиму: волна Terra и <Term id="sdlc-balanced">Balanced v2</Term></>
+                )}
               </h2>
               <div className="ev-grid-2" style={{ gap: 10 }}>
                 <div className="ev-card ev-card-sm">
                   <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
-                    Balanced v2: прорыв Terra (7/8 → 8/8)
+                    {isEn ? 'Balanced v2: Terra breakthrough (7/8 → 8/8)' : 'Balanced v2: прорыв Terra (7/8 → 8/8)'}
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    После правок планирования <code>terra-only@balanced</code> выросла до{' '}
-                    <strong>89.6 от Claude / 93.1 в 3J</strong> (0 ремонтов) на L4 и взяла <strong>89.1 (#1)</strong> на L3;{' '}
-                    <code>sol-terra@balanced</code> держит <strong>89.8 / 93.1</strong> за <strong>14 работ</strong> и вдвое быстрее.
+                    {isEn ? (
+                      <>
+                        After planning fixes, <code>terra-only@balanced</code> climbed to{' '}
+                        <strong>89.6 Claude / 93.1 3J</strong> (0 repairs) on L4 and took <strong>89.1 (#1 in direct L3)</strong>;{' '}
+                        <code>sol-terra@balanced</code> holds <strong>89.8 / 93.1</strong> in <strong>14 works</strong> at twice the speed.
+                      </>
+                    ) : (
+                      <>
+                        После правок планирования <code>terra-only@balanced</code> выросла до{' '}
+                        <strong>89.6 от Claude / 93.1 в 3J</strong> (0 ремонтов) на L4 и взяла <strong>89.1 (#1 в direct L3)</strong>;{' '}
+                        <code>sol-terra@balanced</code> держит <strong>89.8 / 93.1</strong> за <strong>14 работ</strong> и вдвое быстрее.
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
                   <div style={{ fontWeight: 700, color: 'var(--ev-success)', marginBottom: 4 }}>
-                    Agy + sdlc-balanced = 0 ремонтов
+                    {isEn ? 'Agy + sdlc-balanced = 0 repairs' : 'Agy + sdlc-balanced = 0 ремонтов'}
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    <code>agy-hydrogen-only</code> набрала <strong>90.9</strong> на L2 и <strong>89.8</strong> на L4,
-                    уложилась в 10–14 работ и сработала быстрее среднего L4 Codex (~14%).
-                  </div>
-                </div>
-                <div className="ev-card ev-card-sm">
-                  <div style={{ fontWeight: 700, marginBottom: 4 }}>Astra 6.2 против Astra 6.3</div>
-                  <div style={{ fontSize: 12.5 }}>
-                    В <Term id="sdlc-free">sdlc-free</Term> баллы почти одинаковые (94.4 и 94.1 в 3J), но{' '}
-                    <code>6.3 high</code> тратит на <strong>31.6%</strong> меньше uncached-токенов (670k) и в deep
-                    проходит быстрее на 33 минуты.
-                  </div>
-                </div>
-                <div className="ev-card ev-card-sm" style={{ gridColumn: '1 / -1' }}>
-                  <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
-                    Волны risk-audit: v1 (L2/L3), v2.1 (L4 3D + 3+3 + r2), L5 и OpenCode Go
-                  </div>
-                  <div style={{ fontSize: 12.5 }}>
-                    <code>sota-v23</code> взял <strong>91.1 3J</strong> в <code>risk-audit:v2</code> (<strong>5/25</strong> рисков, <strong>0 crit</strong>). В 3D-матрице <Term id="helium">Helium XHigh</Term> обошёл <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), а в повторе <code>r2</code> подтвердил преимущество на L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) и L4 (87.9 vs 85.8). На новом <Term id="l5">L5</Term> (webhooks/outbox) <Term id="kimi-k32-flash">Kimi K3.2 Flash max</Term> закрыла 4/4 (8/8 PASS): L5 <code>bal@2.4</code> <strong>82.3</strong> (#3 на L5 / #2 среди <code>balanced</code>, 9/24, 1 crit, 0 ремонтов, 209.5м / ≈$5.45) и <code>free@1.0</code> <strong>80.7</strong> (12/24, 3 crit, 156.4м / ≈$4.41*; L4: 85.3–86.8), <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) дал <strong>81.6</strong> (≈$1.08 — паритет с <code>codex-sol-terra@v2.4</code> за ≈$9.89), а на L4 <strong>87.5</strong> (3/3 Ess, ≈$0.38). <Term id="muse-ember-11">Muse Ember 1.1 max</Term> закрыла 4/4 (8/8 PASS) быстрее и дешевле всех (15.1–36.9м, ≈$0.90 суммарно; L4 <code>free</code> 85.9 / <code>bal</code> 80.6, L5 <code>bal</code> 77.3 за 29.0м / $0.26, L5 <code>free</code> 73.3 за 36.9м / $0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> стоит $0.14–$0.35 (дороже Muse Ember на тех же ячейках), но оставляет 1–5 critical и упал на L5 <code>free</code> (фикс <code>conflict-resolver</code> внесён в <code>dd-flow-cli</code>).
+                    {isEn ? (
+                      <>
+                        <code>agy-hydrogen-only</code> scored <strong>90.9</strong> on L2 and <strong>89.8</strong> on L4, finished in 10–14 works, and ran ~14% faster than the average Codex L4.
+                      </>
+                    ) : (
+                      <>
+                        <code>agy-hydrogen-only</code> набрала <strong>90.9</strong> на L2 и <strong>89.8</strong> на L4,
+                        уложилась в 10–14 работ и сработала быстрее среднего L4 Codex (~14%).
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>
-                    Где ещё остались шероховатости
+                    {isEn ? 'Astra 6.2 vs Astra 6.3' : 'Astra 6.2 против Astra 6.3'}
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    Единственный 7/8 на L4 — таймаут Vitest (5426ms) в <code>sol-terra@free</code>. А в{' '}
-                    <code>luna-only@balanced v2</code> ремонты упали с 5 до 1 (85.5 Claude), но слабая модель нарушила non-goal с <code>409</code>.
+                    {isEn ? (
+                      <>
+                        On <Term id="sdlc-free">sdlc-free</Term> scores are virtually tied (94.4 vs 94.1 3J), yet <code>6.3 high</code> spends <strong>31.6%</strong> fewer uncached tokens (670k) and runs 33 minutes faster on deep.
+                      </>
+                    ) : (
+                      <>
+                        В <Term id="sdlc-free">sdlc-free</Term> баллы почти одинаковые (94.4 и 94.1 в 3J), но{' '}
+                        <code>6.3 high</code> тратит на <strong>31.6%</strong> меньше uncached-токенов (670k) и в deep
+                        проходит быстрее на 33 минуты.
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="ev-card ev-card-sm" style={{ gridColumn: '1 / -1' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--ev-warning)', marginBottom: 4 }}>
+                    {isEn
+                      ? 'risk-audit waves: v1 (L2/L3), v2.1 (L4 3D + 3+3 + r2), L5 & OpenCode Go'
+                      : 'Волны risk-audit: v1 (L2/L3), v2.1 (L4 3D + 3+3 + r2), L5 и OpenCode Go'}
+                  </div>
+                  <div style={{ fontSize: 12.5 }}>
+                    {isEn ? (
+                      <>
+                        <code>sota-v23</code> scored <strong>91.1 3J</strong> under <code>risk-audit:v2</code> (<strong>5/25</strong> risks, <strong>0 crit</strong>). In the 3D matrix <Term id="helium">Helium XHigh</Term> beat <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), and in <code>r2</code> repeats confirmed its lead on L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) and L4 (87.9 vs 85.8). On L4 v2.1, <Term id="gpt-61-terra">Terra 6.1 xhigh</Term> <code>bal@2.4</code> hit <strong>88.0 3J</strong> (<code>YYY</code>, 0 crit, $1.19 — #1 single-model balanced), yet hit an 8-round HITL loop on L5 <code>bal@2.4</code> (<code>free</code>: 78.1, 12.36M tok — min L5 volume, $1.78). <Term id="gpt-6-luna">Luna 6 max</Term> passed 4/4 (≈$2.24 total; L4 84.1/80.0, L5 79.8/79.2 <code>YNN</code> at ~139m). On <Term id="l5">L5</Term> (webhooks/outbox), <Term id="kimi-k32-flash">Kimi K3.2 Flash max</Term> closed 4/4 (8/8 PASS): L5 <code>bal@2.4</code> <strong>82.3</strong> (#3 on L5 / #2 among <code>balanced</code>, 9/24, 1 crit, 0 repairs, 209.5m / ≈$5.45) and <code>free@1.0</code> <strong>80.7</strong> (12/24, 3 crit, 156.4m / ≈$4.41*; L4: 85.3–86.8); <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) scored <strong>81.6</strong> (≈$1.08 — parity with <code>codex-sol-terra@v2.4</code> at ≈$9.89) and <strong>87.5</strong> on L4 (3/3 Ess, ≈$0.38). <Term id="muse-ember-11">Muse Ember 1.1 max</Term> closed 4/4 (8/8 PASS) faster and cheaper than all peers (15.1–36.9m, ≈$0.90 total; L4 <code>free</code> 85.9 / <code>bal</code> 80.6, L5 <code>bal</code> 77.3 in 29.0m / $0.26, L5 <code>free</code> 73.3 in 36.9m / $0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> costs $0.14–$0.35 (above Muse Ember on identical cells), leaves 1–5 critical risks, and failed L5 <code>free</code> (fixed in <code>dd-flow-cli</code>).
+                      </>
+                    ) : (
+                      <>
+                        <code>sota-v23</code> взял <strong>91.1 3J</strong> в <code>risk-audit:v2</code> (<strong>5/25</strong> рисков, <strong>0 crit</strong>). В 3D-матрице <Term id="helium">Helium XHigh</Term> обошёл <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), а в повторе <code>r2</code> подтвердил преимущество на L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) и L4 (87.9 vs 85.8). На L4 v2.1 <Term id="gpt-61-terra">Terra 6.1 xhigh</Term> <code>bal@2.4</code> взяла <strong>88.0 3J</strong> (<code>YYY</code>, 0 crit, $1.19 — #1 single-model balanced), но на L5 <code>bal@2.4</code> ушла в 8-раундовую HITL-петлю (<code>free</code>: 78.1, 12.36M tok — мин. объём L5, $1.78). <Term id="gpt-6-luna">Luna 6 max</Term> закрыла 4/4 (≈$2.24 суммарно; L4 84.1/80.0, L5 79.8/79.2 <code>YNN</code> за ~139м). На новом <Term id="l5">L5</Term> (webhooks/outbox) <Term id="kimi-k32-flash">Kimi K3.2 Flash max</Term> закрыла 4/4 (8/8 PASS): L5 <code>bal@2.4</code> <strong>82.3</strong> (#3 на L5 / #2 среди <code>balanced</code>, 9/24, 1 crit, 0 ремонтов, 209.5м / ≈$5.45) и <code>free@1.0</code> <strong>80.7</strong> (12/24, 3 crit, 156.4м / ≈$4.41*; L4: 85.3–86.8), <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) дал <strong>81.6</strong> (≈$1.08 — паритет с <code>codex-sol-terra@v2.4</code> за ≈$9.89), а на L4 <strong>87.5</strong> (3/3 Ess, ≈$0.38). <Term id="muse-ember-11">Muse Ember 1.1 max</Term> закрыла 4/4 (8/8 PASS) быстрее и дешевле всех (15.1–36.9м, ≈$0.90 суммарно; L4 <code>free</code> 85.9 / <code>bal</code> 80.6, L5 <code>bal</code> 77.3 за 29.0м / $0.26, L5 <code>free</code> 73.3 за 36.9м / $0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> стоит $0.14–$0.35 (дороже Muse Ember на тех же ячейках), но оставляет 1–5 critical и упал на L5 <code>free</code> (фикс <code>conflict-resolver</code> внесён в <code>dd-flow-cli</code>).
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="ev-card ev-card-sm">
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>
+                    {isEn ? 'Remaining rough edges' : 'Где ещё остались шероховатости'}
+                  </div>
+                  <div style={{ fontSize: 12.5 }}>
+                    {isEn ? (
+                      <>
+                        The only active 7/8 on L4 was a Vitest timeout (5426ms) in <code>sol-terra@free</code>. In <code>luna-only@balanced v2</code> repairs dropped from 5 to 1 (85.5 Claude), yet the smaller model broke the <code>409</code> non-goal.
+                      </>
+                    ) : (
+                      <>
+                        Единственный активный 7/8 на L4 — таймаут Vitest (5426ms) в <code>sol-terra@free</code>. А в{' '}
+                        <code>luna-only@balanced v2</code> ремонты упали с 5 до 1 (85.5 Claude), но слабая модель нарушила non-goal с <code>409</code>.
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1305,10 +1817,16 @@ export function EvalDashboardClient({
             <div className="ev-card ev-stack">
               <div>
                 <h2 style={{ fontSize: 15.5 }}>
-                  Разброс оценок <Term id="whisker">Min–Max Whisker</Term>
+                  {isEn ? (
+                    <>Score spread <Term id="whisker">Min–Max Whisker</Term></>
+                  ) : (
+                    <>Разброс оценок <Term id="whisker">Min–Max Whisker</Term></>
+                  )}
                 </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Наведите (на телефоне — нажмите) на любую строку для точных оценок.
+                  {isEn
+                    ? 'Hover (tap on mobile) any row for exact judge scores.'
+                    : 'Наведите (на телефоне — нажмите) на любую строку для точных оценок.'}
                 </p>
               </div>
               {rows.length > 0 && (
@@ -1341,7 +1859,7 @@ export function EvalDashboardClient({
                             <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
                               <rect x={0} y={cy - 12} width={w} height={24} fill="transparent" />
                               <text x={ml - 8} y={cy + 4} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
-                                [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                                [{r.ctier}] {r.l}{r.arch ? (isEn ? ' [Arch]' : ' [Арх]') : ''}
                               </text>
                               {vals.length > 1 && (
                                 <line
@@ -1386,7 +1904,15 @@ export function EvalDashboardClient({
         <div className="ev-stack">
           {flowsTriptychSrc && (
             <div className="ev-hero-visual">
-              <img src={flowsTriptychSrc} alt="Сравнение графов sdlc-deep, sdlc-free и sdlc-balanced" className="ev-hero-img" />
+              <img
+                src={flowsTriptychSrc}
+                alt={
+                  isEn
+                    ? 'Comparison of sdlc-deep, sdlc-free, and sdlc-balanced DAGs'
+                    : 'Сравнение графов sdlc-deep, sdlc-free и sdlc-balanced'
+                }
+                className="ev-hero-img"
+              />
             </div>
           )}
 
@@ -1395,11 +1921,20 @@ export function EvalDashboardClient({
             <div className="ev-between">
               <div>
                 <h2 style={{ fontSize: 15.5 }}>
-                  1. Время по стадиям (<code>specify</code> / <code>plan</code> / <code>plan-review</code> /{' '}
-                  <code>code</code>)
+                  {isEn ? (
+                    <>
+                      1. Time by stage (<code>specify</code> / <code>plan</code> / <code>plan-review</code> / <code>code</code>)
+                    </>
+                  ) : (
+                    <>
+                      1. Время по стадиям (<code>specify</code> / <code>plan</code> / <code>plan-review</code> / <code>code</code>)
+                    </>
+                  )}
                 </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Суммарное время воркеров на каждой стадии в минутах (на параллельных волнах сумма сегментов больше wall-clock времени у метки справа).
+                  {isEn
+                    ? 'Cumulative worker minutes per stage (on parallel waves, stacked segments exceed the wall-clock label on the right).'
+                    : 'Суммарное время воркеров на каждой стадии в минутах (на параллельных волнах сумма сегментов больше wall-clock времени у метки справа).'}
                 </p>
               </div>
               <div className="ev-row" style={{ fontSize: 11.5 }}>
@@ -1429,7 +1964,7 @@ export function EvalDashboardClient({
                     {Array.from({ length: Math.floor(maxM / 30) + 1 }, (_, i) => i * 30).map((t) => (
                       <g key={t}>
                         <line x1={sx(t)} y1={mt} x2={sx(t)} y2={h - 22} stroke="var(--ev-border)" strokeDasharray="3,3" />
-                        <text x={sx(t)} y={h - 6} textAnchor="middle" fill="var(--ev-muted)" fontSize="11">{t}м</text>
+                        <text x={sx(t)} y={h - 6} textAnchor="middle" fill="var(--ev-muted)" fontSize="11">{t}{minUnit}</text>
                       </g>
                     ))}
                     {list.map((r, i) => {
@@ -1445,15 +1980,15 @@ export function EvalDashboardClient({
                         : [[r.dur / 60, 'var(--ev-muted)']]
                       const lines = r.sd
                         ? [
-                            `Всего: ${fmtDur(r.dur)} (${r.mpw} мин/work)`,
-                            `Specify ${(r.sd.specify / 60).toFixed(1)}м · Plan ${(r.sd.plan / 60).toFixed(1)}м`,
-                            `Review ${(r.sd.planReview / 60).toFixed(1)}м · Code ${(r.sd.code / 60).toFixed(1)}м`,
+                            `${isEn ? 'Total' : 'Всего'}: ${fmtDur(r.dur)} (${r.mpw} ${isEn ? 'min/work' : 'мин/work'})`,
+                            `Specify ${(r.sd.specify / 60).toFixed(1)}${minUnit} · Plan ${(r.sd.plan / 60).toFixed(1)}${minUnit}`,
+                            `Review ${(r.sd.planReview / 60).toFixed(1)}${minUnit} · Code ${(r.sd.code / 60).toFixed(1)}${minUnit}`,
                           ]
-                        : [`Всего: ${fmtDur(r.dur)} (${r.w} works)`]
+                        : [`${isEn ? 'Total' : 'Всего'}: ${fmtDur(r.dur)} (${r.w} works)`]
                       return (
                         <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, lines)}>
                           <text x={ml - 8} y={y + 13} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
-                            [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                            [{r.ctier}] {r.l}{r.arch ? (isEn ? ' [Arch]' : ' [Арх]') : ''}
                           </text>
                           {segs.map(([m, col], si) => {
                             const bw = Math.max(1.5, sw(m as number))
@@ -1476,7 +2011,11 @@ export function EvalDashboardClient({
             <section className="ev-card ev-stack">
               <div>
                 <h2 style={{ fontSize: 15.5 }}>
-                  2. Нормализованные токены (<Term id="uncached-input">Uncached</Term> / Output / <Term id="cache-hit">Cache</Term>)
+                  {isEn ? (
+                    <>2. Normalized tokens (<Term id="uncached-input">Uncached</Term> / Output / <Term id="cache-hit">Cache</Term>)</>
+                  ) : (
+                    <>2. Нормализованные токены (<Term id="uncached-input">Uncached</Term> / Output / <Term id="cache-hit">Cache</Term>)</>
+                  )}
                 </h2>
               </div>
               <div className="ev-row" style={{ fontSize: 11.5 }}>
@@ -1490,8 +2029,8 @@ export function EvalDashboardClient({
                     ['uncached', 'Uncached In (K)'],
                     ['output', 'Output (K)'],
                     ['cachePct', 'Cache Hit (%)'],
-                    ['efficiency', 'Балл / 1M Unc'],
-                  ] as const
+                    ['efficiency', isEn ? 'Score / 1M Unc' : 'Балл / 1M Unc'],
+                  ] as Array<[EvalTokMode, string]>
                 ).map(([m, lbl]) => (
                   <button
                     key={m}
@@ -1513,7 +2052,13 @@ export function EvalDashboardClient({
                     return isNum(r.unc) && r.unc > 0 && isNum(sc) ? sc / (r.unc / 1e6) : null
                   }
                   const list = rows.filter((r) => isNum(valFn(r))).sort((a, b) => (valFn(b) ?? 0) - (valFn(a) ?? 0))
-                  if (!list.length) return <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>Нет замеров токенов в выборке.</div>
+                  if (!list.length) {
+                    return (
+                      <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
+                        {isEn ? 'No token measurements in this slice.' : 'Нет замеров токенов в выборке.'}
+                      </div>
+                    )
+                  }
                   const maxV = (tokMode === 'cachePct' ? 100 : Math.ceil(Math.max(...list.map((r) => valFn(r) ?? 0)) * 1.12)) || 1
                   const w = 610
                   const h = list.length * 26 + 24
@@ -1529,7 +2074,7 @@ export function EvalDashboardClient({
                         return (
                           <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
                             <text x={ml - 8} y={y + 12} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
-                              [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                              [{r.ctier}] {r.l}{r.arch ? (isEn ? ' [Arch]' : ' [Арх]') : ''}
                             </text>
                             <rect
                               x={ml}
@@ -1555,7 +2100,7 @@ export function EvalDashboardClient({
             <section className="ev-card ev-stack">
               <div>
                 <h2 style={{ fontSize: 15.5 }}>
-                  3. Оркестрация (<Term id="works">Works</Term> / <Term id="repairs">Repairs</Term>)
+                  3. {isEn ? 'Orchestration' : 'Оркестрация'} (<Term id="works">Works</Term> / <Term id="repairs">Repairs</Term>)
                 </h2>
               </div>
               <div className="ev-scroll-x">
@@ -1576,11 +2121,11 @@ export function EvalDashboardClient({
                         return (
                           <g key={r.k} className="ev-svg-hover" {...makeTipHandlers(`[${r.ctier}] ${r.l}`, rowTipLines(r))}>
                             <text x={ml - 8} y={y + 12} textAnchor="end" fill="var(--ev-fg)" fontSize="11">
-                              [{r.ctier}] {r.l}{r.arch ? ' [Арх]' : ''}
+                              [{r.ctier}] {r.l}{r.arch ? (isEn ? ' [Arch]' : ' [Арх]') : ''}
                             </text>
                             <rect x={ml} y={y} width={Math.max(4, sw(r.w))} height={15} rx={3} fill={col} opacity={0.88} />
                             <text x={ml + Math.max(4, sw(r.w)) + 6} y={y + 12} fill="var(--ev-fg)" fontSize="11">
-                              {r.w}w · {r.rep}r ({r.mpw}м/w)
+                              {r.w}w · {r.rep}r ({r.mpw}{minUnit}/w)
                             </text>
                           </g>
                         )
@@ -1596,19 +2141,25 @@ export function EvalDashboardClient({
           <section className="ev-card ev-stack">
             <div className="ev-between">
               <div>
-                <h2 style={{ fontSize: 15.5 }}>4. <Term id="pareto">График Парето</Term>: Качество vs Затраты</h2>
+                <h2 style={{ fontSize: 15.5 }}>
+                  4. <Term id="pareto">{isEn ? 'Pareto Chart' : 'График Парето'}</Term>: {isEn ? 'Quality vs Cost/Time' : 'Качество vs Затраты'}
+                </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Квадраты = <code>sdlc-deep</code>, ромбы = <code>sdlc-balanced</code>, круги = <code>sdlc-free</code>. Чем левее и выше — тем эффективнее.
+                  {isEn ? (
+                    <>Squares = <code>sdlc-deep</code>, diamonds = <code>sdlc-balanced</code>, circles = <code>sdlc-free</code>. Higher and further left is better.</>
+                  ) : (
+                    <>Квадраты = <code>sdlc-deep</code>, ромбы = <code>sdlc-balanced</code>, круги = <code>sdlc-free</code>. Чем левее и выше — тем эффективнее.</>
+                  )}
                 </p>
               </div>
               <div className="ev-row">
                 {(
                   [
-                    ['dur', 'Время (м)'],
+                    ['dur', isEn ? 'Time (m)' : 'Время (м)'],
                     ['uncached', 'Uncached In (M)'],
                     ['output', 'Output (K)'],
-                    ['works', 'Works (шт)'],
-                  ] as const
+                    ['works', isEn ? 'Works (cnt)' : 'Works (шт)'],
+                  ] as Array<[EvalParetoX, string]>
                 ).map(([m, lbl]) => (
                   <button
                     key={m}
@@ -1626,7 +2177,13 @@ export function EvalDashboardClient({
                 const xFn = (r: EvalRunRow): number | null =>
                   px === 'dur' ? r.dur / 60 : px === 'uncached' ? (isNum(r.unc) ? r.unc / 1e6 : null) : px === 'output' ? (isNum(r.out) ? r.out / 1000 : null) : r.w
                 const pts = rows.filter((r) => isNum(xFn(r)) && isNum(getScore(r)))
-                if (!pts.length) return <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>Нет точек для выбранной оси.</div>
+                if (!pts.length) {
+                  return (
+                    <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
+                      {isEn ? 'No data points for the selected axis.' : 'Нет точек для выбранной оси.'}
+                    </div>
+                  )
+                }
                 const maxX = Math.max(...pts.map((r) => xFn(r) ?? 0)) * 1.12 || 1
                 const minY = Math.min(58, Math.floor(Math.min(...pts.map((r) => getScore(r) ?? 80)) / 5) * 5)
                 const w = 860
@@ -1691,7 +2248,9 @@ export function EvalDashboardClient({
                       )
                     })}
                     <text x={w - mr} y={mt + 12} textAnchor="end" fill="var(--ev-muted)" fontSize="11">
-                      ■ deep · ◆ balanced · ● free · Синий = Codex · Зелёный = Agy · Оранжевый = OpenCode · Контрастный контур = risk-audit
+                      {isEn
+                        ? '■ deep · ◆ balanced · ● free · Blue = Codex · Green = Agy · Orange = OpenCode · Dark stroke = risk-audit'
+                        : '■ deep · ◆ balanced · ● free · Синий = Codex · Зелёный = Agy · Оранжевый = OpenCode · Контрастный контур = risk-audit'}
                     </text>
                   </svg>
                 )
@@ -1707,21 +2266,26 @@ export function EvalDashboardClient({
           <section className="ev-card ev-stack">
             <div className="ev-between">
               <div>
-                <h2 style={{ fontSize: 15.5 }}>1. Тепловая карта 20 критериев качества (Specify · Plan · Code)</h2>
+                <h2 style={{ fontSize: 15.5 }}>
+                  {isEn
+                    ? '1. Heatmap of 20 quality criteria (Specify · Plan · Code)'
+                    : '1. Тепловая карта 20 критериев качества (Specify · Plan · Code)'}
+                </h2>
                 <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                  Доступна для {rows.filter((r) => r.rb).length} из {rows.length} отфильтрованных ячеек.
-                  {schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 && ' В сводных группах усреднены direct и линейки risk-audit (v1/v2/v2.1).'}
+                  {isEn
+                    ? `Available for ${rows.filter((r) => r.rb).length} of ${rows.length} filtered cells.${schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 ? ' Group columns average direct and risk-audit schemes (v1/v2/v2.1).' : ''}`
+                    : `Доступна для ${rows.filter((r) => r.rb).length} из ${rows.length} отфильтрованных ячеек.${schemeFilter === 'all' && auditTotalCount > 0 && directCount > 0 ? ' В сводных группах усреднены direct и линейки risk-audit (v1/v2/v2.1).' : ''}`}
                 </p>
               </div>
               <div className="ev-row">
                 {(
                   [
-                    ['cells', 'По ячейкам'],
-                    ['ctier', 'По L2–L5'],
-                    ['vendor', 'По упряжкам'],
+                    ['cells', isEn ? 'By cell' : 'По ячейкам'],
+                    ['ctier', isEn ? 'By L2–L5' : 'По L2–L5'],
+                    ['vendor', isEn ? 'By harness' : 'По упряжкам'],
                     ['flow', 'Deep/Free/Bal'],
-                    ['profile', 'По моделям'],
-                  ] as const
+                    ['profile', isEn ? 'By model' : 'По моделям'],
+                  ] as Array<[EvalAspectGroup, string]>
                 ).map(([k, lbl]) => (
                   <button
                     key={k}
@@ -1737,7 +2301,13 @@ export function EvalDashboardClient({
             <div className="ev-scroll-x">
               {(() => {
                 const rich = rows.filter((r) => r.rb)
-                if (!rich.length) return <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>Нет детальной рубрики для выбранных ячеек.</div>
+                if (!rich.length) {
+                  return (
+                    <div style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
+                      {isEn ? 'No detailed rubric available for the selected cells.' : 'Нет детальной рубрики для выбранных ячеек.'}
+                    </div>
+                  )
+                }
                 let cols: Array<{ key: string; name: string; full: string; vals: Record<string, number | null> }> = []
                 if (agroup === 'cells') {
                   cols = [...rich]
@@ -1786,33 +2356,36 @@ export function EvalDashboardClient({
                   <table className="ev-table">
                     <thead>
                       <tr>
-                        <th>Стадия · Критерий</th>
+                        <th>{isEn ? 'Stage · Criterion' : 'Стадия · Критерий'}</th>
                         {cols.map((c) => (
                           <th key={c.key} style={{ textAlign: 'center' }}>{c.name}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {EVAL_DATA.rubricMeta.map((m) => (
-                        <tr key={m.id}>
-                          <td style={{ whiteSpace: 'nowrap' }}>
-                            <span style={{ color: 'var(--ev-muted)' }}>{m.st}</span> · <strong>{m.label}</strong>
-                          </td>
-                          {cols.map((c) => {
-                            const v = c.vals[m.id]
-                            return (
-                              <td key={c.key} style={{ textAlign: 'center' }}>
-                                <span
-                                  className={`ev-badge ev-tabular ${clsOf(v)}`}
-                                  {...makeTipHandlers(c.full, [`${m.st} · ${m.label}: ${isNum(v) ? v.toFixed(2) : 'n/a'} / 10`])}
-                                >
-                                  {isNum(v) ? v.toFixed(1) : '—'}
-                                </span>
-                              </td>
-                            )
-                          })}
-                        </tr>
-                      ))}
+                      {EVAL_DATA.rubricMeta.map((m) => {
+                        const lbl = getRubricLabel(m.id, m.label, locale)
+                        return (
+                          <tr key={m.id}>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <span style={{ color: 'var(--ev-muted)' }}>{m.st}</span> · <strong>{lbl}</strong>
+                            </td>
+                            {cols.map((c) => {
+                              const v = c.vals[m.id]
+                              return (
+                                <td key={c.key} style={{ textAlign: 'center' }}>
+                                  <span
+                                    className={`ev-badge ev-tabular ${clsOf(v)}`}
+                                    {...makeTipHandlers(c.full, [`${m.st} · ${lbl}: ${isNum(v) ? v.toFixed(2) : 'n/a'} / 10`])}
+                                  >
+                                    {isNum(v) ? v.toFixed(1) : '—'}
+                                  </span>
+                                </td>
+                              )
+                            })}
+                          </tr>
+                        )
+                      })}
                     </tbody>
                   </table>
                 )
@@ -1824,16 +2397,20 @@ export function EvalDashboardClient({
           <section className="ev-card ev-stack">
             <div>
               <h2 style={{ fontSize: 15.5 }}>
-                2. Доменные ловушки: <Term id="40p01">40P01</Term>, <code>?next=</code>, 390px и <Term id="mbb-v3">MBB</Term> / <Term id="yagni">YAGNI</Term>
+                {isEn ? (
+                  <>2. Domain traps: <Term id="40p01">40P01</Term>, <code>?next=</code>, 390px &amp; <Term id="mbb-v3">MBB</Term> / <Term id="yagni">YAGNI</Term></>
+                ) : (
+                  <>2. Доменные ловушки: <Term id="40p01">40P01</Term>, <code>?next=</code>, 390px и <Term id="mbb-v3">MBB</Term> / <Term id="yagni">YAGNI</Term></>
+                )}
               </h2>
             </div>
             <div className="ev-scroll-x">
               <table className="ev-table">
                 <thead>
                   <tr>
-                    <th>Уровень · Профиль @ Флоу</th>
+                    <th>{isEn ? 'Tier · Profile @ Flow' : 'Уровень · Профиль @ Флоу'}</th>
                     {EVAL_DATA.domainLabels.map((d) => (
-                      <th key={d.id} style={{ textAlign: 'center' }}>{d.label}</th>
+                      <th key={d.id} style={{ textAlign: 'center' }}>{getDomainLabel(d.id, d.label, locale)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1847,12 +2424,15 @@ export function EvalDashboardClient({
                         </td>
                         {EVAL_DATA.domainLabels.map((d) => {
                           const n = r.tg?.[d.id] ?? 0
+                          const dLbl = getDomainLabel(d.id, d.label, locale)
                           const cls = n === 0 ? 'ev-soft-success' : n <= 2 ? 'ev-soft-primary' : n <= 5 ? 'ev-soft-warning' : 'ev-soft-error'
                           return (
                             <td key={d.id} style={{ textAlign: 'center' }}>
                               <span
                                 className={`ev-badge ev-tabular ${cls}`}
-                                {...makeTipHandlers(`[${r.ctier}] ${r.l}`, [`${d.label}: ${n} упоминаний в замечаниях`])}
+                                {...makeTipHandlers(`[${r.ctier}] ${r.l}`, [
+                                  isEn ? `${dLbl}: ${n} mentions in findings` : `${dLbl}: ${n} упоминаний в замечаниях`,
+                                ])}
                               >
                                 {n}
                               </span>
@@ -1869,38 +2449,51 @@ export function EvalDashboardClient({
           {/* Side-by-side comparison */}
           <section className="ev-card ev-stack">
             <div>
-              <h2 style={{ fontSize: 15.5 }}>3. Сравнение 2–3 выбранных ячеек рядом</h2>
+              <h2 style={{ fontSize: 15.5 }}>
+                {isEn ? '3. Side-by-side comparison of 2–3 selected cells' : '3. Сравнение 2–3 выбранных ячеек рядом'}
+              </h2>
               <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                Чекбоксы выбираются в таблице лидерборда во вкладке 1.
+                {isEn
+                  ? 'Pick checkboxes in the leaderboard table on tab 1. The selection stays in the URL so you can share it.'
+                  : 'Чекбоксы выбираются в таблице лидерборда во вкладке 1. Выбор сохраняется в URL для пересылки.'}
               </p>
             </div>
             {(() => {
               const sel = compareKeys
                 .map((k) => EVAL_DATA.canonical.find((r) => r.k === k))
                 .filter((x): x is EvalRunRow => Boolean(x))
+              if (sel.length === 0) {
+                return (
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.5, color: 'var(--ev-muted)' }}>
+                    {isEn
+                      ? 'No cells selected for comparison. Check 2–3 boxes in the leaderboard table on tab 1.'
+                      : 'Ячейки для сравнения не выбраны. Отметьте 2–3 чекбокса в таблице лидерборда во вкладке 1.'}
+                  </div>
+                )
+              }
               const colors = ['var(--ev-chart-1)', 'var(--ev-chart-3)', 'var(--ev-chart-4)']
               return (
                 <div className="ev-scroll-x">
                   <table className="ev-table">
                     <thead>
                       <tr>
-                        <th>Метрика</th>
+                        <th>{isEn ? 'Metric' : 'Метрика'}</th>
                         {sel.map((r, i) => (
                           <th key={r.k} style={{ color: colors[i] }}>[{r.ctier}] {r.l}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      <tr><td>Кейс / Уровень</td>{sel.map((r) => <td key={r.k}>{r.ctier} ({r.caseId})</td>)}</tr>
-                      <tr><td>Схема судейства</td>{sel.map((r) => <td key={r.k}><code>{r.scheme}</code>{r.flowVer ? ` · v${r.flowVer}` : ''}</td>)}</tr>
+                      <tr><td>{isEn ? 'Case / Tier' : 'Кейс / Уровень'}</td>{sel.map((r) => <td key={r.k}>{r.ctier} ({r.caseId})</td>)}</tr>
+                      <tr><td>{isEn ? 'Judging scheme' : 'Схема судейства'}</td>{sel.map((r) => <td key={r.k}><code>{r.scheme}</code>{r.flowVer ? ` · v${r.flowVer}` : ''}</td>)}</tr>
                       <tr><td>Risk Audit</td>{sel.map((r) => <td key={r.k}>{r.audit ? `${shortScheme(r.scheme)}: ${r.audit.trig}/${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s, disp ${r.audit.disputes})` : '—'}</td>)}</tr>
-                      <tr><td>Балл (текущий судья)</td>{sel.map((r) => <td key={r.k} className="ev-tabular" style={{ fontWeight: 700 }}>{getScore(r)?.toFixed(1) ?? r.c}</td>)}</tr>
+                      <tr><td>{isEn ? 'Score (active judge)' : 'Балл (текущий судья)'}</td>{sel.map((r) => <td key={r.k} className="ev-tabular" style={{ fontWeight: 700 }}>{getScore(r)?.toFixed(1) ?? r.c}</td>)}</tr>
                       <tr><td>Claude / Codex / Agy</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{isNum(r.g) && isNum(r.a) ? `${r.c} / ${r.g} / ${r.a}` : `${r.c} (1J)`}</td>)}</tr>
-                      <tr><td>Чеки</td>{sel.map((r) => <td key={r.k}>{fmtChk(r)}</td>)}</tr>
-                      <tr><td>Время</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtDur(r.dur)}</td>)}</tr>
+                      <tr><td>{isEn ? 'Checks' : 'Чеки'}</td>{sel.map((r) => <td key={r.k}>{fmtChk(r)}</td>)}</tr>
+                      <tr><td>{isEn ? 'Time' : 'Время'}</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtDur(r.dur)}</td>)}</tr>
                       <tr><td>Uncached Input</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.unc)}{r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && isNum(r.unc) ? '*' : ''}</td>)}</tr>
                       <tr><td>Output (Cache%)</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtK(r.out)}{r.um !== 'official' && !/^measured-(\d+)\/\1$/.test(r.um) && isNum(r.out) ? '*' : ''} ({isNum(r.chp) ? `${r.chp}%` : 'n/a'})</td>)}</tr>
-                      <tr><td>API экв. ($)</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtCost(r.costApi)}</td>)}</tr>
+                      <tr><td>{isEn ? 'API eq. ($)' : 'API экв. ($)'}</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{fmtCost(r.costApi)}</td>)}</tr>
                       <tr><td>Works / Repairs</td>{sel.map((r) => <td key={r.k} className="ev-tabular">{r.w} / {r.rep}</td>)}</tr>
                     </tbody>
                   </table>
@@ -1915,21 +2508,23 @@ export function EvalDashboardClient({
       {tab === 'cards' && (
         <div className="ev-stack">
           <div className="ev-card ev-card-sm ev-between" style={{ alignItems: 'center' }}>
-            <strong style={{ fontSize: 13 }}>Подробные карточки ({sortedRows.length} ячеек)</strong>
+            <strong style={{ fontSize: 13 }}>
+              {isEn ? `Detailed cards (${sortedRows.length} cells)` : `Подробные карточки (${sortedRows.length} ячеек)`}
+            </strong>
             <div className="ev-row">
               <button
                 type="button"
                 className="ev-pill ev-pill-compact"
                 onClick={() => setOpenCards(Object.fromEntries(sortedRows.map((r) => [r.k, true])))}
               >
-                Развернуть все
+                {isEn ? 'Expand all' : 'Развернуть все'}
               </button>
               <button
                 type="button"
                 className="ev-pill ev-pill-compact"
                 onClick={() => setOpenCards({})}
               >
-                Свернуть все
+                {isEn ? 'Collapse all' : 'Свернуть все'}
               </button>
             </div>
           </div>
@@ -1950,7 +2545,7 @@ export function EvalDashboardClient({
                   <span className={`ev-badge ${tierBadgeCls(r.ctier)}`}>
                     {r.ctier}
                   </span>
-                  {r.arch && <span className="ev-badge ev-soft-error">Архив</span>}
+                  {r.arch && <span className="ev-badge ev-soft-error">{isEn ? 'Arch' : 'Архив'}</span>}
                   {isAuditScheme(r.scheme) && (
                     <span className={`ev-badge ${schemeBadgeCls(r.scheme)}`}>
                       {shortScheme(r.scheme)}{r.audit ? ` · ${r.audit.trig}/${r.audit.total}` : ''}
@@ -1970,7 +2565,7 @@ export function EvalDashboardClient({
                 </div>
               </summary>
               <div className="ev-stack" style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--ev-border)', fontSize: 12.5 }}>
-                <p style={{ margin: 0 }}>{r.note}</p>
+                <p style={{ margin: 0 }}>{getRunNote(r, locale)}</p>
                 <div className="ev-grid-4">
                   <div className="ev-card ev-card-sm">
                     <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Claude</div>
@@ -1978,23 +2573,23 @@ export function EvalDashboardClient({
                   </div>
                   <div className="ev-card ev-card-sm">
                     <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Codex</div>
-                    <strong>{isNum(r.g) ? `${r.g} (${r.gO}/${r.gF})` : '1J кейс'}</strong>
+                    <strong>{isNum(r.g) ? `${r.g} (${r.gO}/${r.gF})` : isEn ? '1J case' : '1J кейс'}</strong>
                   </div>
                   <div className="ev-card ev-card-sm">
                     <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Agy</div>
-                    <strong>{isNum(r.a) ? `${r.a} (${r.aO}/${r.aF})` : '1J кейс'}</strong>
+                    <strong>{isNum(r.a) ? `${r.a} (${r.aO}/${r.aF})` : isEn ? '1J case' : '1J кейс'}</strong>
                   </div>
                   <div className="ev-card ev-card-sm">
-                    <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>Оркестрация</div>
+                    <div style={{ color: 'var(--ev-muted)', fontSize: 11 }}>{isEn ? 'Orchestration' : 'Оркестрация'}</div>
                     <strong>{r.w}w · {r.rep}r · Cache {isNum(r.chp) ? `${r.chp}%` : 'n/a'}</strong>
                   </div>
                 </div>
                 {r.audit && (
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12 }}>
-                    <strong>Risk Audit ({shortScheme(r.scheme)}):</strong> {r.audit.trig}/{r.audit.total} triggered ({r.audit.crit} critical / {r.audit.mat} material / {r.audit.strong} strong), диспутов судей: {r.audit.disputes}
+                    <strong>Risk Audit ({shortScheme(r.scheme)}):</strong> {r.audit.trig}/{r.audit.total} triggered ({r.audit.crit} critical / {r.audit.mat} material / {r.audit.strong} strong), {isEn ? 'judge disputes:' : 'диспутов судей:'} {r.audit.disputes}
                     {r.audit.ids.length > 0 && (
                       <div style={{ marginTop: 4, color: 'var(--ev-muted)' }}>
-                        Риски: {r.audit.ids.map((id) => <code key={id} style={{ marginRight: 5 }}>{id}</code>)}
+                        {isEn ? 'Risks:' : 'Риски:'} {r.audit.ids.map((id) => <code key={id} style={{ marginRight: 5 }}>{id}</code>)}
                       </div>
                     )}
                   </div>
@@ -2004,19 +2599,23 @@ export function EvalDashboardClient({
           ))}
 
           <section className="ev-card ev-stack">
-            <h2 style={{ fontSize: 15.5 }}>Лестница сложности L2 → L3 → L4 → L5 (по нейтральному Claude)</h2>
+            <h2 style={{ fontSize: 15.5 }}>
+              {isEn
+                ? 'Complexity ladder L2 → L3 → L4 → L5 (neutral Claude)'
+                : 'Лестница сложности L2 → L3 → L4 → L5 (по нейтральному Claude)'}
+            </h2>
             <div className="ev-scroll-x">
               <table className="ev-table">
                 <thead>
                   <tr>
-                    <th>Уровень / Кейс</th>
-                    <th>Модель / Профиль</th>
-                    <th>Флоу</th>
-                    <th>Схема</th>
+                    <th>{isEn ? 'Tier / Case' : 'Уровень / Кейс'}</th>
+                    <th>{isEn ? 'Model / Profile' : 'Модель / Профиль'}</th>
+                    <th>{isEn ? 'Flow' : 'Флоу'}</th>
+                    <th>{isEn ? 'Scheme' : 'Схема'}</th>
                     <th style={{ textAlign: 'right' }}>Claude (O/F)</th>
-                    <th style={{ textAlign: 'right' }}>Чеки</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Checks' : 'Чеки'}</th>
                     <th style={{ textAlign: 'right' }}>W / R</th>
-                    <th style={{ textAlign: 'right' }}>Время</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Time' : 'Время'}</th>
                     <th style={{ textAlign: 'right' }}>Uncached</th>
                   </tr>
                 </thead>
@@ -2042,7 +2641,15 @@ export function EvalDashboardClient({
               </table>
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-              <strong>*</strong> — неполный/partial замер токенов (<code>measured-X/Y</code> с <code>X &lt; Y</code> в ранних <code>direct</code>-прогонах или <code>completeness === &quot;partial&quot;</code> в <code>risk-audit:*</code>). Линейка <code>direct</code> обычно на ~3–5 п. мягче <code>risk-audit:*</code>, сравнивайте строки внутри одной схемы.
+              {isEn ? (
+                <>
+                  <strong>*</strong> — incomplete/partial token usage (<code>measured-X/Y</code> with <code>X &lt; Y</code> on early <code>direct</code> runs, or <code>completeness === &quot;partial&quot;</code> on <code>risk-audit:*</code>). <code>direct</code> typically grades ~3–5 {ptsUnit} softer than <code>risk-audit:*</code>; compare rows within a single scheme.
+                </>
+              ) : (
+                <>
+                  <strong>*</strong> — неполный/partial замер токенов (<code>measured-X/Y</code> с <code>X &lt; Y</code> в ранних <code>direct</code>-прогонах или <code>completeness === &quot;partial&quot;</code> в <code>risk-audit:*</code>). Линейка <code>direct</code> обычно на ~3–5 {ptsUnit} мягче <code>risk-audit:*</code>, сравнивайте строки внутри одной схемы.
+                </>
+              )}
             </div>
           </section>
         </div>

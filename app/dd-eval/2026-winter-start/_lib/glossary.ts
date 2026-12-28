@@ -200,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 85 тройкам — 0.83–0.91).',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 92 тройкам — 0.84–0.92).',
   },
   kendall: {
     id: 'kendall',
@@ -249,7 +249,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Codex (OpenAI CLI)',
     short: 'Упряжка OpenAI для GPT-6 / Astra / Sol / Terra / Luna',
     definition:
-      'CLI OpenAI с поддержкой shared-fork и уровней reasoning effort (low/high/xhigh). Держит кэш на уровне ~94% и пишет компактный output.',
+      'CLI OpenAI с поддержкой shared-fork и уровней reasoning effort (low/high/xhigh/max). Держит кэш на уровне ~94% и пишет компактный output.',
   },
   agy: {
     id: 'agy',
@@ -334,5 +334,19 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     short: 'Итоговый коммит кандидата в git',
     definition:
       'Если стадия reduce не собрала ветки за лимит попыток (как в историческом Wave 5 FAIL), HEAD остаётся на baseCommit, даже когда код сохранился в черновых бандлах.',
+  },
+  'gpt-61-terra': {
+    id: 'gpt-61-terra',
+    term: 'GPT-6.1 Terra (xhigh)',
+    short: 'Средняя рабочая модель Codex ($1/$0.05/$5)',
+    definition:
+      'Модель gpt-6.1-terra в Codex ($1.00 in / $0.05 cache / $5.00 out за 1M). На L4 balanced@2.4 взяла 88.0 3J (YYY, 10/26, 0 crit, $1.19 — #1 single-model balanced на L4 v2.1), на L5 free — 78.1 3J (YNY, 47.0м, 12.36M tok — мин. объём на L5, $1.78). На L5 balanced@2.4 попала в 8-раундовую HITL-петлю по AC-5 lease/fencing ($4.05).',
+  },
+  'gpt-6-luna': {
+    id: 'gpt-6-luna',
+    term: 'GPT-6 Luna (max)',
+    short: 'Ультрабюджетная модель Codex ($0.10/$0.01/$0.50)',
+    definition:
+      'Модель gpt-6-luna в Codex с честным effort max ($0.10 in / $0.01 cache / $0.50 out за 1M, после снятия clamp max→xhigh в dd-harness). Закрыла 4/4 (8/8 PASS, ≈$2.24 суммарно): L4 84.1 bal (YYY, $0.43) / 80.0 free ($0.28), L5 79.8 free ($0.77*) / 79.2 bal ($0.76*) при ~139м на L5.',
   },
 }

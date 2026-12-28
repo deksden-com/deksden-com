@@ -1,14 +1,29 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  getCaseStudyLocalized,
+  getJudgeCountLabel,
+  getWaveLabel,
+} from '../_data/eval-i18n-en'
 import { JUDGE_DATA, type JudgeRunRow, type JudgingScheme } from '../_data/judge-data'
 import { DD_EVAL_WINTER_CONFIG } from '../_lib/config'
+import {
+  parseJudgeUrlState,
+  replaceSearchParams,
+  serializeJudgeUrlState,
+  type EvalFlowFilter,
+  type EvalVendorFilter,
+  type JudgeHSort,
+  type JudgeHmFilter,
+  type JudgeSliceKey,
+  type JudgeTabKey,
+  type RawSearchParams,
+} from '../_lib/url-state'
+import { useEvalLocale } from './EvalLocaleContext'
 import { EvalShell } from './EvalShell'
 import { HoverTooltip, type TooltipState } from './HoverTooltip'
 import { Term } from './Term'
-
-type TabKey = 'calibration' | 'correlations' | 'heatmap' | 'cases'
-type SliceKey = 'canonical16' | 'withHistoricalFails' | 'riskAuditV2' | 'riskAuditV21' | 'riskAuditV1' | 'allRuns'
 
 const isAuditScheme = (s: JudgingScheme) => s !== 'direct'
 const shortScheme = (s: JudgingScheme) => (s === 'direct' ? 'direct' : s.replace('risk-audit:', 'audit '))
@@ -88,20 +103,70 @@ function kendall(xs: number[], ys: number[]) {
   return den ? (c - d) / den : 0
 }
 
-export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string | null }) {
-  const [tab, setTab] = useState<TabKey>('calibration')
-  const [slice, setSlice] = useState<SliceKey>('canonical16')
-  const [vendor, setVendor] = useState<'all' | 'codex' | 'agy' | 'opencode'>('all')
-  const [flow, setFlow] = useState<'all' | 'sdlc-deep' | 'sdlc-free' | 'sdlc-balanced'>('all')
-  const [hmFilter, setHmFilter] = useState<'all' | 'spread'>('all')
-  const [hSort, setHSort] = useState<'l' | 'c' | 'g' | 'a' | 'cons' | 'sp'>('sp')
-  const [hDir, setHDir] = useState<'asc' | 'desc'>('desc')
+export function JudgeDashboardClient({
+  heroImageSrc,
+  initialSearchParams,
+}: {
+  heroImageSrc?: string | null
+  initialSearchParams?: RawSearchParams
+}) {
+  const { locale, isEn } = useEvalLocale()
+  const initialState = useMemo(() => parseJudgeUrlState(initialSearchParams), [initialSearchParams])
+
+  const [tab, setTab] = useState<JudgeTabKey>(initialState.tab)
+  const [slice, setSlice] = useState<JudgeSliceKey>(initialState.slice)
+  const [vendor, setVendor] = useState<EvalVendorFilter>(initialState.vendor)
+  const [flow, setFlow] = useState<EvalFlowFilter>(initialState.flow)
+  const [hmFilter, setHmFilter] = useState<JudgeHmFilter>(initialState.hmFilter)
+  const [hSort, setHSort] = useState<JudgeHSort>(initialState.hSort)
+  const [hDir, setHDir] = useState<'asc' | 'desc'>(initialState.hDir)
   const [showHelp, setShowHelp] = useState(false)
   const [openCases, setOpenCases] = useState<Record<string, boolean>>(() => ({
     [JUDGE_DATA.caseStudies[0]?.id ?? '']: true,
     [JUDGE_DATA.caseStudies[1]?.id ?? '']: true,
   }))
   const [tip, setTip] = useState<TooltipState | null>(null)
+  const skipNextWriteRef = useRef(true)
+
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const sp: RawSearchParams = {}
+      const params = new URLSearchParams(window.location.search)
+      for (const [k, v] of params.entries()) {
+        if (!(k in sp)) sp[k] = v
+      }
+      const next = parseJudgeUrlState(sp)
+      skipNextWriteRef.current = true
+      setTab(next.tab)
+      setSlice(next.slice)
+      setVendor(next.vendor)
+      setFlow(next.flow)
+      setHmFilter(next.hmFilter)
+      setHSort(next.hSort)
+      setHDir(next.hDir)
+    }
+    syncFromLocation()
+    window.addEventListener('popstate', syncFromLocation)
+    return () => window.removeEventListener('popstate', syncFromLocation)
+  }, [])
+
+  useEffect(() => {
+    if (skipNextWriteRef.current) {
+      skipNextWriteRef.current = false
+      return
+    }
+    replaceSearchParams(
+      serializeJudgeUrlState({
+        tab,
+        slice,
+        vendor,
+        flow,
+        hmFilter,
+        hSort,
+        hDir,
+      })
+    )
+  }, [tab, slice, vendor, flow, hmFilter, hSort, hDir])
 
   const runs = useMemo(() => {
     const base =
@@ -172,31 +237,37 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     const fail = JUDGE_DATA.historicalStress
     return [
       {
-        title: 'Claude (нейтральный)',
-        badge: 'Базовая линейка',
+        title: isEn ? 'Claude (neutral)' : 'Claude (нейтральный)',
+        badge: isEn ? 'Baseline scale' : 'Базовая линейка',
         badgeCls: 'ev-soft-success',
         k: 'c' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[0],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[0],
-        desc: 'Не подыгрывает ни одной ветке моделей, держит ровную шкалу и жёстко режет балл, если код не попал в HEAD.',
+        desc: isEn
+          ? 'Shows zero family bias, maintains a steady scale, and penalizes strictly when code never reaches HEAD.'
+          : 'Не подыгрывает ни одной ветке моделей, держит ровную шкалу и жёстко режет балл, если код не попал в HEAD.',
       },
       {
         title: 'Codex (gpt-6.2-sol xhigh)',
-        badge: 'Самый дотошный',
+        badge: isEn ? 'Most meticulous' : 'Самый дотошный',
         badgeCls: 'ev-soft-primary',
         k: 'g' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[1],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[1],
-        desc: 'Находит вдвое больше мелких недочётов, мягче наказывает за падения (меньше Gap) и докидывает +1.9..+3.2 п. своим GPT-моделям.',
+        desc: isEn
+          ? 'Finds twice as many minor defects, penalizes crashes more softly (smaller Gap), and awards +1.9..+3.2 pts to own GPT models.'
+          : 'Находит вдвое больше мелких недочётов, мягче наказывает за падения (меньше Gap) и докидывает +1.9..+3.2 п. своим GPT-моделям.',
       },
       {
         title: 'Agy (gemini-4-neon-xhigh)',
-        badge: 'Макс. Gap PASS–FAIL',
+        badge: isEn ? 'Max PASS–FAIL Gap' : 'Макс. Gap PASS–FAIL',
         badgeCls: 'ev-soft-warning',
         k: 'a' as const,
         defPass: JUDGE_DATA.defBreakdown.canonical16[2],
         defAll: JUDGE_DATA.defBreakdown.withHistoricalFails[2],
-        desc: 'Хорошо отделяет провалы от рабочих решений (32 из 33 совпадений с Claude), но своим Gemini ставит на +2.2 п. больше.',
+        desc: isEn
+          ? 'Cleanly separates failures from working builds (32/33 agreement with Claude), while adding +2.2 pts to its own Gemini models.'
+          : 'Хорошо отделяет провалы от рабочих решений (32 из 33 совпадений с Claude), но своим Gemini ставит на +2.2 п. больше.',
       },
     ].map((item) => {
       const pv = pass.map((r) => r[item.k])
@@ -210,7 +281,12 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
         gap: (mean(pv) - mean(fv)).toFixed(2),
       }
     })
-  }, [all33])
+  }, [all33, isEn])
+
+  const localizedCases = useMemo(
+    () => JUDGE_DATA.caseStudies.map((cs) => getCaseStudyLocalized(cs, locale)),
+    [locale]
+  )
 
   const sortedHeatmap = useMemo(() => {
     const list = runs.filter((r) => hmFilter === 'all' || r.sp >= 7.0)
@@ -233,14 +309,22 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
     slice === 'allRuns' ? (
       <div className="ev-card ev-card-sm ev-between" style={{ background: 'color-mix(in srgb, var(--ev-warning) 9%, transparent)', fontSize: 12, alignItems: 'center', gap: 8 }}>
         <span>
-          <strong>Парадокс Симпсона:</strong> в общем срезе объединены L2–L5, разная доля Agy/Codex/OpenCode, FAIL-кейсы (только в <code>direct</code> и 1 <code>v2</code>), а 4 ячейки <code>4e75d3</code> входят дважды (в <code>v2</code> и в <code>v2.1</code> для калибровки). Сравнивайте схемы раздельно.
+          {isEn ? (
+            <>
+              <strong>Simpson&apos;s paradox:</strong> the combined slice mixes L2–L5, differing Agy/Codex/OpenCode shares, FAIL cases (only in <code>direct</code> and 1 <code>v2</code>), and counts 4 <code>4e75d3</code> cells twice (in both <code>v2</code> and <code>v2.1</code> for calibration). Compare schemes separately.
+            </>
+          ) : (
+            <>
+              <strong>Парадокс Симпсона:</strong> в общем срезе объединены L2–L5, разная доля Agy/Codex/OpenCode, FAIL-кейсы (только в <code>direct</code> и 1 <code>v2</code>), а 4 ячейки <code>4e75d3</code> входят дважды (в <code>v2</code> и в <code>v2.1</code> для калибровки). Сравнивайте схемы раздельно.
+            </>
+          )}
         </span>
         <div className="ev-row" style={{ gap: 5 }}>
           <button type="button" className="ev-pill ev-pill-compact ev-soft-primary" onClick={() => setSlice('riskAuditV21')}>
-            Только v2.1 ({v21Count})
+            {isEn ? `v2.1 only (${v21Count})` : `Только v2.1 (${v21Count})`}
           </button>
           <button type="button" className="ev-pill ev-pill-compact ev-soft-success" onClick={() => setSlice('riskAuditV1')}>
-            Только v1 ({v1Count})
+            {isEn ? `v1 only (${v1Count})` : `Только v1 (${v1Count})`}
           </button>
         </div>
       </div>
@@ -249,11 +333,17 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
   const cellBadge = (v: number) =>
     v >= 93 ? 'ev-soft-success' : v >= 85 ? 'ev-soft-primary' : v >= 72 ? 'ev-soft-warning' : 'ev-soft-error'
 
+  const ptsSuffix = isEn ? 'pts' : 'п.'
+
   return (
     <EvalShell
       activePage="judge"
       heroImageSrc={heroImageSrc}
-      heroImageAlt="Три LLM-судьи оценивают один и тот же код и дифф"
+      heroImageAlt={
+        isEn
+          ? 'Three LLM judges evaluating the same code and diff'
+          : 'Три LLM-судьи оценивают один и тот же код и дифф'
+      }
       showHelp={showHelp}
       onToggleHelp={() => setShowHelp((v) => !v)}
     >
@@ -262,33 +352,63 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
         <div className="ev-row">
           <span className="ev-badge ev-soft-primary">3-Way Judge Meta-Eval</span>
           <span className="ev-badge ev-soft-muted ev-badge-wrap">
-            {JUDGE_DATA.canonical16.length} direct PASS + {JUDGE_DATA.historicalStress.length} FAIL + {v2Count} v2 + {v21Count} v2.1 + {v1Count} v1 = {totalRunsCount} ({totalRunsCount * 3} вердиктов)
+            {JUDGE_DATA.canonical16.length} direct PASS + {JUDGE_DATA.historicalStress.length} FAIL + {v2Count} v2 + {v21Count} v2.1 + {v1Count} v1 = {totalRunsCount} ({totalRunsCount * 3} {isEn ? 'verdicts' : 'вердиктов'})
           </span>
-          <span className="ev-badge ev-soft-success ev-badge-wrap">L2 · L3 · L4 · L5 · {JUDGE_DATA.caseStudies.length} разборов споров</span>
+          <span className="ev-badge ev-soft-success ev-badge-wrap">
+            L2 · L3 · L4 · L5 · {JUDGE_DATA.caseStudies.length} {isEn ? 'dispute case studies' : 'разборов споров'}
+          </span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.28rem, 2.5vw, 1.75rem)', lineHeight: 1.2 }}>
-          Кто и как судил матрицу <Term id="l2">L2</Term>–<Term id="l5">L5</Term>: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
+          {isEn ? (
+            <>
+              Who judged the <Term id="l2">L2</Term>–<Term id="l5">L5</Term> matrix and how: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
+            </>
+          ) : (
+            <>
+              Кто и как судил матрицу <Term id="l2">L2</Term>–<Term id="l5">L5</Term>: Claude vs <Term id="codex">Codex</Term> vs <Term id="agy">Agy</Term>
+            </>
+          )}
         </h1>
         <p style={{ margin: 0, color: 'var(--ev-muted)', maxWidth: 920, fontSize: 13.5 }}>
-          Сравниваю трёх <Term id="judge">LLM-судей</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code> и{' '}
-          <code>agy:gemini-4-neon-xhigh</code>) на базовом срезе <Term id="judging-scheme"><code>direct</code></Term> ({all33.length} L4) и трёх волнах{' '}
-          <Term id="risk-audit">аудита рисков</Term>: <code>v2</code> ({v2Count} L4+L5), <code>v2.1</code> ({v21Count} L4) и <code>v1</code> ({v1Count} L2+L3), включая нейтральный к судьям <Term id="opencode">OpenCode</Term>. Как разделяют{' '}
-          <Term id="discrimination-gap">PASS и FAIL</Term>, сколько накидывают «своим» (<Term id="self-bias">Self-Bias</Term>),
-          как совпадают по <Term id="spearman">рангам</Term> и где спорят с аудитором. Офлайн-версии:{' '}
-          <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgePdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            отчёт PDF
-          </a>{' '}
-          и{' '}
-          <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgesXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
-            таблица XLSX с формулами
-          </a>
-          .
+          {isEn ? (
+            <>
+              Comparing three <Term id="judge">LLM judges</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code>, and{' '}
+              <code>agy:gemini-4-neon-xhigh</code>) across the <Term id="judging-scheme"><code>direct</code></Term> baseline ({all33.length} L4) and three{' '}
+              <Term id="risk-audit">risk-audit</Term> waves: <code>v2</code> ({v2Count} L4+L5), <code>v2.1</code> ({v21Count} L4), and <code>v1</code> ({v1Count} L2+L3), including neutral <Term id="opencode">OpenCode</Term> models. How they separate{' '}
+              <Term id="discrimination-gap">PASS and FAIL</Term>, how much they favor their own family (<Term id="self-bias">Self-Bias</Term>),
+              how closely their <Term id="spearman">rankings</Term> align, and where they dispute the auditor. Offline copies:{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgePdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                PDF report (RU)
+              </a>{' '}
+              and{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgesXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                XLSX workbook with formulas (RU)
+              </a>
+              .
+            </>
+          ) : (
+            <>
+              Сравниваю трёх <Term id="judge">LLM-судей</Term> (<code>claude</code>, <code>codex:gpt-6.2-sol xhigh</code> и{' '}
+              <code>agy:gemini-4-neon-xhigh</code>) на базовом срезе <Term id="judging-scheme"><code>direct</code></Term> ({all33.length} L4) и трёх волнах{' '}
+              <Term id="risk-audit">аудита рисков</Term>: <code>v2</code> ({v2Count} L4+L5), <code>v2.1</code> ({v21Count} L4) и <code>v1</code> ({v1Count} L2+L3), включая нейтральный к судьям <Term id="opencode">OpenCode</Term>. Как разделяют{' '}
+              <Term id="discrimination-gap">PASS и FAIL</Term>, сколько накидывают «своим» (<Term id="self-bias">Self-Bias</Term>),
+              как совпадают по <Term id="spearman">рангам</Term> и где спорят с аудитором. Офлайн-версии:{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgePdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                отчёт PDF
+              </a>{' '}
+              и{' '}
+              <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.judgesXlsx} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
+                таблица XLSX с формулами
+              </a>
+              .
+            </>
+          )}
         </p>
 
         {/* Slice + Vendor + Flow Filters */}
         <div className="ev-card ev-card-sm ev-between" style={{ background: 'var(--ev-bg)', alignItems: 'center' }}>
           <div className="ev-row">
-            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Выборка:</span>
+            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>{isEn ? 'Slice:' : 'Выборка:'}</span>
             <button
               type="button"
               className={`ev-pill ev-pill-compact ${slice === 'canonical16' ? 'active' : ''}`}
@@ -329,12 +449,12 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               className={`ev-pill ev-pill-compact ${slice === 'allRuns' ? 'active' : ''}`}
               onClick={() => setSlice('allRuns')}
             >
-              Все {totalRunsCount} ({totalRunsCount * 3})
+              {isEn ? `All ${totalRunsCount} (${totalRunsCount * 3})` : `Все ${totalRunsCount} (${totalRunsCount * 3})`}
             </button>
           </div>
 
           <div className="ev-row">
-            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Упряжка:</span>
+            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>{isEn ? 'Harness:' : 'Упряжка:'}</span>
             {(['all', 'codex', 'agy', 'opencode'] as const).map((v) => (
               <button
                 key={v}
@@ -342,11 +462,11 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 className={`ev-pill ev-pill-compact ${vendor === v ? 'active' : ''}`}
                 onClick={() => setVendor(v)}
               >
-                {v === 'all' ? 'Все' : v === 'codex' ? 'Codex' : v === 'agy' ? 'Agy' : 'OpenCode'}
+                {v === 'all' ? (isEn ? 'All' : 'Все') : v === 'codex' ? 'Codex' : v === 'agy' ? 'Agy' : 'OpenCode'}
               </button>
             ))}
             <span style={{ color: 'var(--ev-muted)' }}>|</span>
-            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>Флоу:</span>
+            <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--ev-muted)' }}>{isEn ? 'Flow:' : 'Флоу:'}</span>
             {(['all', 'sdlc-deep', 'sdlc-free', 'sdlc-balanced'] as const).map((f) => (
               <button
                 key={f}
@@ -354,7 +474,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 className={`ev-pill ev-pill-compact ${flow === f ? 'active' : ''}`}
                 onClick={() => setFlow(f)}
               >
-                {f === 'all' ? 'Все' : f.replace('sdlc-', '')}
+                {f === 'all' ? (isEn ? 'All' : 'Все') : f.replace('sdlc-', '')}
               </button>
             ))}
           </div>
@@ -363,16 +483,16 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
         {/* 3 Dynamic Archetype Cards */}
         <div className="ev-grid-3">
           {archetypes.map((a) => (
-            <div key={a.title} className="ev-card ev-card-sm ev-stack" style={{ gap: 6 }}>
+            <div key={a.k} className="ev-card ev-card-sm ev-stack" style={{ gap: 6 }}>
               <div className="ev-between" style={{ alignItems: 'center' }}>
                 <strong style={{ fontSize: 14 }}>{a.title}</strong>
                 <span className={`ev-badge ${a.badgeCls}`}>{a.badge}</span>
               </div>
               <div className="ev-tabular" style={{ fontSize: 12 }}>
-                direct 24 PASS: Mean <strong>{a.passMean}</strong> · Std <strong>{a.passStd}</strong> · {a.defPass.j}
+                direct 24 PASS: Mean <strong>{a.passMean}</strong> · Std <strong>{a.passStd}</strong> · {getJudgeCountLabel(a.defPass.j, locale)}
               </div>
               <div className="ev-tabular" style={{ fontSize: 12, color: 'var(--ev-muted)' }}>
-                direct 33 (+FAIL): Mean {a.allMean} · Gap <strong>{a.gap}</strong> · {a.defAll.j}
+                direct 33 (+FAIL): Mean {a.allMean} · Gap <strong>{a.gap}</strong> · {getJudgeCountLabel(a.defAll.j, locale)}
               </div>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--ev-muted)' }}>{a.desc}</p>
             </div>
@@ -383,12 +503,19 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       {/* Tabs */}
       <nav className="ev-tabs" role="tablist">
         {(
-          [
-            ['calibration', '1. Калибровка и Self-Bias'],
-            ['correlations', '2. Корреляции и дефекты'],
-            ['heatmap', '3. Тепловая карта оценок'],
-            ['cases', `4. Разбор ${JUDGE_DATA.caseStudies.length} споров судей`],
-          ] as Array<[TabKey, string]>
+          (isEn
+            ? [
+                ['calibration', '1. Calibration & Self-Bias'],
+                ['correlations', '2. Correlations & Defects'],
+                ['heatmap', '3. Score Heatmap'],
+                ['cases', `4. ${JUDGE_DATA.caseStudies.length} Dispute Case Studies`],
+              ]
+            : [
+                ['calibration', '1. Калибровка и Self-Bias'],
+                ['correlations', '2. Корреляции и дефекты'],
+                ['heatmap', '3. Тепловая карта оценок'],
+                ['cases', `4. Разбор ${JUDGE_DATA.caseStudies.length} споров судей`],
+              ]) as Array<[JudgeTabKey, string]>
         ).map(([k, lbl]) => (
           <button
             key={k}
@@ -410,20 +537,38 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
             <div className="ev-between">
               <div>
                 <h2 style={{ fontSize: 15.5 }}>
-                  Калибровка, <Term id="discrimination-gap">Discrimination Gap</Term> и{' '}
-                  <Term id="spearman">корреляции</Term> (в выборке: {runs.length})
+                  {isEn ? (
+                    <>
+                      Calibration, <Term id="discrimination-gap">Discrimination Gap</Term> &amp;{' '}
+                      <Term id="spearman">Correlations</Term> (slice size: {runs.length})
+                    </>
+                  ) : (
+                    <>
+                      Калибровка, <Term id="discrimination-gap">Discrimination Gap</Term> и{' '}
+                      <Term id="spearman">корреляции</Term> (в выборке: {runs.length})
+                    </>
+                  )}
                 </h2>
               </div>
               <button type="button" className="ev-pill ev-pill-compact" onClick={() => setShowHelp((v) => !v)}>
-                ? Как читать
+                {isEn ? '? How to read' : '? Как читать'}
               </button>
             </div>
             {showHelp && (
               <div className="ev-help-box">
                 <div>
-                  <Term id="discrimination-gap">Gap (PASS−FAIL)</Term> показывает запас отделения успешных (8/8) прогонов от
-                  сбойных. Переключите выборку вверху на <code>direct · +9 FAIL (33 / 99)</code>, чтобы увидеть реальный Gap и{' '}
-                  <Term id="spearman">Spearman ρ</Term>.
+                  {isEn ? (
+                    <>
+                      <Term id="discrimination-gap">Gap (PASS−FAIL)</Term> measures how sharply a judge separates passing (8/8) runs from failing ones. Switch the slice above to <code>direct · +9 FAIL (33 / 99)</code> to inspect the real Gap and{' '}
+                      <Term id="spearman">Spearman ρ</Term>.
+                    </>
+                  ) : (
+                    <>
+                      <Term id="discrimination-gap">Gap (PASS−FAIL)</Term> показывает запас отделения успешных (8/8) прогонов от
+                      сбойных. Переключите выборку вверху на <code>direct · +9 FAIL (33 / 99)</code>, чтобы увидеть реальный Gap и{' '}
+                      <Term id="spearman">Spearman ρ</Term>.
+                    </>
+                  )}
                 </div>
               </div>
             )}
@@ -431,7 +576,15 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
 
             {!runs.length ? (
               <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-                В этом срезе нет строк под выбранные фильтры (<code>direct</code> не содержит OpenCode; <code>sdlc-deep</code> есть только в <code>direct</code>).
+                {isEn ? (
+                  <>
+                    No rows match these filters in this slice (<code>direct</code> has no OpenCode; <code>sdlc-deep</code> exists only in <code>direct</code>).
+                  </>
+                ) : (
+                  <>
+                    В этом срезе нет строк под выбранные фильтры (<code>direct</code> не содержит OpenCode; <code>sdlc-deep</code> есть только в <code>direct</code>).
+                  </>
+                )}
               </div>
             ) : (
             <>
@@ -439,7 +592,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               <table className="ev-table">
                 <thead>
                   <tr>
-                    <th>Судья</th>
+                    <th>{isEn ? 'Judge' : 'Судья'}</th>
                     <th style={{ textAlign: 'right' }}>Mean (Med)</th>
                     <th style={{ textAlign: 'right' }}>Std</th>
                     <th style={{ textAlign: 'right' }}>PASS / FAIL</th>
@@ -500,12 +653,12 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               <table className="ev-table">
                 <thead>
                   <tr>
-                    <th>Пара судей</th>
+                    <th>{isEn ? 'Judge pair' : 'Пара судей'}</th>
                     <th style={{ textAlign: 'right' }}><Term id="spearman">Spearman ρ</Term></th>
                     <th style={{ textAlign: 'right' }}><Term id="kendall">Kendall τ</Term></th>
                     <th style={{ textAlign: 'right' }}><Term id="mad">Mean |Δ| (MAD)</Term></th>
                     <th style={{ textAlign: 'right' }}>Signed Δ</th>
-                    <th style={{ textAlign: 'right' }}>Согласие Essential</th>
+                    <th style={{ textAlign: 'right' }}>{isEn ? 'Essential agreement' : 'Согласие Essential'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -542,11 +695,21 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           <section className="ev-card ev-stack">
             <div>
               <h2 style={{ fontSize: 15.5 }}>
-                Насколько судьи подыгрывают «своим» (<Term id="self-bias">Self-Bias</Term> к Claude)
+                {isEn ? (
+                  <>
+                    How much judges favor their own family (<Term id="self-bias">Self-Bias</Term> vs Claude)
+                  </>
+                ) : (
+                  <>
+                    Насколько судьи подыгрывают «своим» (<Term id="self-bias">Self-Bias</Term> к Claude)
+                  </>
+                )}
               </h2>
             </div>
             {!runs.length ? (
-              <div style={{ fontSize: 12.5, color: 'var(--ev-muted)' }}>Нет данных для выбранного фильтра.</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ev-muted)' }}>
+                {isEn ? 'No data for the selected filter.' : 'Нет данных для выбранного фильтра.'}
+              </div>
             ) : (
             <div className="ev-scroll-x">
               {(() => {
@@ -554,12 +717,24 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 const cdxSub = runs.filter((r) => r.h === 'codex')
                 const ocSub = runs.filter((r) => r.h === 'opencode')
                 const bars = [
-                  agySub.length > 0 ? { label: 'Codex Δ к Claude на Agy', val: mean(agySub.map((r) => r.g - r.c)), col: 'var(--ev-chart-2)', n: agySub.length } : null,
-                  cdxSub.length > 0 ? { label: 'Codex Δ к Claude на Codex (свой)', val: mean(cdxSub.map((r) => r.g - r.c)), col: 'var(--ev-chart-2)', n: cdxSub.length } : null,
-                  ocSub.length > 0 ? { label: 'Codex Δ к Claude на OpenCode (нейтрал)', val: mean(ocSub.map((r) => r.g - r.c)), col: 'var(--ev-chart-4)', n: ocSub.length } : null,
-                  cdxSub.length > 0 ? { label: 'Agy Δ к Claude на Codex', val: mean(cdxSub.map((r) => r.a - r.c)), col: 'var(--ev-chart-3)', n: cdxSub.length } : null,
-                  agySub.length > 0 ? { label: 'Agy Δ к Claude на Agy (свой)', val: mean(agySub.map((r) => r.a - r.c)), col: 'var(--ev-chart-3)', n: agySub.length } : null,
-                  ocSub.length > 0 ? { label: 'Agy Δ к Claude на OpenCode (нейтрал)', val: mean(ocSub.map((r) => r.a - r.c)), col: 'var(--ev-chart-4)', n: ocSub.length } : null,
+                  agySub.length > 0
+                    ? { label: isEn ? 'Codex Δ vs Claude on Agy' : 'Codex Δ к Claude на Agy', val: mean(agySub.map((r) => r.g - r.c)), col: 'var(--ev-chart-2)', n: agySub.length }
+                    : null,
+                  cdxSub.length > 0
+                    ? { label: isEn ? 'Codex Δ vs Claude on Codex (own)' : 'Codex Δ к Claude на Codex (свой)', val: mean(cdxSub.map((r) => r.g - r.c)), col: 'var(--ev-chart-2)', n: cdxSub.length }
+                    : null,
+                  ocSub.length > 0
+                    ? { label: isEn ? 'Codex Δ vs Claude on OpenCode (neutral)' : 'Codex Δ к Claude на OpenCode (нейтрал)', val: mean(ocSub.map((r) => r.g - r.c)), col: 'var(--ev-chart-4)', n: ocSub.length }
+                    : null,
+                  cdxSub.length > 0
+                    ? { label: isEn ? 'Agy Δ vs Claude on Codex' : 'Agy Δ к Claude на Codex', val: mean(cdxSub.map((r) => r.a - r.c)), col: 'var(--ev-chart-3)', n: cdxSub.length }
+                    : null,
+                  agySub.length > 0
+                    ? { label: isEn ? 'Agy Δ vs Claude on Agy (own)' : 'Agy Δ к Claude на Agy (свой)', val: mean(agySub.map((r) => r.a - r.c)), col: 'var(--ev-chart-3)', n: agySub.length }
+                    : null,
+                  ocSub.length > 0
+                    ? { label: isEn ? 'Agy Δ vs Claude on OpenCode (neutral)' : 'Agy Δ к Claude на OpenCode (нейтрал)', val: mean(ocSub.map((r) => r.a - r.c)), col: 'var(--ev-chart-4)', n: ocSub.length }
+                    : null,
                 ].filter((x): x is { label: string; val: number; col: string; n: number } => Boolean(x))
                 const minV = Math.min(0, Math.floor(Math.min(...bars.map((b) => b.val))))
                 const maxV = Math.max(4, Math.ceil(Math.max(...bars.map((b) => b.val)) + 1))
@@ -588,7 +763,15 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                         const bx = b.val >= 0 ? zeroX : zeroX - bw
                         const lx = b.val >= 0 ? bx + bw + 8 : zeroX + 8
                         return (
-                          <g key={b.label} className="ev-svg-hover" {...makeTipHandlers(b.label, [`Надбавка: ${b.val >= 0 ? '+' : ''}${b.val.toFixed(2)} п. (${b.n} прогонов)`])}>
+                          <g
+                            key={b.label}
+                            className="ev-svg-hover"
+                            {...makeTipHandlers(b.label, [
+                              isEn
+                                ? `Shift: ${b.val >= 0 ? '+' : ''}${b.val.toFixed(2)} ${ptsSuffix} (${b.n} runs)`
+                                : `Надбавка: ${b.val >= 0 ? '+' : ''}${b.val.toFixed(2)} ${ptsSuffix} (${b.n} прогонов)`,
+                            ])}
+                          >
                             <text x={ml - 8} y={y + 15} textAnchor="end" fill="var(--ev-fg)" fontSize="11.5">{b.label}</text>
                             <rect x={bx} y={y} width={bw} height={21} rx={4} fill={b.col} opacity={0.88} />
                             <text x={lx} y={y + 15} fill="var(--ev-fg)" fontSize="11.5" fontWeight="700">
@@ -606,7 +789,15 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                       ].filter(Boolean)
                       return (
                         <div style={{ fontSize: 11.5, color: 'var(--ev-muted)' }}>
-                          В выборке представлены: {present.join(' и ') || 'нет данных'}. Кросс-семейный Self-Bias оценивается в срезах с обеими упряжками судей (Codex и Agy — например, <code>direct</code> и <code>audit v2</code>).
+                          {isEn ? (
+                            <>
+                              Harnesses in slice: {present.join(' & ') || 'none'}. Cross-family Self-Bias is evaluated on slices containing both judge harnesses (Codex and Agy — e.g. <code>direct</code> and <code>audit v2</code>).
+                            </>
+                          ) : (
+                            <>
+                              В выборке представлены: {present.join(' и ') || 'нет данных'}. Кросс-семейный Self-Bias оценивается в срезах с обеими упряжками судей (Codex и Agy — например, <code>direct</code> и <code>audit v2</code>).
+                            </>
+                          )}
                         </div>
                       )
                     })()}
@@ -625,7 +816,15 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           {allRunsWarning}
           {!runs.length ? (
             <div className="ev-card ev-card-sm ev-soft-error" style={{ fontSize: 12.5 }}>
-              В этом срезе нет прогонов под выбранные фильтры (<code>direct</code> не содержит OpenCode; <code>sdlc-deep</code> есть только в <code>direct</code>).
+              {isEn ? (
+                <>
+                  No runs match these filters in this slice (<code>direct</code> has no OpenCode; <code>sdlc-deep</code> exists only in <code>direct</code>).
+                </>
+              ) : (
+                <>
+                  В этом срезе нет прогонов под выбранные фильтры (<code>direct</code> не содержит OpenCode; <code>sdlc-deep</code> есть только в <code>direct</code>).
+                </>
+              )}
             </div>
           ) : (
           <div className="ev-grid-3">
@@ -669,7 +868,10 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                       <g
                         key={r.k}
                         className="ev-svg-hover"
-                        {...makeTipHandlers(r.l, [`${lx}: ${r[fx]} · ${ly}: ${r[fy]}`, `Чеки: ${r.chk} · Δ=${r.sp}`])}
+                        {...makeTipHandlers(r.l, [
+                          `${lx}: ${r[fx]} · ${ly}: ${r[fy]}`,
+                          `${isEn ? 'Checks' : 'Чеки'}: ${r.chk} · Δ=${r.sp}`,
+                        ])}
                       >
                         <circle cx={sc(r[fx])} cy={sy(r[fy])} r={11} fill="transparent" />
                         <circle
@@ -691,9 +893,15 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
 
           <section className="ev-card ev-stack">
             <div>
-              <h2 style={{ fontSize: 15.5 }}>Сколько дефектов нашли судьи и кому их отнесли</h2>
+              <h2 style={{ fontSize: 15.5 }}>
+                {isEn
+                  ? 'Defects found by each judge and their attribution'
+                  : 'Сколько дефектов нашли судьи и кому их отнесли'}
+              </h2>
               <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                Показывает весь выбранный срез (без фильтра по упряжке/флоу).
+                {isEn
+                  ? 'Covers the full selected slice (independent of harness/flow filters).'
+                  : 'Показывает весь выбранный срез (без фильтра по упряжке/флоу).'}
               </p>
             </div>
             <div className="ev-scroll-x">
@@ -708,13 +916,14 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                 return (
                   <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', minWidth: 560, height: 'auto' }}>
                     {items.map((it, i) => {
+                      const jLabel = getJudgeCountLabel(it.j, locale)
                       const y = 20 + i * 46
                       const wC = sw(it.crit)
                       const wH = sw(it.high)
                       const wM = sw(it.med)
                       return (
-                        <g key={it.j} className="ev-svg-hover" {...makeTipHandlers(it.j, [`Critical: ${it.crit} · High: ${it.high} · Medium: ${it.med}`, it.attr])}>
-                          <text x={ml - 8} y={y + 16} textAnchor="end" fill="var(--ev-fg)" fontSize="11.5" fontWeight="600">{it.j}</text>
+                        <g key={it.j} className="ev-svg-hover" {...makeTipHandlers(jLabel, [`Critical: ${it.crit} · High: ${it.high} · Medium: ${it.med}`, it.attr])}>
+                          <text x={ml - 8} y={y + 16} textAnchor="end" fill="var(--ev-fg)" fontSize="11.5" fontWeight="600">{jLabel}</text>
                           {wC > 0 && <rect x={ml} y={y} width={wC} height={22} rx={2} fill="var(--ev-error)" />}
                           {wH > 0 && <rect x={ml + wC} y={y} width={wH} height={22} rx={2} fill="var(--ev-warning)" />}
                           <rect x={ml + wC + wH} y={y} width={wM} height={22} rx={2} fill="var(--ev-primary)" opacity={0.85} />
@@ -722,7 +931,11 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                         </g>
                       )
                     })}
-                    <text x={ml} y={h - 6} fill="var(--ev-muted)" fontSize="11">Красный = Critical · Жёлтый = High · Синий = Medium</text>
+                    <text x={ml} y={h - 6} fill="var(--ev-muted)" fontSize="11">
+                      {isEn
+                        ? 'Red = Critical · Amber = High · Blue = Medium'
+                        : 'Красный = Critical · Жёлтый = High · Синий = Medium'}
+                    </text>
                   </svg>
                 )
               })()}
@@ -737,17 +950,21 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
           {allRunsWarning}
           <div className="ev-between">
             <div>
-              <h2 style={{ fontSize: 15.5 }}>Тепловая карта оценок 3 судей по ячейкам</h2>
+              <h2 style={{ fontSize: 15.5 }}>
+                {isEn ? '3-judge score heatmap by cell' : 'Тепловая карта оценок 3 судей по ячейкам'}
+              </h2>
               <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                Наведите на любую оценку для разбивки Outcome/Flow и Spec/Plan/Code.
+                {isEn
+                  ? 'Hover any score to inspect Outcome/Flow and Spec/Plan/Code breakdowns.'
+                  : 'Наведите на любую оценку для разбивки Outcome/Flow и Spec/Plan/Code.'}
               </p>
             </div>
             <div className="ev-row">
               <button type="button" className={`ev-pill ev-pill-compact ${hmFilter === 'all' ? 'active' : ''}`} onClick={() => setHmFilter('all')}>
-                Все
+                {isEn ? 'All' : 'Все'}
               </button>
               <button type="button" className={`ev-pill ev-pill-compact ${hmFilter === 'spread' ? 'active' : ''}`} onClick={() => setHmFilter('spread')}>
-                Споры (Δ ≥ 7.0)
+                {isEn ? 'Disputes (Δ ≥ 7.0)' : 'Споры (Δ ≥ 7.0)'}
               </button>
             </div>
           </div>
@@ -757,9 +974,11 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
               <thead>
                 <tr>
                   <th aria-sort={ariaSortOf('l')}>
-                    <button type="button" className="ev-sort-btn" onClick={() => toggleHSort('l')}>Профиль @ Флоу</button>
+                    <button type="button" className="ev-sort-btn" onClick={() => toggleHSort('l')}>
+                      {isEn ? 'Profile @ Flow' : 'Профиль @ Флоу'}
+                    </button>
                   </th>
-                  <th>Чеки</th>
+                  <th>{isEn ? 'Checks' : 'Чеки'}</th>
                   <th aria-sort={ariaSortOf('c')} style={{ textAlign: 'center' }}>
                     <button type="button" className="ev-sort-btn" onClick={() => toggleHSort('c')}>Claude</button>
                   </th>
@@ -776,7 +995,7 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                     <button type="button" className="ev-sort-btn" onClick={() => toggleHSort('sp')}>Δ</button>
                   </th>
                   <th style={{ textAlign: 'center' }}><Term id="essential-gate">Ess C/G/A</Term></th>
-                  <th style={{ textAlign: 'right' }}>Деф C/G/A</th>
+                  <th style={{ textAlign: 'right' }}>{isEn ? 'Def C/G/A' : 'Деф C/G/A'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -812,18 +1031,32 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
                           {isAuditScheme(r.scheme) && (
                             <span
                               className={`ev-badge ${schemeBadgeCls(r.scheme)}`}
-                              title={r.audit ? `Сработало рисков (${r.scheme}): ${r.audit.trig} из ${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s)` : `Оценено поверх ${r.scheme}`}
+                              title={
+                                r.audit
+                                  ? isEn
+                                    ? `Triggered risks (${r.scheme}): ${r.audit.trig} of ${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s)`
+                                    : `Сработало рисков (${r.scheme}): ${r.audit.trig} из ${r.audit.total} (${r.audit.crit}c/${r.audit.mat}m/${r.audit.strong}s)`
+                                  : isEn
+                                    ? `Judged under ${r.scheme}`
+                                    : `Оценено поверх ${r.scheme}`
+                              }
                             >
                               {shortScheme(r.scheme)}{r.audit ? ` · ${r.audit.trig}/${r.audit.total}` : ''}
                             </span>
                           )}
-                          {csMatch && <span className="ev-badge ev-soft-primary">Разбор ↗</span>}
+                          {csMatch && <span className="ev-badge ev-soft-primary">{isEn ? 'Case ↗' : 'Разбор ↗'}</span>}
                         </div>
                         <div style={{ fontSize: 11, color: 'var(--ev-muted)' }}>
-                          {r.wv}
+                          {getWaveLabel(r.wv, locale)}
                           {r.flowVer ? ` · v${r.flowVer}` : ''}
                           {r.disputes ? (
-                            <span title={`Число диспутов судей (Claude / Codex / Agy) по находкам ${r.scheme}`}>
+                            <span
+                              title={
+                                isEn
+                                  ? `Judge disputes (Claude / Codex / Agy) against ${r.scheme} findings`
+                                  : `Число диспутов судей (Claude / Codex / Agy) по находкам ${r.scheme}`
+                              }
+                            >
                               {` · disp ${r.disputes.join('/')}`}
                             </span>
                           ) : ''}
@@ -867,22 +1100,26 @@ export function JudgeDashboardClient({ heroImageSrc }: { heroImageSrc?: string |
       {tab === 'cases' && (
         <div className="ev-stack">
           <div className="ev-card ev-card-sm ev-between" style={{ alignItems: 'center' }}>
-            <strong style={{ fontSize: 13 }}>Разбор {JUDGE_DATA.caseStudies.length} спорных кейсов</strong>
+            <strong style={{ fontSize: 13 }}>
+              {isEn
+                ? `${JUDGE_DATA.caseStudies.length} dispute case studies`
+                : `Разбор ${JUDGE_DATA.caseStudies.length} спорных кейсов`}
+            </strong>
             <div className="ev-row">
               <button
                 type="button"
                 className="ev-pill ev-pill-compact"
                 onClick={() => setOpenCases(Object.fromEntries(JUDGE_DATA.caseStudies.map((c) => [c.id, true])))}
               >
-                Развернуть все
+                {isEn ? 'Expand all' : 'Развернуть все'}
               </button>
               <button type="button" className="ev-pill ev-pill-compact" onClick={() => setOpenCases({})}>
-                Свернуть все
+                {isEn ? 'Collapse all' : 'Свернуть все'}
               </button>
             </div>
           </div>
 
-          {JUDGE_DATA.caseStudies.map((cs) => (
+          {localizedCases.map((cs) => (
             <details
               key={cs.id}
               className="ev-card ev-card-sm ev-details"
