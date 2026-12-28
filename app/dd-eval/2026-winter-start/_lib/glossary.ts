@@ -200,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 81 тройке — 0.82–0.91).',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 85 тройкам — 0.83–0.91).',
   },
   kendall: {
     id: 'kendall',
@@ -261,7 +261,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   opencode: {
     id: 'opencode',
     term: 'OpenCode (OpenCode Go)',
-    short: 'CLI-упряжка с подпиской Go для DeepSeek, Kimi и Hy4.1',
+    short: 'CLI-упряжка с подпиской Go для DeepSeek, Kimi, Muse Ember и Hy4.1',
     definition:
       'Мультипровайдерный CLI с учётом точной ревизии модели (например rev 1214) и полным трекингом токенов (completeness: complete). Нейтральное семейство к тройке судей Claude/Codex/Agy.',
   },
@@ -277,7 +277,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Hy4.1 Flash (high)',
     short: 'Ультра-дешёвая модель в OpenCode Go ($0.07/$0.281)',
     definition:
-      'Модель opencode-go/hy4-flash с тарифом $0.07 in / $0.003 cache / $0.281 out за 1M. Даёт минимум цены ($0.14–$0.35), но заметно слабее на рисках безопасности и гонках (L4: 76.8–77.8, L5 balanced: 78.8 и 5 critical, 1/3 Ess).',
+      'Модель opencode-go/hy4-flash с тарифом $0.07 in / $0.003 cache / $0.281 out за 1M. Ультранизкая цена ($0.14–$0.35, но дороже Muse Ember 1.1 $0.11–$0.38 на тех же ячейках) и слабый риск-профиль (L4: 76.8–77.8, L5 balanced: 78.8 и 5 critical, 1/3 Ess).',
   },
   'kimi-k32-flash': {
     id: 'kimi-k32-flash',
@@ -285,6 +285,13 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     short: 'Тяжёлая reasoning-модель в OpenCode Go ($0.30/$1.20)',
     definition:
       'Модель opencode-go/kimi-k3.2-flash (усилие max) с тарифом $0.30 in / $0.006 cache / $1.20 out за 1M. Закрыла 4/4 (8/8 PASS): L5 balanced@2.4 взяла #3 (#2 среди balanced, 82.3 3J, 9/24, 1 crit CONC-03, 0 ремонтов, 161.6M tok, 209.5м, ≈$5.45), L5 free@1.0 — 80.7 3J (12/24, 3 crit, 115.6M* tok, 156.4м, ≈$4.41*).',
+  },
+  'muse-ember-11': {
+    id: 'muse-ember-11',
+    term: 'Muse Ember 1.1 (max)',
+    short: 'Самая быстрая и ультрабюджетная модель в OpenCode Go ($0.07/$0.35)',
+    definition:
+      'Модель opencode-go/muse-ember-1.1 (усилие max) с тарифом $0.07 in / $0.002 cache / $0.35 out за 1M. Закрыла 4/4 (8/8 PASS) за 15.1–36.9м и ≈$0.90 суммарного API-эквивалента: L4 free 85.9 3J (8/26, 0 crit, 15.1м, ≈$0.15), L4 balanced@2.4 80.6 3J (16/26, 2 crit, 15.8м, ≈$0.11), L5 balanced@2.4 77.3 3J (13/24, 2 crit, 29.0м, ≈$0.26 — рекорд скорости и цены L5), L5 free@1.0 73.3 3J (15/24, 4 crit, 36.9м, ≈$0.38).',
   },
   helium: {
     id: 'helium',

@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: 'Deksden',
     title: 'dd-eval · Зима 2026 — Замеры моделей, упряжек и судей',
     description:
-      '94 прогона на задачах L2–L5 и 266 вердиктов трёх судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
+      '98 прогонов на задачах L2–L5 и 278 вердиктов трёх судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
   },
   icons: {
     icon: [

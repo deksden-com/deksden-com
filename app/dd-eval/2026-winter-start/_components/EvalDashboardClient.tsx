@@ -56,7 +56,7 @@ const fmtChk = (r: EvalRunRow) => {
 }
 
 const PROFILES = [
-  { id: 'all', label: 'Все 19' },
+  { id: 'all', label: 'Все 20' },
   { id: 'sota-codex-agy-v1', label: 'SOTA (Codex+Agy)' },
   { id: 'codex-astra-xhigh', label: 'Astra 6.2 xhigh' },
   { id: 'codex-astra-63-high', label: 'Astra 6.3 high' },
@@ -75,6 +75,7 @@ const PROFILES = [
   { id: 'opencode-deepseek-v41-flash-high', label: 'DeepSeek 4.1 (1214) high' },
   { id: 'opencode-go-deepseek-v41-flash-max', label: 'DeepSeek 4.1 (1214) max' },
   { id: 'opencode-go-kimi-k32-flash-max', label: 'Kimi K3.2 Flash max' },
+  { id: 'opencode-go-muse-ember-11-max', label: 'Muse Ember 1.1 max' },
   { id: 'opencode-go-hy41-flash-high', label: 'Hy4.1 Flash high' },
 ]
 
@@ -320,7 +321,7 @@ export function EvalDashboardClient({
           {activeL2} <Term id="l2">L2</Term>, {activeL3} <Term id="l3">L3</Term>, {activeL4} <Term id="l4">L4</Term> ({activeL4Direct} <code>direct</code> + {activeL4V2} <code>v2</code> + {activeL4V21}{' '}
           <Term id="risk-audit"><code>v2.1</code></Term>) и {activeL5} <Term id="l5">L5</Term>: полная 3D-матрица{' '}
           <Term id="helium">Helium XHigh</Term> vs <code>Hydrogen XHigh</code>, серия 3+3{' '}
-          <Term id="neon-xhigh">Neon High vs XHigh</Term>, повторы <code>r2</code> и волна OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term>, <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term> и <Term id="hy41-flash">Hy4.1 Flash</Term>). Офлайн:{' '}
+          <Term id="neon-xhigh">Neon High vs XHigh</Term>, повторы <code>r2</code> и волна OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term>, <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term>, <Term id="muse-ember-11">Muse Ember 1.1</Term> и <Term id="hy41-flash">Hy4.1 Flash</Term>). Офлайн:{' '}
           <a href={DD_EVAL_WINTER_CONFIG.DOWNLOADS.evalPdf} download style={{ color: 'var(--ev-primary)', fontWeight: 600 }}>
             полный PDF-отчёт
           </a>{' '}
@@ -1111,14 +1112,18 @@ export function EvalDashboardClient({
             const kimiL4Bal = byK('kimi-l4-v21::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced')
             const kimiL5Bal = byK('kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced')
             const kimiL5Free = byK('kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-free')
+            const museL4Free = byK('muse-l4-v21::profile_opencode-go-muse-ember-11-max_sdlc-free')
+            const museL4Bal = byK('muse-l4-v21::profile_opencode-go-muse-ember-11-max_sdlc-balanced')
+            const museL5Bal = byK('muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-balanced')
+            const museL5Free = byK('muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-free')
             return (
               <section className="ev-card ev-stack">
                 <div>
                   <h2 style={{ fontSize: 15.5 }}>
-                    OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term> · <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term> · <Term id="hy41-flash">Hy4.1 Flash</Term>) и база <Term id="l5">L5</Term>
+                    OpenCode Go (<Term id="deepseek-v41-flash">DeepSeek v4.1 Flash rev 1214</Term> · <Term id="kimi-k32-flash">Kimi K3.2 Flash</Term> · <Term id="muse-ember-11">Muse Ember 1.1</Term> · <Term id="hy41-flash">Hy4.1 Flash</Term>) и база <Term id="l5">L5</Term>
                   </h2>
                   <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--ev-muted)' }}>
-                    {l5OpenCodeRows.length} активных 3-судейских прогонов (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) с расчётным pay-as-you-go API-эквивалентом (тарифы <code>opencode.db</code>, in / cache / out за 1M: <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>kimi-k3.2-flash</code> $0.30/$0.006/$1.20, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10, <code>terra</code> $1/$0.05/$5; включая reasoning по цене output). В подписке OpenCode Go это отражает расход квоты.
+                    {l5OpenCodeRows.length} активных 3-судейских прогонов (L3 <code>v1</code>, L4 <code>v2.1</code>, L5 <code>v2</code>) с расчётным pay-as-you-go API-эквивалентом (тарифы <code>opencode.db</code>, in / cache / out за 1M: <code>muse-ember-1.1</code> $0.07/$0.002/$0.35, <code>hy4-flash</code> $0.07/$0.003/$0.281, <code>deepseek-v4.1-flash</code> $0.15/$0.003/$0.60, <code>kimi-k3.2-flash</code> $0.30/$0.006/$1.20, <code>helium</code> $1.50/$0.075/$7.50, <code>sol</code> $2/$0.10/$10, <code>terra</code> $1/$0.05/$5; включая reasoning по цене output). В подписке OpenCode Go это отражает расход квоты.
                   </p>
                 </div>
                 <div className="ev-scroll-x">
@@ -1206,8 +1211,19 @@ export function EvalDashboardClient({
                     </div>
                   </div>
                   <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
+                      Muse Ember 1.1 (max): рекорд скорости и цены ($0.90 за 4/4)
+                    </div>
+                    <div>
+                      4/4 (8/8 PASS) быстрее всех моделей на L4 ({fmtDur(museL4Free?.dur)}–{fmtDur(museL4Bal?.dur)}) и L5 (<strong>{fmtDur(museL5Bal?.dur)}</strong> / {fmtDur(museL5Free?.dur)} — быстрее Helium {fmtDur(heBalL5?.dur)}). L4: <strong>{museL4Free?.cons.toFixed(1)}</strong> (<code>free</code>, 8/26, 0 crit, {fmtCost(museL4Free?.costApi)}) / <strong>{museL4Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, 16/26, 2 crit, {fmtCost(museL4Bal?.costApi)}).
+                    </div>
+                    <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
+                      L5: <strong>{museL5Bal?.cons.toFixed(1)}</strong> (<code>bal@2.4</code>, {museL5Bal?.audit?.trig}/{museL5Bal?.audit?.total}, {museL5Bal?.audit?.crit} crit, <strong>{fmtCost(museL5Bal?.costApi)}</strong>) / <strong>{museL5Free?.cons.toFixed(1)}</strong> (<code>free@1.0</code>, {museL5Free?.audit?.trig}/{museL5Free?.audit?.total}, {museL5Free?.audit?.crit} crit, {fmtCost(museL5Free?.costApi)}, 0 HITL). В L5 <code>free → bal@2.4</code>: +4.0 п., crit 4 → 2, −39% total-токенов; обходит Hy4.1 по рискам, скорости, цене и L5 <code>free</code> (при 77.3 vs 78.8 на L5 <code>bal</code>), но уступает DeepSeek/Kimi по глубине рисков.
+                    </div>
+                  </div>
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-error)', marginBottom: 4 }}>
-                      Hy4.1 Flash (high): минимум цены, слабый риск-профиль
+                      Hy4.1 Flash (high): ультранизкая цена, слабый риск-профиль
                     </div>
                     <div>
                       L4: <strong>76.8–77.8</strong> ({fmtCost(0.14)}–{fmtCost(0.2)}), L5 <code>bal</code>: <strong>{hyL5Bal?.cons.toFixed(1)}</strong> ({fmtCost(hyL5Bal?.costApi)}), но лишь <strong>1/3 Ess</strong>, 15–17 рисков и <strong>5 critical</strong> на L5 (CRYPTO-01/02, SSRF-02, CONC-03, PLAN-01).
@@ -1216,7 +1232,7 @@ export function EvalDashboardClient({
                       Парный прогон <strong>L5 <code>sdlc-free</code> упал</strong> (0/8 чеков, 127.0м, 71.12M total / 2.07M unc, <strong>$0.48</strong> потрачено впустую) из-за 300s таймаута <code>conflict-resolver</code> на <code>events.ts</code> — резолвер системно исправлен в <code>dd-flow-cli</code>.
                     </div>
                   </div>
-                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.2 }}>
+                  <div className="ev-card ev-card-sm" style={{ fontSize: 12.2, gridColumn: '1 / -1' }}>
                     <div style={{ fontWeight: 700, color: 'var(--ev-primary)', marginBottom: 4 }}>
                       База L5 и эффект balanced@2.4
                     </div>
@@ -1224,7 +1240,7 @@ export function EvalDashboardClient({
                       <code>codex-sol-terra</code> вырос с архивного <strong>{cdxV23L5?.cons.toFixed(1)}</strong> (<code>v2.3</code> FAIL, оверинжиниринг) до <strong>{cdxV24L5?.cons.toFixed(1)}</strong> (<code>v2.4</code>, 8/8 PASS, 9/24 рисков, {fmtCost(cdxV24L5?.costApi)}).
                     </div>
                     <div style={{ color: 'var(--ev-muted)', marginTop: 4 }}>
-                      Лидер L5 по скорости и качеству — <code>Helium XHigh</code>: <strong>84.4</strong> (free) / <strong>{heBalL5?.cons.toFixed(1)}</strong> (<code>bal@2.3</code>, {fmtDur(heBalL5?.dur)}, {fmtCost(heBalL5?.costApi)} — в 2.8–3.0× быстрее DeepSeek/Hy4.1, но ~11× дороже API DeepSeek).
+                      Лидер L5 по качеству — <code>Helium XHigh</code>: <strong>84.4</strong> (free) / <strong>{heBalL5?.cons.toFixed(1)}</strong> (<code>bal@2.3</code>, {fmtDur(heBalL5?.dur)}, {fmtCost(heBalL5?.costApi)}), а по скорости и цене L5 теперь лидирует <code>Muse Ember 1.1</code> ({fmtDur(museL5Bal?.dur)} / <strong>{fmtCost(museL5Bal?.costApi)}</strong> в <code>bal@2.4</code>).
                     </div>
                   </div>
                 </div>
@@ -1271,7 +1287,7 @@ export function EvalDashboardClient({
                     Волны risk-audit: v1 (L2/L3), v2.1 (L4 3D + 3+3 + r2), L5 и OpenCode Go
                   </div>
                   <div style={{ fontSize: 12.5 }}>
-                    <code>sota-v23</code> взял <strong>91.1 3J</strong> в <code>risk-audit:v2</code> (<strong>5/25</strong> рисков, <strong>0 crit</strong>). В 3D-матрице <Term id="helium">Helium XHigh</Term> обошёл <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), а в повторе <code>r2</code> подтвердил преимущество на L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) и L4 (87.9 vs 85.8). На новом <Term id="l5">L5</Term> (webhooks/outbox) <Term id="kimi-k32-flash">Kimi K3.2 Flash max</Term> закрыла 4/4 (8/8 PASS): L5 <code>bal@2.4</code> <strong>82.3</strong> (#3 на L5 / #2 среди <code>balanced</code>, 9/24, 1 crit, 0 ремонтов, 209.5м / ≈$5.45) и <code>free@1.0</code> <strong>80.7</strong> (12/24, 3 crit, 156.4м / ≈$4.41*; L4: 85.3–86.8), <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) дал <strong>81.6</strong> (≈$1.08 — паритет с <code>codex-sol-terra@v2.4</code> за ≈$9.89), а на L4 <strong>87.5</strong> (3/3 Ess, ≈$0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> дешевле ($0.14–$0.35), но оставляет 1–5 critical и упал на L5 <code>free</code> (фикс <code>conflict-resolver</code> внесён в <code>dd-flow-cli</code>).
+                    <code>sota-v23</code> взял <strong>91.1 3J</strong> в <code>risk-audit:v2</code> (<strong>5/25</strong> рисков, <strong>0 crit</strong>). В 3D-матрице <Term id="helium">Helium XHigh</Term> обошёл <code>Hydrogen XHigh</code> (+0.44 3J, −36.9% total), а в повторе <code>r2</code> подтвердил преимущество на L3 (90.2 vs 88.5 bal, 91.5 vs 89.3 free) и L4 (87.9 vs 85.8). На новом <Term id="l5">L5</Term> (webhooks/outbox) <Term id="kimi-k32-flash">Kimi K3.2 Flash max</Term> закрыла 4/4 (8/8 PASS): L5 <code>bal@2.4</code> <strong>82.3</strong> (#3 на L5 / #2 среди <code>balanced</code>, 9/24, 1 crit, 0 ремонтов, 209.5м / ≈$5.45) и <code>free@1.0</code> <strong>80.7</strong> (12/24, 3 crit, 156.4м / ≈$4.41*; L4: 85.3–86.8), <Term id="deepseek-v41-flash">DeepSeek v4.1 Flash max</Term> (<code>rev 1214</code>, <code>bal@2.4</code>) дал <strong>81.6</strong> (≈$1.08 — паритет с <code>codex-sol-terra@v2.4</code> за ≈$9.89), а на L4 <strong>87.5</strong> (3/3 Ess, ≈$0.38). <Term id="muse-ember-11">Muse Ember 1.1 max</Term> закрыла 4/4 (8/8 PASS) быстрее и дешевле всех (15.1–36.9м, ≈$0.90 суммарно; L4 <code>free</code> 85.9 / <code>bal</code> 80.6, L5 <code>bal</code> 77.3 за 29.0м / $0.26, L5 <code>free</code> 73.3 за 36.9м / $0.38). <Term id="hy41-flash">Hy4.1 Flash</Term> стоит $0.14–$0.35 (дороже Muse Ember на тех же ячейках), но оставляет 1–5 critical и упал на L5 <code>free</code> (фикс <code>conflict-resolver</code> внесён в <code>dd-flow-cli</code>).
                   </div>
                 </div>
                 <div className="ev-card ev-card-sm">

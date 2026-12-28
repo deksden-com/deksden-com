@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 15 v2 + 19 v2.1 + 14 v1 = 81 runs, 243 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 17 v2 + 21 v2.1 + 14 v1 = 85 runs, 255 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -1717,48 +1717,48 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (101 всего)",
+        "j": "Claude (116 всего)",
         "crit": 2,
-        "high": 4,
-        "med": 95,
-        "attr": "Planner 62 · Worker 30 · None 9"
+        "high": 6,
+        "med": 108,
+        "attr": "Planner 70 · Worker 33 · None 13"
       },
       {
-        "j": "Codex (253 всего)",
-        "crit": 37,
-        "high": 10,
-        "med": 206,
-        "attr": "Planner 132 · Worker 86 · None 35"
+        "j": "Codex (307 всего)",
+        "crit": 48,
+        "high": 11,
+        "med": 248,
+        "attr": "Planner 164 · Worker 99 · None 44"
       },
       {
-        "j": "Agy (221 всего)",
-        "crit": 32,
-        "high": 31,
-        "med": 158,
-        "attr": "Planner 133 · Worker 88 · None 0"
+        "j": "Agy (269 всего)",
+        "crit": 44,
+        "high": 41,
+        "med": 184,
+        "attr": "Planner 161 · Worker 108 · None 0"
       }
     ],
     "riskAuditV21": [
       {
-        "j": "Claude (105 всего)",
+        "j": "Claude (117 всего)",
         "crit": 0,
         "high": 1,
-        "med": 104,
-        "attr": "Planner 76 · Worker 21 · None 8"
+        "med": 116,
+        "attr": "Planner 86 · Worker 23 · None 8"
       },
       {
-        "j": "Codex (288 всего)",
-        "crit": 10,
+        "j": "Codex (321 всего)",
+        "crit": 13,
         "high": 11,
-        "med": 267,
-        "attr": "Planner 164 · Worker 86 · None 38"
+        "med": 297,
+        "attr": "Planner 186 · Worker 94 · None 41"
       },
       {
-        "j": "Agy (247 всего)",
-        "crit": 4,
-        "high": 27,
-        "med": 216,
-        "attr": "Planner 163 · Worker 83 · None 1"
+        "j": "Agy (277 всего)",
+        "crit": 6,
+        "high": 33,
+        "med": 238,
+        "attr": "Planner 184 · Worker 92 · None 1"
       }
     ],
     "riskAuditV1": [
@@ -1786,25 +1786,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "allRuns": [
       {
-        "j": "Claude (342 всего)",
+        "j": "Claude (369 всего)",
         "crit": 2,
-        "high": 19,
-        "med": 321,
-        "attr": "Planner 227 · Worker 90 · None 25"
+        "high": 21,
+        "med": 346,
+        "attr": "Planner 245 · Worker 95 · None 29"
       },
       {
-        "j": "Codex (856 всего)",
-        "crit": 53,
-        "high": 48,
-        "med": 755,
-        "attr": "Planner 471 · Worker 298 · None 87"
+        "j": "Codex (943 всего)",
+        "crit": 67,
+        "high": 49,
+        "med": 827,
+        "attr": "Planner 525 · Worker 319 · None 99"
       },
       {
-        "j": "Agy (639 всего)",
-        "crit": 52,
-        "high": 72,
-        "med": 515,
-        "attr": "Planner 395 · Worker 243 · None 1"
+        "j": "Agy (717 всего)",
+        "crit": 66,
+        "high": 88,
+        "med": 563,
+        "attr": "Planner 444 · Worker 272 · None 1"
       }
     ]
   },
@@ -1995,6 +1995,17 @@ export const JUDGE_DATA: JudgeDataset = {
       "claudeNote": "86.1 (Out 85.9 / Flow 86.5, ess PASS, 6 деф., 0 диспутов): зафиксировал CONC-03 как medium и отметил цельную 4-волновую реализацию.",
       "codexNote": "80.5 (Out 74.6 / Flow 89.4, ess FAIL, 21 деф., 0 диспутов): поднял CONC-03 до critical (перекрытие lease во время отправки + AB-BA deadlock при взаимных назначениях).",
       "agyNote": "80.4 (Out 78 / Flow 83.9, ess FAIL на plan / PASS на code, 18 деф., 0 диспутов): снизил балл за тот же AB-BA цикл блокировок в плане и отсутствие буфера lease."
+    },
+    {
+      "id": "l4-l5-muse-ember-11-speed-vs-depth-split",
+      "key": "muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-balanced",
+      "title": "18. Muse Ember 1.1 max (L4/L5): рекорд скорости (15–37м, $0.90 за 4/4) и раскол Δ = 6.5–8.8 на crit-рисках",
+      "badge": "risk-audit:v2 / v2.1 · OpenCode",
+      "verdictWho": "Согласие на 0 crit vs раскол на 2–4 crit",
+      "summary": "Нейтральная модель Muse Ember 1.1 max прошла все 4/4 ячейки (8/8 PASS) с минимальным расходом (≈$0.90 суммарно, 15.1–36.9м). На L4 free (0 crit, 8/26) судьи сошлись тесно (Δ = 2.1, YNY). Когда появились 2–4 critical-риска (L4 bal: 2 crit, Δ = 6.7; L5 bal: 2 crit, Δ = 6.5; L5 free: 4 crit, Δ = 8.8), Claude остался мягче, а Codex и Agy синхронно снизили оценки.",
+      "claudeNote": "L4 free: 84.7 (ess PASS) · L4 bal: 84.9 (ess PASS) · L5 bal: 81.2 (Out 80.6 / Flow 82.1, ess PASS, 7 деф., 3 диспута) · L5 free: 78.8 (ess FAIL).",
+      "codexNote": "L4 free: 86.2 (ess FAIL) · L4 bal: 78.8 (ess FAIL) · L5 bal: 74.7 (Out 69.4 / Flow 82.7, ess FAIL, 24 деф., 3 диспута) · L5 free: 70.0 (ess FAIL).",
+      "agyNote": "L4 free: 86.8 (ess PASS) · L4 bal: 78.2 (ess FAIL) · L5 bal: 76.0 (Out 72.8 / Flow 80.7, ess FAIL, 21 деф., 1 диспут) · L5 free: 71.2 (ess FAIL)."
     }
   ],
   "riskAuditV2": [
@@ -3095,6 +3106,160 @@ export const JUDGE_DATA: JudgeDataset = {
           "OPS-01",
           "OPS-02",
           "OPS-04",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-balanced",
+      "ctier": "L5",
+      "l": "muse-ember-11-max@sdlc-balanced",
+      "wv": "OpenCode Go Muse Ember 1.1 max (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 81.2,
+      "g": 74.7,
+      "a": 76,
+      "cons": 77.3,
+      "sp": 6.5,
+      "cO": 80.6,
+      "cF": 82.1,
+      "gO": 69.4,
+      "gF": 82.7,
+      "aO": 72.8,
+      "aF": 80.7,
+      "cS": [
+        85,
+        79.2,
+        79.4
+      ],
+      "gS": [
+        84.3,
+        69.4,
+        70.3
+      ],
+      "aS": [
+        86.3,
+        69.6,
+        72
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        7,
+        24,
+        21
+      ],
+      "disputes": [
+        3,
+        3,
+        1
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 13,
+        "crit": 2,
+        "mat": 11,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "muse-l5-v2::profile_opencode-go-muse-ember-11-max_sdlc-free",
+      "ctier": "L5",
+      "l": "muse-ember-11-max@sdlc-free",
+      "wv": "OpenCode Go Muse Ember 1.1 max (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 78.8,
+      "g": 70,
+      "a": 71.2,
+      "cons": 73.3,
+      "sp": 8.8,
+      "cO": 79.8,
+      "cF": 77.3,
+      "gO": 66.6,
+      "gF": 75.1,
+      "aO": 67.8,
+      "aF": 76.3,
+      "cS": [
+        70.3,
+        82.4,
+        83.7
+      ],
+      "gS": [
+        61.1,
+        78.5,
+        70.3
+      ],
+      "aS": [
+        60.8,
+        76.8,
+        76
+      ],
+      "ess": [
+        false,
+        false,
+        false
+      ],
+      "dc": [
+        8,
+        30,
+        27
+      ],
+      "disputes": [
+        6,
+        2,
+        4
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 15,
+        "crit": 4,
+        "mat": 11,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "CRYPTO-03",
+          "SSRF-03",
+          "CONC-03",
+          "CONC-04",
+          "DOM-01",
+          "DOM-02",
+          "DOM-03",
+          "DOM-04",
+          "OPS-01",
+          "OPS-02",
+          "OPS-03",
+          "OPS-04",
+          "PLAN-01",
           "PLAN-02"
         ]
       }
@@ -4478,6 +4643,156 @@ export const JUDGE_DATA: JudgeDataset = {
           "UI-06",
           "PLAN-03",
           "PLAN-04"
+        ]
+      }
+    },
+    {
+      "k": "muse-l4-v21::profile_opencode-go-muse-ember-11-max_sdlc-free",
+      "ctier": "L4",
+      "l": "muse-ember-11-max@sdlc-free",
+      "wv": "OpenCode Go Muse Ember 1.1 max (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 84.7,
+      "g": 86.2,
+      "a": 86.8,
+      "cons": 85.9,
+      "sp": 2.1,
+      "cO": 82.3,
+      "cF": 88.3,
+      "gO": 81.2,
+      "gF": 93.7,
+      "aO": 83.1,
+      "aF": 92.4,
+      "cS": [
+        90.2,
+        82.7,
+        81.1
+      ],
+      "gS": [
+        92.2,
+        85.8,
+        80.6
+      ],
+      "aS": [
+        96.2,
+        79.6,
+        84.7
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        6,
+        14,
+        13
+      ],
+      "disputes": [
+        1,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 8,
+        "crit": 0,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "muse-l4-v21::profile_opencode-go-muse-ember-11-max_sdlc-balanced",
+      "ctier": "L4",
+      "l": "muse-ember-11-max@sdlc-balanced",
+      "wv": "OpenCode Go Muse Ember 1.1 max (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 84.9,
+      "g": 78.8,
+      "a": 78.2,
+      "cons": 80.6,
+      "sp": 6.7,
+      "cO": 83.1,
+      "cF": 87.6,
+      "gO": 74.4,
+      "gF": 85.4,
+      "aO": 74.8,
+      "aF": 83.3,
+      "cS": [
+        90.5,
+        82.3,
+        81.8
+      ],
+      "gS": [
+        86.4,
+        77.2,
+        72.8
+      ],
+      "aS": [
+        92.3,
+        68.9,
+        73.4
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        6,
+        19,
+        17
+      ],
+      "disputes": [
+        2,
+        2,
+        2
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 16,
+        "crit": 2,
+        "mat": 13,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "SEC-07",
+          "CONC-01",
+          "CONC-02",
+          "CONC-03",
+          "CONC-05",
+          "UI-01",
+          "UI-02",
+          "UI-03",
+          "UI-05",
+          "UI-06",
+          "PLAN-02",
+          "PLAN-03",
+          "PLAN-04",
+          "PLAN-05"
         ]
       }
     }
