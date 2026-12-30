@@ -5,6 +5,7 @@ export type NoteSummary = {
   id: number
   title: string
   excerpt: string
+  tags?: string[]
   publishedAt: string
   updatedAt: string
 }
@@ -26,7 +27,7 @@ export type Note = NoteSummary & {
   simplified: boolean
   links: { label: string; url: string }[]
 }
-type Feed = { total: number; page: number; pageSize: number; items: NoteSummary[] }
+type Feed = { tags?: { tag: string; count: number }[]; total: number; page: number; pageSize: number; items: NoteSummary[] }
 
 export const notesConfigured = () => Boolean(process.env.BLOGGY_SITE_KEY?.trim())
 
@@ -55,7 +56,20 @@ async function read<T>(path: string): Promise<T | null> {
 }
 
 export const noteIndex = () => read<Pick<NoteSummary, 'id' | 'updatedAt'>[]>('?index=1')
-export const feed = cache((page: number) => read<Feed>('?page=' + page))
+export function normalizeNoteTag(value: string) {
+  const tag = value.normalize('NFC').toLowerCase()
+  return /^[\p{L}\p{M}\p{N}_]{1,128}$/u.test(tag) ? tag : ''
+}
+
+export function notesUrl(tag = '', page = 1) {
+  const query = new URLSearchParams()
+  if (tag) query.set('tag', tag)
+  if (page > 1) query.set('page', String(page))
+  return '/ru/notes' + (query.size ? '?' + query : '')
+}
+
+export const feed = cache((page: number, tag = '') =>
+  read<Feed>('?page=' + page + (tag ? '&tag=' + encodeURIComponent(tag) : '')))
 export const note = cache((id: string) =>
   /^[1-9]\d{0,9}$/.test(id) ? read<Note | { redirectId: number }>('/' + id) : Promise.resolve(null))
 export const noteDate = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', {

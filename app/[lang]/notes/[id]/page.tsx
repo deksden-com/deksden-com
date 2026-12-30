@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { createElement, type ReactNode } from 'react'
 import { notFound, redirect, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
-import { note, noteDate, type NoteNode } from '@/lib/bloggy-notes'
+import { note, noteDate, notesUrl, normalizeNoteTag, type NoteNode } from '@/lib/bloggy-notes'
 import { getSiteUrl } from '@/lib/site-config'
 import '../notes.css'
 
@@ -42,10 +42,22 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 const tags = new Set(['strong','em','u','s','code','sub','sup','mark','span','blockquote','pre',
   'div','summary','table','tbody','caption','tr','figure','figcaption','h2','h3','ul'])
-function render(nodes: NoteNode[], id: number, top = false): ReactNode {
+function nodeText(nodes: NoteNode[]): string {
+  return nodes.map(node => typeof node === 'string' ? node : nodeText(node.children)).join('')
+}
+
+function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = false, linked = false): ReactNode {
   return nodes.map((node, i) => {
     if (typeof node === 'string') return node
-    const children = render(node.children, id)
+    const children = render(node.children, id, remaining, false, linked || node.tag === 'a')
+    if (node.tag === 'hashtag' && !linked) {
+      const label = nodeText(node.children)
+      const tag = label.startsWith('#') && normalizeNoteTag(label.slice(1))
+      if (tag) {
+        remaining.delete(tag)
+        return <Link key={i} className="dd-note-hashtag" prefetch={false} href={notesUrl(tag)}>{children}</Link>
+      }
+    }
     if (node.file && /^[a-f0-9]{64}$/.test(node.file)) {
       const src = '/api/notes/' + id + '/' + node.file
       if (node.tag === 'image') return <img key={i} loading="lazy" src={src} alt={'Иллюстрация к заметке №' + id} />
@@ -71,6 +83,8 @@ function render(nodes: NoteNode[], id: number, top = false): ReactNode {
 
 export default async function NotePage(props: Props) {
   const n = await loadNote(props)
+  const remaining = new Set(n.tags)
+  const content = render(n.body, n.id, remaining, true)
   const schema = {
     '@context': 'https://schema.org', '@type': 'BlogPosting',
     headline: n.title, datePublished: n.publishedAt, dateModified: n.updatedAt,
@@ -82,7 +96,10 @@ export default async function NotePage(props: Props) {
     <nav className="dd-note-meta"><Link href="/ru/notes">← Заметки</Link> · <time dateTime={n.publishedAt}>{noteDate(n.publishedAt)}</time> · №{n.id}</nav>
     <article aria-label={n.title}>
       {n.attribution && <p className="dd-note-meta">{n.attribution}</p>}
-      <div className="dd-note-body">{render(n.body, n.id, true)}</div>
+      <div className="dd-note-body">{content}</div>
+      {remaining.size > 0 && <nav className="dd-tags" aria-label="Теги заметки">
+        {[...remaining].map(tag => <Link className="dd-tag" key={tag} prefetch={false} href={notesUrl(tag)}>#{tag}</Link>)}
+      </nav>}
       {n.simplified && <p className="dd-note-meta">Часть оформления или вложений доступна только в Telegram.</p>}
       <footer className="dd-note-links">
         {n.links.map(l => <a key={l.label} href={l.url}>{l.label}</a>)}
