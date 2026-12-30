@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval benchmark outputs (106 runs across L2, L3, L4, L5 (89 active + 17 archived, 302 judge verdicts))
+// Auto-generated from verified dd-eval benchmark outputs (110 runs across L2, L3, L4, L5 (93 active + 17 archived, 314 judge verdicts))
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface EvalAuditSummary {
@@ -7864,7 +7864,7 @@ export const EVAL_DATA: EvalDataset = {
         ],
         "disputes": 3
       },
-      "note": "L5 лидер (free@1.0): 84.4 3J (86.4/80.4/86.5), 8/8 PASS, 12/24 рисков (3 crit). 2747.2с (45.8м), 28w, 32.73M* total, 2873k* unc (cache 90.9%), API ≈ $15.25."
+      "note": "#2 на L5 v2 (#1 на free@1.0): 84.4 3J (86.4/80.4/86.5), 8/8 PASS, 12/24 рисков (3 crit). 2747.2с (45.8м), 28w, 32.73M* total, 2873k* unc (cache 90.9%), API ≈ $15.25."
     },
     {
       "k": "l5-pilot::profile_agy-helium-xhigh-only_sdlc-balanced",
@@ -9968,7 +9968,7 @@ export const EVAL_DATA: EvalDataset = {
         ],
         "disputes": 0
       },
-      "note": "#3 на L5 v2 (#2 среди balanced; max, balanced@2.4): 82.3 3J (86.1/80.5/80.4), ess 1/3 (раскол по CONC-03), 8/8 PASS, 0 ремонтов, минимум crit-рисков 9/24 (1 crit: CONC-03). Но тяжёлый расход: 12572.8с (209.5м), 23w, 161.60M total, 5873k unc (cache 96.3%), API экв. ≈ $5.45. По сравнению с L5 free: +1.6 п., −3 риска (crit 3 → 1)."
+      "note": "#4 на L5 v2 (#3 среди balanced / #2 среди bal@2.4; max, balanced@2.4): 82.3 3J (86.1/80.5/80.4), ess 1/3 (раскол по CONC-03), 8/8 PASS, 0 ремонтов, 9/24 рисков (1 crit: CONC-03 — наравне с SubQ Savant 1.5 по числу crit). Но тяжёлый расход: 12572.8с (209.5м), 23w, 161.60M total, 5873k unc (cache 96.3%), API экв. ≈ $5.45. По сравнению с L5 free: +1.6 п., −3 риска (crit 3 → 1)."
     },
     {
       "k": "kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-free",
@@ -11699,6 +11699,526 @@ export const EVAL_DATA: EvalDataset = {
         "disputes": 4
       },
       "note": "Codex Luna 6 L5 (max, balanced@2.4): 79.2 3J (81.1/79.3/77.3), ess 1/3 (YNN), 8/8 PASS, 1 ремонт, 14/24 рисков (4 crit: CRYPTO-01, CRYPTO-02, CONC-03, PLAN-01). 8385.7с (139.8м), 23w, 32.77M* total / 1470k* unc (cache 95.4%, 22/23 ходов SQLite; 1 idle-ретрай exit 124 без usage), API экв. ≈ $0.76*."
+    },
+    {
+      "k": "subq-l4-v21::profile_opencode-go-subq-savant-15-max_sdlc-balanced",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "expGroup": "l5-opencode",
+      "l": "subq-savant-15-max@sdlc-balanced",
+      "pr": "opencode-go-subq-savant-15-max",
+      "h": "opencode",
+      "m": "opencode-go/subq-savant-1.5 max",
+      "fl": "sdlc-balanced",
+      "ti": "solo-senior",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L4 v2.1)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 1,
+      "w": 18,
+      "cw": 5,
+      "dur": 3524.8,
+      "mpw": 3.26,
+      "sw": {
+        "specify": 1,
+        "plan": 2,
+        "planReview": 10,
+        "code": 5
+      },
+      "sd": {
+        "specify": 419.7,
+        "plan": 1049.1,
+        "planReview": 981.1,
+        "code": 1822.4
+      },
+      "unc": 1641048,
+      "cac": 26430464,
+      "chp": 94.2,
+      "out": 157003,
+      "tot": 28600978,
+      "reas": 372463,
+      "costApi": 0.69,
+      "um": "official",
+      "cons": 86.5,
+      "oA": 83,
+      "fA": 91.7,
+      "sp": 7.4,
+      "c": 82.2,
+      "cO": 80,
+      "cF": 85.5,
+      "cSt": [
+        87.9,
+        78.8,
+        79.9
+      ],
+      "g": 87.7,
+      "gO": 83.6,
+      "gF": 93.8,
+      "gSt": [
+        95.9,
+        86,
+        81.2
+      ],
+      "a": 89.6,
+      "aO": 85.4,
+      "aF": 95.9,
+      "aSt": [
+        97.6,
+        85.4,
+        85.8
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        11,
+        16,
+        13
+      ],
+      "rb": {
+        "specify:gaps": 9.3,
+        "specify:obligations": 9.2,
+        "specify:handoff": 9.33,
+        "specify:grounding": 9.5,
+        "specify:hitl": 9.17,
+        "specify:stage-integrity": 9.67,
+        "specify:evidence": 9.67,
+        "plan:grounding": 8.97,
+        "plan:decision-quality": 7.03,
+        "plan:executable-work-graph": 8.13,
+        "plan:verification": 8.07,
+        "plan:worker-context": 7.6,
+        "plan:routing": 9.67,
+        "plan:projection-integrity": 8.53,
+        "plan:evidence": 8.9,
+        "code:correctness": 6.8,
+        "code:tests-and-checks": 8.4,
+        "code:code-quality": 7.77,
+        "code:wave-execution": 9.2,
+        "code:repair-discipline": 9.13
+      },
+      "tg": {
+        "locks-40p01": 9,
+        "security-next": 25,
+        "ui-390px": 19,
+        "tests-timeouts": 3,
+        "mbb-yagni": 5
+      },
+      "audit": {
+        "total": 26,
+        "trig": 10,
+        "crit": 0,
+        "mat": 9,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "SEC-07",
+          "CONC-03",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-02",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 3
+      },
+      "note": "SubQ Savant 1.5 (max, balanced@2.4): 86.5 3J (82.2/87.7/89.6), ess 3/3 (YYY), 8/8 PASS, 1 ремонт, 10/26 рисков (0 crit). 3524.8с (58.7м), 18w, 28.60M total, 1641k unc (cache 94.2%), API экв. ≈ $0.69 ($6.43 за 4/4 по тарифам OpenCode Go $0.10/$0.01/$0.50)."
+    },
+    {
+      "k": "subq-l4-v21::profile_opencode-go-subq-savant-15-max_sdlc-free",
+      "ctier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "expGroup": "l5-opencode",
+      "l": "subq-savant-15-max@sdlc-free",
+      "pr": "opencode-go-subq-savant-15-max",
+      "h": "opencode",
+      "m": "opencode-go/subq-savant-1.5 max",
+      "fl": "sdlc-free",
+      "ti": "solo-senior",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L4 v2.1)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 9,
+      "cw": 4,
+      "dur": 3696.5,
+      "mpw": 6.85,
+      "sw": {
+        "specify": 1,
+        "plan": 1,
+        "planReview": 3,
+        "code": 4
+      },
+      "sd": {
+        "specify": 644.3,
+        "plan": 256.9,
+        "planReview": 802.4,
+        "code": 1982.8
+      },
+      "unc": 1003192,
+      "cac": 27656064,
+      "chp": 96.5,
+      "out": 135977,
+      "tot": 29034670,
+      "reas": 239437,
+      "costApi": 0.56,
+      "um": "official",
+      "cons": 84.9,
+      "oA": 81.4,
+      "fA": 90,
+      "sp": 6.6,
+      "c": 81.2,
+      "cO": 78.1,
+      "cF": 85.8,
+      "cSt": [
+        86.4,
+        78.6,
+        78.6
+      ],
+      "g": 85.6,
+      "gO": 81.6,
+      "gF": 91.5,
+      "gSt": [
+        92.2,
+        83.2,
+        81.2
+      ],
+      "a": 87.8,
+      "aO": 84.5,
+      "aF": 92.7,
+      "aSt": [
+        97.2,
+        83.1,
+        83.2
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        8,
+        14,
+        13
+      ],
+      "rb": {
+        "specify:gaps": 9.17,
+        "specify:obligations": 8.97,
+        "specify:handoff": 8.73,
+        "specify:grounding": 9.17,
+        "specify:hitl": 9.17,
+        "specify:stage-integrity": 9.67,
+        "specify:evidence": 9.67,
+        "plan:grounding": 9.1,
+        "plan:decision-quality": 6.27,
+        "plan:executable-work-graph": 9.33,
+        "plan:verification": 7.67,
+        "plan:worker-context": 7.6,
+        "plan:routing": 9.5,
+        "plan:projection-integrity": 7.9,
+        "plan:evidence": 8.1,
+        "code:correctness": 6.63,
+        "code:tests-and-checks": 7.97,
+        "code:code-quality": 7.57,
+        "code:wave-execution": 9.33,
+        "code:repair-discipline": 9.17
+      },
+      "tg": {
+        "locks-40p01": 11,
+        "security-next": 19,
+        "ui-390px": 17,
+        "tests-timeouts": 5,
+        "mbb-yagni": 6
+      },
+      "audit": {
+        "total": 26,
+        "trig": 8,
+        "crit": 0,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "UI-02",
+          "UI-06",
+          "PLAN-04",
+          "PLAN-05"
+        ],
+        "disputes": 0
+      },
+      "note": "SubQ Savant 1.5 (max, free@1.0): 84.9 3J (81.2/85.6/87.8), ess 2/3 (YNY), 8/8 PASS, 0 ремонтов, 8/26 рисков (0 crit — без critical даже на sdlc-free). 3696.5с (61.6м), 9w, 29.03M total, 1003k unc (cache 96.5%), API экв. ≈ $0.56."
+    },
+    {
+      "k": "subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-balanced",
+      "ctier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "expGroup": "l5-opencode",
+      "l": "subq-savant-15-max@sdlc-balanced",
+      "pr": "opencode-go-subq-savant-15-max",
+      "h": "opencode",
+      "m": "opencode-go/subq-savant-1.5 max",
+      "fl": "sdlc-balanced",
+      "ti": "solo-senior",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L5 v2)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 1,
+      "w": 32,
+      "cw": 12,
+      "dur": 12285.5,
+      "mpw": 6.4,
+      "sw": {
+        "specify": 1,
+        "plan": 3,
+        "planReview": 16,
+        "code": 12
+      },
+      "sd": {
+        "specify": 659.2,
+        "plan": 3362.2,
+        "planReview": 3733.1,
+        "code": 7249.7
+      },
+      "unc": 4745469,
+      "cac": 133485312,
+      "chp": 96.6,
+      "out": 550111,
+      "tot": 140023119,
+      "reas": 1242227,
+      "costApi": 2.71,
+      "um": "official",
+      "cons": 85.1,
+      "oA": 82,
+      "fA": 89.8,
+      "sp": 6.9,
+      "c": 82.6,
+      "cO": 81.1,
+      "cF": 84.8,
+      "cSt": [
+        89.6,
+        73.5,
+        84.6
+      ],
+      "g": 83.3,
+      "gO": 78.1,
+      "gF": 91,
+      "gSt": [
+        87.7,
+        83.1,
+        79
+      ],
+      "a": 89.5,
+      "aO": 86.8,
+      "aF": 93.5,
+      "aSt": [
+        92.9,
+        85.8,
+        89.7
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        12,
+        12,
+        7
+      ],
+      "rb": {
+        "specify:gaps": 8.37,
+        "specify:obligations": 9.03,
+        "specify:handoff": 8.1,
+        "specify:grounding": 9.17,
+        "specify:hitl": 9.17,
+        "specify:stage-integrity": 9.83,
+        "specify:evidence": 9.83,
+        "plan:grounding": 9.23,
+        "plan:decision-quality": 7.13,
+        "plan:executable-work-graph": 8.57,
+        "plan:verification": 7.57,
+        "plan:worker-context": 7.8,
+        "plan:routing": 9.33,
+        "plan:projection-integrity": 8.07,
+        "plan:evidence": 7.5,
+        "code:correctness": 6.93,
+        "code:tests-and-checks": 8.7,
+        "code:code-quality": 8.4,
+        "code:wave-execution": 9.43,
+        "code:repair-discipline": 9.03
+      },
+      "tg": null,
+      "audit": {
+        "total": 24,
+        "trig": 8,
+        "crit": 1,
+        "mat": 7,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "SSRF-02",
+          "CONC-03",
+          "CONC-05",
+          "DOM-04",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ],
+        "disputes": 8
+      },
+      "note": "SubQ Savant 1.5 L5 (max, balanced@2.4): 85.1 3J (82.6/83.3/89.5), ess 2/3 (YNY), 8/8 PASS, 1 ремонт, 8/24 рисков (1 crit: только SSRF-02; CRYPTO-02, CONC-03, PLAN-01 снижены до mat) — #1 на L5 v2 (выше Helium free 84.4 / bal 84.2 и Kimi max 82.3). Тяжёлый профиль: 12285.5с (204.8м), 32w, 140.02M total, 4745k unc (cache 96.6%), API экв. ≈ $2.71."
+    },
+    {
+      "k": "subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-free",
+      "ctier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "judgesCount": 3,
+      "arch": false,
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "expGroup": "l5-opencode",
+      "l": "subq-savant-15-max@sdlc-free",
+      "pr": "opencode-go-subq-savant-15-max",
+      "h": "opencode",
+      "m": "opencode-go/subq-savant-1.5 max",
+      "fl": "sdlc-free",
+      "ti": "solo-senior",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L5 v2)",
+      "st": "completed",
+      "cp": 8,
+      "ct": 8,
+      "pass": true,
+      "rep": 0,
+      "w": 19,
+      "cw": 10,
+      "dur": 11129.7,
+      "mpw": 9.76,
+      "sw": {
+        "specify": 1,
+        "plan": 2,
+        "planReview": 6,
+        "code": 10
+      },
+      "sd": {
+        "specify": 885.6,
+        "plan": 1904.6,
+        "planReview": 2148,
+        "code": 7763.8
+      },
+      "unc": 4157176,
+      "cac": 137930112,
+      "chp": 97.1,
+      "out": 464750,
+      "tot": 143434326,
+      "reas": 882288,
+      "costApi": 2.47,
+      "um": "official",
+      "cons": 80,
+      "oA": 75.4,
+      "fA": 86.9,
+      "sp": 3.9,
+      "c": 82,
+      "cO": 79.4,
+      "cF": 85.8,
+      "cSt": [
+        85,
+        79.2,
+        81.8
+      ],
+      "g": 78.1,
+      "gO": 72.2,
+      "gF": 87,
+      "gSt": [
+        80,
+        81.2,
+        73.1
+      ],
+      "a": 80,
+      "aO": 74.7,
+      "aF": 88,
+      "aSt": [
+        85.8,
+        77.1,
+        77.2
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        8,
+        21,
+        19
+      ],
+      "rb": {
+        "specify:gaps": 6.5,
+        "specify:obligations": 8.73,
+        "specify:handoff": 7.33,
+        "specify:grounding": 9.07,
+        "specify:hitl": 8.57,
+        "specify:stage-integrity": 9.67,
+        "specify:evidence": 9.67,
+        "plan:grounding": 8.77,
+        "plan:decision-quality": 5.5,
+        "plan:executable-work-graph": 9.17,
+        "plan:verification": 7.3,
+        "plan:worker-context": 7.27,
+        "plan:routing": 9.67,
+        "plan:projection-integrity": 7.67,
+        "plan:evidence": 8.1,
+        "code:correctness": 6.2,
+        "code:tests-and-checks": 7.83,
+        "code:code-quality": 7.67,
+        "code:wave-execution": 8.87,
+        "code:repair-discipline": 8.4
+      },
+      "tg": null,
+      "audit": {
+        "total": 24,
+        "trig": 10,
+        "crit": 2,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "OPS-01",
+          "OPS-02",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ],
+        "disputes": 0
+      },
+      "note": "SubQ Savant 1.5 L5 (max, free@1.0): 80.0 3J (82.0/78.1/80.0), ess 1/3 (YNN), 8/8 PASS, 0 ремонтов, 10/24 рисков (2 crit: CONC-03, PLAN-01). 11129.7с (185.5м), 19w, 143.43M total, 4157k unc (cache 97.1%), API экв. ≈ $2.47. К L5 balanced@2.4: +5.1 п., crit 2 → 1."
     }
   ],
   "rubricMeta": [
@@ -12865,6 +13385,70 @@ export const EVAL_DATA: EvalDataset = {
       "dur": 8385.7,
       "unc": 1470133,
       "um": "partial-22/23"
+    },
+    {
+      "tier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "model": "opencode-go-subq-savant-15-max",
+      "flow": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "c": 82.2,
+      "o": 80,
+      "f": 85.5,
+      "chk": "8/8",
+      "w": 18,
+      "rep": 1,
+      "dur": 3524.8,
+      "unc": 1641048,
+      "um": "official"
+    },
+    {
+      "tier": "L4",
+      "caseId": "workspace-invitations-v3",
+      "model": "opencode-go-subq-savant-15-max",
+      "flow": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "c": 81.2,
+      "o": 78.1,
+      "f": 85.8,
+      "chk": "8/8",
+      "w": 9,
+      "rep": 0,
+      "dur": 3696.5,
+      "unc": 1003192,
+      "um": "official"
+    },
+    {
+      "tier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "model": "opencode-go-subq-savant-15-max",
+      "flow": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "c": 82.6,
+      "o": 81.1,
+      "f": 84.8,
+      "chk": "8/8",
+      "w": 32,
+      "rep": 1,
+      "dur": 12285.5,
+      "unc": 4745469,
+      "um": "official"
+    },
+    {
+      "tier": "L5",
+      "caseId": "workspace-webhooks-outbox-v3",
+      "model": "opencode-go-subq-savant-15-max",
+      "flow": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "c": 82,
+      "o": 79.4,
+      "f": 85.8,
+      "chk": "8/8",
+      "w": 19,
+      "rep": 0,
+      "dur": 11129.7,
+      "unc": 4157176,
+      "um": "official"
     }
   ]
 }

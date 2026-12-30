@@ -49,8 +49,8 @@ export async function generateMetadata(): Promise<Metadata> {
         ? 'dd-eval · Winter 2026 — Models, Harnesses & Judges'
         : 'dd-eval · Зима 2026 — Замеры моделей, упряжек и судей',
       description: isEn
-        ? '106 runs across L2–L5 tasks and 302 verdicts from three judges (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).'
-        : '106 прогонов на задачах L2–L5 и 302 вердикта трёх судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
+        ? '110 runs across L2–L5 tasks and 314 verdicts from three judges (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).'
+        : '110 прогонов на задачах L2–L5 и 314 вердиктов трёх судей (Claude, Codex gpt-6.2-sol, Agy gemini-4-neon).',
     },
     icons: {
       icon: [

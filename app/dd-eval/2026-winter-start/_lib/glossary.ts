@@ -200,7 +200,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Ранговая корреляция судей',
     definition:
-      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 93 тройкам — 0.85–0.93).',
+      'Коэффициент от −1 до +1, показывающий близость расстановки мест у двух судей. В базовом срезе direct (33 прогона PASS+FAIL) ρ держится на уровне 0.80–0.87 (по всем 97 тройкам — 0.84–0.92).',
   },
   kendall: {
     id: 'kendall',
@@ -261,7 +261,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   opencode: {
     id: 'opencode',
     term: 'OpenCode (OpenCode Go)',
-    short: 'CLI-упряжка с подпиской Go для DeepSeek, Kimi, Muse Ember и Hy4.1',
+    short: 'CLI-упряжка с подпиской Go для DeepSeek, Kimi, SubQ Savant, Muse Ember и Hy4.1',
     definition:
       'Мультипровайдерный CLI с учётом точной ревизии модели (например rev 1214) и полным трекингом токенов (completeness: complete). Нейтральное семейство к тройке судей Claude/Codex/Agy.',
   },
@@ -284,7 +284,14 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Kimi K3.2 Flash (max)',
     short: 'Тяжёлая reasoning-модель в OpenCode Go ($0.30/$1.20)',
     definition:
-      'Модель opencode-go/kimi-k3.2-flash (усилие max) с тарифом $0.30 in / $0.006 cache / $1.20 out за 1M. Закрыла 4/4 (8/8 PASS): L5 balanced@2.4 взяла #3 (#2 среди balanced, 82.3 3J, 9/24, 1 crit CONC-03, 0 ремонтов, 161.6M tok, 209.5м, ≈$5.45), L5 free@1.0 — 80.7 3J (12/24, 3 crit, 115.6M* tok, 156.4м, ≈$4.41*).',
+      'Модель opencode-go/kimi-k3.2-flash (усилие max) с тарифом $0.30 in / $0.006 cache / $1.20 out за 1M. Закрыла 4/4 (8/8 PASS): L5 balanced@2.4 взяла #4 (#3 среди balanced / #2 среди bal@2.4, 82.3 3J, 9/24, 1 crit CONC-03, 0 ремонтов, 161.6M tok, 209.5м, ≈$5.45), L5 free@1.0 — 80.7 3J (12/24, 3 crit, 115.6M* tok, 156.4м, ≈$4.41*).',
+  },
+  'subq-savant-15': {
+    id: 'subq-savant-15',
+    term: 'SubQ Savant 1.5 (max)',
+    short: 'Лидер L5 v2 (85.1 3J, 1 crit) в OpenCode Go (4M контекст, $0.10/$0.50)',
+    definition:
+      'Модель opencode-go/subq-savant-1.5 (варианты low/high/max, контекст 4M, тариф $0.10 in / $0.01 cache / $0.50 out за 1M; на OpenRouter вдвое дешевле). Закрыла 4/4 (8/8 PASS, 0 сбоев и ретраев, ≈$6.43 суммарно): L5 balanced@2.4 вышла на #1 в L5 v2 (85.1 3J, YNY, 8/24, 1 crit SSRF-02, 204.8м, 140.02M tok, $2.71), L5 free@1.0 — 80.0 3J (10/24, 2 crit, 185.5м, 143.43M tok, $2.47), L4 balanced@2.4 — 86.5 3J (YYY, 10/26, 0 crit, 58.7м, $0.69), L4 free@1.0 — 84.9 3J (YNY, 8/26, 0 crit даже на free, 61.6м, $0.56).',
   },
   'muse-ember-11': {
     id: 'muse-ember-11',

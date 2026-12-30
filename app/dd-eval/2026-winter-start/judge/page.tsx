@@ -19,11 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
       ? 'dd-eval Winter 2026: judge meta-eval (Claude vs Codex vs Agy) — Deksden'
       : 'dd-eval Зима 2026: мета-эвал судей (Claude vs Codex vs Agy) — Deksden',
     description: isEn
-      ? 'How three judges (Claude, Codex gpt-6.2-sol, and Agy gemini-4-neon) scored 93 L2–L5 triples (33 direct + 21 v2 + 25 v2.1 + 14 v1 = 279 verdicts): calibration, Self-Bias with neutral OpenCode, correlations, and 19 dispute case studies.'
-      : 'Как три судьи (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon) оценили 93 тройки L2–L5 (33 direct + 21 v2 + 25 v2.1 + 14 v1 = 279 вердиктов): калибровка, Self-Bias с нейтральным OpenCode, корреляции и разбор 19 споров.',
+      ? 'How three judges (Claude, Codex gpt-6.2-sol, and Agy gemini-4-neon) scored 97 L2–L5 triples (33 direct + 23 v2 + 27 v2.1 + 14 v1 = 291 verdicts): calibration, Self-Bias with neutral OpenCode, correlations, and 20 dispute case studies.'
+      : 'Как три судьи (Claude, Codex gpt-6.2-sol и Agy gemini-4-neon) оценили 97 троек L2–L5 (33 direct + 23 v2 + 27 v2.1 + 14 v1 = 291 вердикт): калибровка, Self-Bias с нейтральным OpenCode, корреляции и разбор 20 споров.',
     ogTitle: isEn
-      ? 'dd-eval Winter 2026: who judged the L2–L5 matrix and how (279 verdicts)'
-      : 'dd-eval Зима 2026: кто и как судил матрицу L2–L5 (279 вердиктов)',
+      ? 'dd-eval Winter 2026: who judged the L2–L5 matrix and how (291 verdicts)'
+      : 'dd-eval Зима 2026: кто и как судил матрицу L2–L5 (291 вердикт)',
     ogDescription: isEn
       ? 'Score comparison of Claude, Codex gpt-6.2-sol, and Agy gemini-4-neon across L2–L5 (direct, v1, v2, and v2.1, incl. OpenCode) + PDF / XLSX downloads.'
       : 'Сравнение оценок Claude, Codex gpt-6.2-sol и Agy gemini-4-neon на задачах L2–L5 (direct, v1, v2 и v2.1, вкл. OpenCode) + выгрузка PDF / XLSX.',

@@ -194,7 +194,7 @@ export const RUN_NOTES_EN: Record<string, string> = {
   'hvh-l4-r2::profile_agy-hydrogen-xhigh-only_sdlc-balanced':
     'Repeat r2 L4 v2.1 (balanced@2.3): 85.8 3J (85.9/85.7/85.7; Claude patched in), ess 3/3, 9/26 risks (1 crit). 1965.5s, 18w, 18.22M* total, 1377k* unc (cache 92.1%), API ≈ $8.86.',
   'l5-pilot::profile_agy-helium-xhigh-only_sdlc-free':
-    'L5 leader (free@1.0): 84.4 3J (86.4/80.4/86.5), 8/8 PASS, 12/24 risks (3 crit). 2747.2s (45.8m), 28w, 32.73M* total, 2873k* unc (cache 90.9%), API ≈ $15.25.',
+    '#2 on L5 v2 (#1 on free@1.0): 84.4 3J (86.4/80.4/86.5), 8/8 PASS, 12/24 risks (3 crit). 2747.2s (45.8m), 28w, 32.73M* total, 2873k* unc (cache 90.9%), API ≈ $15.25.',
   'l5-pilot::profile_agy-helium-xhigh-only_sdlc-balanced':
     'L5 balanced@2.3 (Agy 3/3 patched in): 84.2 3J (86.4/79.1/87.1), 8/8 PASS, 12/24 risks (2 crit). 2.8–6.1× faster than DeepSeek/Hy4.1/Kimi (34.5m; only Muse Ember bal@2.4 29.0m is faster), 19w, 23.57M* total, 2471k* unc (cache 89.1%), API ≈ $12.21.',
   'l5-pilot::profile_codex-sol-terra_sdlc-balanced':
@@ -226,7 +226,7 @@ export const RUN_NOTES_EN: Record<string, string> = {
   'kimi-l4-v21::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced':
     'Kimi K3.2 Flash (max, balanced@2.4): 85.3 3J (86.2/83.5/86.1), ess 2/3, 8/8 PASS, 10/26 risks (0 crit). balanced cut total tokens by 52% and duration by 34% vs free. 2853.4s (47.6m), 13w, 26.13M total, 1056k unc (cache 95.9%), API eq ≈ $0.94.',
   'kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced':
-    '#3 on L5 v2 (#2 among balanced; max, balanced@2.4): 82.3 3J (86.1/80.5/80.4), ess 1/3 (split on CONC-03), 8/8 PASS, 0 repairs, fewest critical risks 9/24 (1 crit: CONC-03). Heavy footprint: 12572.8s (209.5m), 23w, 161.60M total, 5873k unc (cache 96.3%), API eq ≈ $5.45. vs L5 free: +1.6 pts, −3 risks (crit 3 → 1).',
+    '#4 on L5 v2 (#3 among balanced / #2 among bal@2.4; max, balanced@2.4): 82.3 3J (86.1/80.5/80.4), ess 1/3 (split on CONC-03), 8/8 PASS, 0 repairs, 9/24 risks (1 crit: CONC-03 — tied with SubQ Savant 1.5 for fewest crit). Heavy footprint: 12572.8s (209.5m), 23w, 161.60M total, 5873k unc (cache 96.3%), API eq ≈ $5.45. vs L5 free: +1.6 pts, −3 risks (crit 3 → 1).',
   'kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-free':
     'Kimi K3.2 Flash L5 (max, free@1.0): 80.7 3J (85.6/77.4/79.0), ess 1/3, 8/8 PASS, 0 repairs, 12/24 risks (3 crit: CRYPTO-02, SSRF-02, CONC-03). Faster and cheaper than balanced (9383.7s / 156.4m, 33w, 115.58M* total, 5797k* unc, cache 94.9%, API eq ≈ $4.41 over 42/46 turns; 4 null turns were instant Weekly-quota rejections), but −1.6 pts and +2 crit vs balanced@2.4.',
   'muse-l4-v21::profile_opencode-go-muse-ember-11-max_sdlc-free':
@@ -253,6 +253,14 @@ export const RUN_NOTES_EN: Record<string, string> = {
     'Codex Luna 6 L5 (max, free@1.0): 79.8 3J (82.0/78.4/79.0), ess 1/3 (YNN), 8/8 PASS, 1 repair, 16/24 risks (2 crit: CONC-03, PLAN-01). Beat Terra free (78.1), Hy4.1 (78.8), and Muse Ember (77.3/73.3) on 3J, though slow: 8350.9s (139.2m), 24w, 34.42M* total / 1609k* unc (cache 95.2%, 23/25 SQLite turns; 2 exit-124 idle retries without usage), API eq ≈ $0.77*.',
   'luna-l5-v2::profile_codex-luna-only-max_sdlc-balanced':
     'Codex Luna 6 L5 (max, balanced@2.4): 79.2 3J (81.1/79.3/77.3), ess 1/3 (YNN), 8/8 PASS, 1 repair, 14/24 risks (4 crit: CRYPTO-01, CRYPTO-02, CONC-03, PLAN-01). 8385.7s (139.8m), 23w, 32.77M* total / 1470k* unc (cache 95.4%, 22/23 SQLite turns; 1 exit-124 idle retry without usage), API eq ≈ $0.76*.',
+  'subq-l4-v21::profile_opencode-go-subq-savant-15-max_sdlc-balanced':
+    'SubQ Savant 1.5 (max, balanced@2.4): 86.5 3J (82.2/87.7/89.6), ess 3/3 (YYY), 8/8 PASS, 1 repair, 10/26 risks (0 crit). 3524.8s (58.7m), 18w, 28.60M total, 1641k unc (cache 94.2%), API eq ≈ $0.69 ($6.43 total for 4/4 at OpenCode Go $0.10/$0.01/$0.50).',
+  'subq-l4-v21::profile_opencode-go-subq-savant-15-max_sdlc-free':
+    'SubQ Savant 1.5 (max, free@1.0): 84.9 3J (81.2/85.6/87.8), ess 2/3 (YNY), 8/8 PASS, 0 repairs, 8/26 risks (0 crit — zero criticals even on sdlc-free). 3696.5s (61.6m), 9w, 29.03M total, 1003k unc (cache 96.5%), API eq ≈ $0.56.',
+  'subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-balanced':
+    'SubQ Savant 1.5 L5 (max, balanced@2.4): 85.1 3J (82.6/83.3/89.5), ess 2/3 (YNY), 8/8 PASS, 1 repair, 8/24 risks (1 crit: SSRF-02 only; CRYPTO-02, CONC-03, and PLAN-01 downgraded to mat) — #1 on L5 v2 (ahead of Helium free 84.4 / bal 84.2 and Kimi max 82.3). Heavy footprint: 12285.5s (204.8m), 32w, 140.02M total, 4745k unc (cache 96.6%), API eq ≈ $2.71.',
+  'subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-free':
+    'SubQ Savant 1.5 L5 (max, free@1.0): 80.0 3J (82.0/78.1/80.0), ess 1/3 (YNN), 8/8 PASS, 0 repairs, 10/24 risks (2 crit: CONC-03, PLAN-01). 11129.7s (185.5m), 19w, 143.43M total, 4157k unc (cache 97.1%), API eq ≈ $2.47. vs L5 balanced@2.4: +5.1 pts, crit 2 → 1.',
 }
 
 export const JUDGE_CASE_STUDIES_EN: Record<
@@ -413,7 +421,7 @@ export const JUDGE_CASE_STUDIES_EN: Record<
     agyNote: 'L5 bal@2.4: 76.7 (Out 71.7 / Flow 84.1, ess FAIL, 22 def.). L4: 75.1 (free) and 73.8 (bal).',
   },
   'l5-kimi-max-conc03-deadlock-split': {
-    title: '17. Kimi K3.2 max L5: best risk profile (9/24), yet YNN on CONC-03',
+    title: '17. Kimi K3.2 max L5: prior lowest risk count (9/24, before SubQ 8/24), yet YNN on CONC-03',
     verdictWho: 'Claude PASS vs Codex/Agy FAIL',
     summary:
       'On L5 (balanced@2.4), Kimi K3.2 Flash max closed every SSRF risk plus CRYPTO-01/03 (9/24 risks, 1 crit, 0 repairs, 8/8 PASS). Yet all three judges spotted one systemic CONC-03 defect (AB-BA 40P01 deadlock on workspace_members and a 1ms lease margin above the 5s HTTP timeout): Claude rated it medium while Codex and Agy rated it critical (Δ = 5.7 pts).',
@@ -439,6 +447,16 @@ export const JUDGE_CASE_STUDIES_EN: Record<
     claudeNote: 'Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 bal r2: 81.2 (ess PASS), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).',
     codexNote: 'Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 bal r2: 81.0 (ess FAIL), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).',
     agyNote: 'Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 bal r2: 79.3 (ess PASS), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL).',
+  },
+  'l4-l5-subq-savant-15-max-l5-leader-split': {
+    title: '20. SubQ Savant 1.5 max (L4/L5): #1 on L5 v2 (85.1 3J, 1 crit) & judge spread Δ = 6.6–7.4',
+    badge: 'risk-audit:v2 / v2.1 · OpenCode',
+    verdictWho: 'Agy 87.8–89.6 vs Claude 81.2–82.6',
+    summary:
+      'Neutral OpenCode Go model SubQ Savant 1.5 max (4M context, $0.10/$0.01/$0.50) closed 4/4 (8/8 PASS, 0 failures or retries, ≈$6.43 total). On L5 balanced@2.4 it took #1 on L5 v2 (85.1 3J, 8/24 risks, 1 crit: SSRF-02; free → bal +5.1 pts), and on L4 it cleared even sdlc-free with 0 critical risks (8/26). Agy scored it noticeably higher than Claude (Δ = 6.6–7.4 on L4 and 6.9 on L5 bal), while Codex confirmed the L5 bal jump (83.3 vs 78.1 on free). L5 footprint is heavy: 185.5–204.8m and 140–143M tokens.',
+    claudeNote: 'L4 free: 81.2 (ess PASS, 8 def.) · L4 bal: 82.2 (ess PASS, 11 def.) · L5 free: 82.0 (ess PASS, 8 def.) · L5 bal: 82.6 (Out 81.1 / Flow 84.8, ess PASS, 12 def., 2 disputes) — strict, steady 81.2–82.6 band.',
+    codexNote: 'L4 free: 85.6 (ess FAIL, 14 def.) · L4 bal: 87.7 (ess PASS, 16 def.) · L5 free: 78.1 (ess FAIL, 21 def.) · L5 bal: 83.3 (Out 78.1 / Flow 91.0, ess FAIL, 12 def., 2 disputes) — confirmed the L5 free → bal jump (+5.2 pts).',
+    agyNote: 'L4 free: 87.8 (ess PASS, 13 def.) · L4 bal: 89.6 (ess PASS, 13 def.) · L5 free: 80.0 (ess FAIL, 19 def.) · L5 bal: 89.5 (Out 86.8 / Flow 93.5, ess PASS, 7 def., 4 disputes) — even without Agy, Claude+Codex average 83.0 on L5 bal.',
   },
 }
 

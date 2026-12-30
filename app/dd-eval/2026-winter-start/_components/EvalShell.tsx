@@ -362,8 +362,8 @@ function WinterBlueprintBanner({ activePage, isEn }: { activePage: 'eval' | 'jud
                 ? 'dd-eval · Winter 2026 · Isolated L2–L5 worktrees'
                 : 'dd-eval · Зима 2026 · Изолированные ворктри L2–L5'
               : isEn
-                ? 'dd-eval · Winter 2026 · Judge comparison (279 verdicts, L2–L5)'
-                : 'dd-eval · Зима 2026 · Сравнение судей (279 вердиктов, L2–L5)'}
+                ? 'dd-eval · Winter 2026 · Judge comparison (291 verdicts, L2–L5)'
+                : 'dd-eval · Зима 2026 · Сравнение судей (291 вердикт, L2–L5)'}
           </strong>{' '}
           {isEn ? (
             <>

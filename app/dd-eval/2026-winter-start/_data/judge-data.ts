@@ -1,4 +1,4 @@
-// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 21 v2 + 25 v2.1 + 14 v1 = 93 runs, 279 verdicts)
+// Auto-generated from verified dd-eval 3-way judge datasets (33 direct + 23 v2 + 27 v2.1 + 14 v1 = 97 runs, 291 verdicts)
 export type JudgingScheme = "direct" | "risk-audit:v2" | "risk-audit:v2.1" | "risk-audit:v1"
 
 export interface JudgeAuditSummary {
@@ -1717,48 +1717,48 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "riskAuditV2": [
       {
-        "j": "Claude (142 всего)",
+        "j": "Claude (162 всего)",
         "crit": 2,
-        "high": 7,
-        "med": 133,
-        "attr": "Planner 79 · Worker 46 · None 17"
+        "high": 13,
+        "med": 147,
+        "attr": "Planner 93 · Worker 52 · None 17"
       },
       {
-        "j": "Codex (382 всего)",
-        "crit": 64,
-        "high": 15,
-        "med": 303,
-        "attr": "Planner 181 · Worker 151 · None 50"
+        "j": "Codex (415 всего)",
+        "crit": 69,
+        "high": 19,
+        "med": 327,
+        "attr": "Planner 201 · Worker 159 · None 55"
       },
       {
-        "j": "Agy (334 всего)",
-        "crit": 56,
-        "high": 50,
-        "med": 228,
-        "attr": "Planner 179 · Worker 155 · None 0"
+        "j": "Agy (360 всего)",
+        "crit": 62,
+        "high": 52,
+        "med": 246,
+        "attr": "Planner 196 · Worker 163 · None 1"
       }
     ],
     "riskAuditV21": [
       {
-        "j": "Claude (140 всего)",
+        "j": "Claude (159 всего)",
         "crit": 0,
-        "high": 1,
-        "med": 139,
-        "attr": "Planner 98 · Worker 32 · None 10"
+        "high": 2,
+        "med": 157,
+        "attr": "Planner 108 · Worker 40 · None 11"
       },
       {
-        "j": "Codex (379 всего)",
+        "j": "Codex (409 всего)",
         "crit": 15,
         "high": 16,
-        "med": 348,
-        "attr": "Planner 207 · Worker 126 · None 46"
+        "med": 378,
+        "attr": "Planner 225 · Worker 138 · None 46"
       },
       {
-        "j": "Agy (333 всего)",
+        "j": "Agy (359 всего)",
         "crit": 8,
-        "high": 39,
-        "med": 286,
-        "attr": "Planner 210 · Worker 121 · None 2"
+        "high": 40,
+        "med": 311,
+        "attr": "Planner 228 · Worker 129 · None 2"
       }
     ],
     "riskAuditV1": [
@@ -1786,25 +1786,25 @@ export const JUDGE_DATA: JudgeDataset = {
     ],
     "allRuns": [
       {
-        "j": "Claude (418 всего)",
+        "j": "Claude (457 всего)",
         "crit": 2,
-        "high": 22,
-        "med": 394,
-        "attr": "Planner 266 · Worker 117 · None 35"
+        "high": 29,
+        "med": 426,
+        "attr": "Planner 290 · Worker 131 · None 36"
       },
       {
-        "j": "Codex (1076 всего)",
-        "crit": 85,
-        "high": 58,
-        "med": 933,
-        "attr": "Planner 563 · Worker 403 · None 110"
+        "j": "Codex (1139 всего)",
+        "crit": 90,
+        "high": 62,
+        "med": 987,
+        "attr": "Planner 601 · Worker 423 · None 115"
       },
       {
-        "j": "Agy (838 всего)",
-        "crit": 80,
-        "high": 103,
-        "med": 655,
-        "attr": "Planner 488 · Worker 348 · None 2"
+        "j": "Agy (890 всего)",
+        "crit": 86,
+        "high": 106,
+        "med": 698,
+        "attr": "Planner 523 · Worker 364 · None 3"
       }
     ]
   },
@@ -1988,7 +1988,7 @@ export const JUDGE_DATA: JudgeDataset = {
     {
       "id": "l5-kimi-max-conc03-deadlock-split",
       "key": "kimi-l5-v2::profile_opencode-go-kimi-k32-flash-max_sdlc-balanced",
-      "title": "17. Kimi K3.2 max L5: лучший риск-профиль (9/24), но YNN по CONC-03",
+      "title": "17. Kimi K3.2 max L5: прежний минимум рисков (9/24, до SubQ 8/24), но YNN по CONC-03",
       "badge": "risk-audit:v2 · OpenCode",
       "verdictWho": "Claude PASS vs Codex/Agy FAIL",
       "summary": "На L5 (balanced@2.4) Kimi K3.2 Flash max закрыла все SSRF-риски и CRYPTO-01/03 (9/24 рисков, 1 crit, 0 ремонтов, 8/8 PASS). Но все три судьи нашли один системный дефект CONC-03 (AB-BA deadlock 40P01 на workspace_members и запас lease 1 мс поверх 5s HTTP-таймаута): Claude классифицировал его как medium, а Codex и Agy — как critical (Δ = 5.7 п.).",
@@ -2017,6 +2017,17 @@ export const JUDGE_DATA: JudgeDataset = {
       "claudeNote": "Terra L4 bal: 86.8 (YYY), L4 free: 82.7 (YYY), L5 bal r2: 81.2 (ess PASS), L5 free: 76.9 (ess PASS). Luna L4 bal: 83.3 (YYY), L4 free: 82.1 (ess PASS), L5 free: 82.0 (ess PASS), L5 bal: 81.1 (ess PASS).",
       "codexNote": "Terra L4 bal: 88.1 (YYY), L4 free: 85.1 (YYY), L5 bal r2: 81.0 (ess FAIL), L5 free: 79.8 (ess FAIL). Luna L4 bal: 84.4 (YYY, Δ=1.2), L4 free: 80.4 (ess FAIL), L5 free: 78.4 (ess FAIL), L5 bal: 79.3 (ess FAIL).",
       "agyNote": "Terra L4 bal: 89.2 (YYY), L4 free: 80.3 (YYY), L5 bal r2: 79.3 (ess PASS), L5 free: 77.7 (ess PASS). Luna L4 bal: 84.5 (YYY), L4 free: 77.5 (ess PASS), L5 free: 79.0 (ess FAIL), L5 bal: 77.3 (ess FAIL)."
+    },
+    {
+      "id": "l4-l5-subq-savant-15-max-l5-leader-split",
+      "key": "subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-balanced",
+      "title": "20. SubQ Savant 1.5 max (L4/L5): #1 на L5 v2 (85.1 3J, 1 crit) и разброс Δ = 6.6–7.4",
+      "badge": "risk-audit:v2 / v2.1 · OpenCode",
+      "verdictWho": "Agy 87.8–89.6 vs Claude 81.2–82.6",
+      "summary": "Нейтральная модель OpenCode Go SubQ Savant 1.5 max (контекст 4M, $0.10/$0.01/$0.50) закрыла 4/4 (8/8 PASS, 0 сбоев и ретраев, ≈$6.43 суммарно). На L5 balanced@2.4 она вышла на #1 в L5 v2 (85.1 3J, 8/24 рисков, 1 crit: SSRF-02; free → bal +5.1 п.), а на L4 прошла без critical даже sdlc-free (8/26, 0 crit). При этом Agy оценил её заметно выше Claude (Δ = 6.6–7.4 на L4 и 6.9 на L5 bal), тогда как Codex подтвердил скачок L5 bal (83.3 vs 78.1 на free). Расход на L5 тяжёлый: 185.5–204.8м и 140–143M токенов.",
+      "claudeNote": "L4 free: 81.2 (ess PASS, 8 деф.) · L4 bal: 82.2 (ess PASS, 11 деф.) · L5 free: 82.0 (ess PASS, 8 деф.) · L5 bal: 82.6 (Out 81.1 / Flow 84.8, ess PASS, 12 деф., 2 диспута) — строгий ровный коридор 81.2–82.6.",
+      "codexNote": "L4 free: 85.6 (ess FAIL, 14 деф.) · L4 bal: 87.7 (ess PASS, 16 деф.) · L5 free: 78.1 (ess FAIL, 21 деф.) · L5 bal: 83.3 (Out 78.1 / Flow 91, ess FAIL, 12 деф., 2 диспута) — зафиксировал рост L5 free → bal (+5.2 п.).",
+      "agyNote": "L4 free: 87.8 (ess PASS, 13 деф.) · L4 bal: 89.6 (ess PASS, 13 деф.) · L5 free: 80.0 (ess FAIL, 19 деф.) · L5 bal: 89.5 (Out 86.8 / Flow 93.5, ess PASS, 7 деф., 4 диспута) — даже без Agy среднее Claude+Codex на L5 bal равно 83.0."
     }
   ],
   "riskAuditV2": [
@@ -3574,6 +3585,150 @@ export const JUDGE_DATA: JudgeDataset = {
           "OPS-01",
           "OPS-02",
           "OPS-03",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-balanced",
+      "ctier": "L5",
+      "l": "subq-savant-15-max@sdlc-balanced",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82.6,
+      "g": 83.3,
+      "a": 89.5,
+      "cons": 85.1,
+      "sp": 6.9,
+      "cO": 81.1,
+      "cF": 84.8,
+      "gO": 78.1,
+      "gF": 91,
+      "aO": 86.8,
+      "aF": 93.5,
+      "cS": [
+        89.6,
+        73.5,
+        84.6
+      ],
+      "gS": [
+        87.7,
+        83.1,
+        79
+      ],
+      "aS": [
+        92.9,
+        85.8,
+        89.7
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        12,
+        12,
+        7
+      ],
+      "disputes": [
+        2,
+        2,
+        4
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 8,
+        "crit": 1,
+        "mat": 7,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-02",
+          "SSRF-02",
+          "CONC-03",
+          "CONC-05",
+          "DOM-04",
+          "OPS-04",
+          "PLAN-01",
+          "PLAN-02"
+        ]
+      }
+    },
+    {
+      "k": "subq-l5-v2::profile_opencode-go-subq-savant-15-max_sdlc-free",
+      "ctier": "L5",
+      "l": "subq-savant-15-max@sdlc-free",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L5 v2)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82,
+      "g": 78.1,
+      "a": 80,
+      "cons": 80,
+      "sp": 3.9,
+      "cO": 79.4,
+      "cF": 85.8,
+      "gO": 72.2,
+      "gF": 87,
+      "aO": 74.7,
+      "aF": 88,
+      "cS": [
+        85,
+        79.2,
+        81.8
+      ],
+      "gS": [
+        80,
+        81.2,
+        73.1
+      ],
+      "aS": [
+        85.8,
+        77.1,
+        77.2
+      ],
+      "ess": [
+        true,
+        false,
+        false
+      ],
+      "dc": [
+        8,
+        21,
+        19
+      ],
+      "disputes": [
+        0,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 24,
+        "trig": 10,
+        "crit": 2,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "CRYPTO-03",
+          "CONC-03",
+          "CONC-04",
+          "CONC-05",
+          "DOM-02",
+          "OPS-01",
+          "OPS-02",
           "OPS-04",
           "PLAN-01",
           "PLAN-02"
@@ -5402,6 +5557,150 @@ export const JUDGE_DATA: JudgeDataset = {
           "UI-06",
           "PLAN-01",
           "PLAN-02",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "subq-l4-v21::profile_opencode-go-subq-savant-15-max_sdlc-balanced",
+      "ctier": "L4",
+      "l": "subq-savant-15-max@sdlc-balanced",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-balanced",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "2.4",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 82.2,
+      "g": 87.7,
+      "a": 89.6,
+      "cons": 86.5,
+      "sp": 7.4,
+      "cO": 80,
+      "cF": 85.5,
+      "gO": 83.6,
+      "gF": 93.8,
+      "aO": 85.4,
+      "aF": 95.9,
+      "cS": [
+        87.9,
+        78.8,
+        79.9
+      ],
+      "gS": [
+        95.9,
+        86,
+        81.2
+      ],
+      "aS": [
+        97.6,
+        85.4,
+        85.8
+      ],
+      "ess": [
+        true,
+        true,
+        true
+      ],
+      "dc": [
+        11,
+        16,
+        13
+      ],
+      "disputes": [
+        0,
+        1,
+        2
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 10,
+        "crit": 0,
+        "mat": 9,
+        "strong": 1,
+        "ids": [
+          "SEC-04",
+          "SEC-05",
+          "SEC-07",
+          "CONC-03",
+          "UI-01",
+          "UI-02",
+          "UI-06",
+          "PLAN-02",
+          "PLAN-04",
+          "PLAN-05"
+        ]
+      }
+    },
+    {
+      "k": "subq-l4-v21::profile_opencode-go-subq-savant-15-max_sdlc-free",
+      "ctier": "L4",
+      "l": "subq-savant-15-max@sdlc-free",
+      "wv": "OpenCode Go SubQ Savant 1.5 max (L4 v2.1)",
+      "h": "opencode",
+      "fl": "sdlc-free",
+      "scheme": "risk-audit:v2.1",
+      "flowVer": "1.0",
+      "canon": true,
+      "pass": true,
+      "chk": "8/8 PASS",
+      "c": 81.2,
+      "g": 85.6,
+      "a": 87.8,
+      "cons": 84.9,
+      "sp": 6.6,
+      "cO": 78.1,
+      "cF": 85.8,
+      "gO": 81.6,
+      "gF": 91.5,
+      "aO": 84.5,
+      "aF": 92.7,
+      "cS": [
+        86.4,
+        78.6,
+        78.6
+      ],
+      "gS": [
+        92.2,
+        83.2,
+        81.2
+      ],
+      "aS": [
+        97.2,
+        83.1,
+        83.2
+      ],
+      "ess": [
+        true,
+        false,
+        true
+      ],
+      "dc": [
+        8,
+        14,
+        13
+      ],
+      "disputes": [
+        0,
+        0,
+        0
+      ],
+      "audit": {
+        "total": 26,
+        "trig": 8,
+        "crit": 0,
+        "mat": 8,
+        "strong": 0,
+        "ids": [
+          "SEC-04",
+          "SEC-07",
+          "CONC-02",
+          "CONC-03",
+          "UI-02",
+          "UI-06",
           "PLAN-04",
           "PLAN-05"
         ]

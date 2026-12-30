@@ -196,7 +196,7 @@ export const GLOSSARY_EN: Record<string, GlossaryEntry> = {
     term: 'Spearman ρ',
     short: 'Rank correlation between judges',
     definition:
-      'Coefficient from −1 to +1 measuring how closely two judges order runs. In the direct baseline (33 PASS+FAIL runs), ρ sits at 0.80–0.87 (0.85–0.93 across all 93 triples).',
+      'Coefficient from −1 to +1 measuring how closely two judges order runs. In the direct baseline (33 PASS+FAIL runs), ρ sits at 0.80–0.87 (0.84–0.92 across all 97 triples).',
   },
   kendall: {
     id: 'kendall',
@@ -257,7 +257,7 @@ export const GLOSSARY_EN: Record<string, GlossaryEntry> = {
   opencode: {
     id: 'opencode',
     term: 'OpenCode (OpenCode Go)',
-    short: 'CLI harness with Go plan for DeepSeek, Kimi, Muse Ember & Hy4.1',
+    short: 'CLI harness with Go plan for DeepSeek, Kimi, SubQ Savant, Muse Ember & Hy4.1',
     definition:
       'Multi-provider CLI tracking exact model revisions (e.g. rev 1214) and complete token usage (completeness: complete). Neutral model family relative to Claude/Codex/Agy judges.',
   },
@@ -280,7 +280,14 @@ export const GLOSSARY_EN: Record<string, GlossaryEntry> = {
     term: 'Kimi K3.2 Flash (max)',
     short: 'Heavy reasoning model in OpenCode Go ($0.30/$1.20)',
     definition:
-      'Model opencode-go/kimi-k3.2-flash (max effort) at $0.30 in / $0.006 cache / $1.20 out per 1M. Passed 4/4 (8/8 PASS): L5 balanced@2.4 ranked #3 (#2 among balanced, 82.3 3J, 9/24, 1 crit CONC-03, 0 repairs, 161.6M tok, 209.5m, ≈$5.45); L5 free@1.0 scored 80.7 3J (12/24, 3 crit, 115.6M* tok, 156.4m, ≈$4.41*).',
+      'Model opencode-go/kimi-k3.2-flash (max effort) at $0.30 in / $0.006 cache / $1.20 out per 1M. Passed 4/4 (8/8 PASS): L5 balanced@2.4 ranked #4 (#3 among balanced / #2 among bal@2.4, 82.3 3J, 9/24, 1 crit CONC-03, 0 repairs, 161.6M tok, 209.5m, ≈$5.45); L5 free@1.0 scored 80.7 3J (12/24, 3 crit, 115.6M* tok, 156.4m, ≈$4.41*).',
+  },
+  'subq-savant-15': {
+    id: 'subq-savant-15',
+    term: 'SubQ Savant 1.5 (max)',
+    short: 'L5 v2 leader (85.1 3J, 1 crit) in OpenCode Go (4M context, $0.10/$0.50)',
+    definition:
+      'Model opencode-go/subq-savant-1.5 (low/high/max efforts, 4M context, $0.10 in / $0.01 cache / $0.50 out per 1M; half on OpenRouter). Passed 4/4 (8/8 PASS, 0 failures or retries, ≈$6.43 total): L5 balanced@2.4 ranked #1 on L5 v2 (85.1 3J, YNY, 8/24, 1 crit SSRF-02, 204.8m, 140.02M tok, $2.71), L5 free@1.0 — 80.0 3J (10/24, 2 crit, 185.5m, 143.43M tok, $2.47), L4 balanced@2.4 — 86.5 3J (YYY, 10/26, 0 crit, 58.7m, $0.69), L4 free@1.0 — 84.9 3J (YNY, 8/26, 0 crit even on free, 61.6m, $0.56).',
   },
   'muse-ember-11': {
     id: 'muse-ember-11',
