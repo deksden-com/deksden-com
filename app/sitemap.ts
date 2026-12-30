@@ -1,7 +1,14 @@
 import type { MetadataRoute } from 'next'
 import { getSiteUrl, siteConfig } from '@/lib/site-config'
+import { noteIndex } from '@/lib/bloggy-notes'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic'
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const notes = await noteIndex().catch(() => {
+    console.warn('Notes unavailable while rendering sitemap')
+    return null
+  })
   const siteUrl = getSiteUrl()
   const now = new Date()
 
@@ -35,6 +42,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.9
       }
     ]),
-    ...staticStandalone
+    ...staticStandalone,
+    ...(notes ? [{ url: siteUrl + '/ru/notes' }, ...notes.map(entry => ({
+      url: siteUrl + '/ru/notes/' + entry.id, lastModified: new Date(entry.updatedAt)
+    }))] : [])
   ]
 }

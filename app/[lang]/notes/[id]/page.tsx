@@ -1,0 +1,92 @@
+import type { Metadata } from 'next'
+import { createElement, type ReactNode } from 'react'
+import { notFound, redirect, permanentRedirect } from 'next/navigation'
+import Link from 'next/link'
+import { note, noteDate, type NoteNode } from '@/lib/bloggy-notes'
+import { getSiteUrl } from '@/lib/site-config'
+import '../notes.css'
+
+type Props = { params: Promise<{ lang: string; id: string }> }
+const canonical = (id: number) => '/ru/notes/' + id
+
+async function loadNote({ params }: Props) {
+  const { lang, id } = await params
+  if (!/^[1-9]\d{0,9}$/.test(id)) notFound()
+  if (lang === 'en') redirect(canonical(Number(id)))
+  if (lang !== 'ru') notFound()
+  const item = await note(id)
+  if (!item) notFound()
+  if ('redirectId' in item) {
+    if (!Number.isSafeInteger(item.redirectId) || item.redirectId < 1 || item.redirectId >= Number(id)) notFound()
+    permanentRedirect(canonical(item.redirectId))
+  }
+  if (String(item.id) !== id) notFound()
+  return item
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  // Nextra also calls this with an empty object when building its static page map.
+  if (!props.params) return { title: 'Заметки' }
+  const n = await loadNote(props)
+  const description = n.excerpt || n.title
+  return {
+    title: n.title, description,
+    alternates: { canonical: canonical(n.id) },
+    openGraph: {
+      type: 'article', locale: 'ru_RU', url: canonical(n.id), title: n.title, description,
+      publishedTime: n.publishedAt, modifiedTime: n.updatedAt,
+      images: ['/api/og?locale=ru&title=' + encodeURIComponent(n.title)]
+    }
+  }
+}
+
+const tags = new Set(['strong','em','u','s','code','sub','sup','mark','span','blockquote','pre',
+  'div','summary','table','tbody','caption','tr','figure','figcaption','h2','h3','ul'])
+function render(nodes: NoteNode[], id: number, top = false): ReactNode {
+  return nodes.map((node, i) => {
+    if (typeof node === 'string') return node
+    const children = render(node.children, id)
+    if (node.file && /^[a-f0-9]{64}$/.test(node.file)) {
+      const src = '/api/notes/' + id + '/' + node.file
+      if (node.tag === 'image') return <img key={i} loading="lazy" src={src} alt={'Иллюстрация к заметке №' + id} />
+      if (node.tag === 'video') return <video key={i} playsInline controls preload="metadata" src={src} />
+      if (node.tag === 'audio') return <audio key={i} controls preload="none" src={src} />
+      return <a key={i} download href={src}>Скачать вложение</a>
+    }
+    if (top && i === 0 && node.tag === 'h2') return <h1 key={i}>{children}</h1>
+    switch (node.tag) {
+      case 'a': return node.href && /^(https?:\/\/|mailto:|tel:)/i.test(node.href)
+        ? <a key={i} href={node.href}>{children}</a> : children
+      case 'p': return <div className="dd-note-paragraph" key={i}>{children}</div>
+      case 'hr': return <hr key={i} />
+      case 'ol': return <ol key={i} start={node.start} reversed={node.reversed}>{children}</ol>
+      case 'li': return <li key={i} value={node.value}>{children}</li>
+      case 'td': case 'th': return createElement(node.tag, { key:i, colSpan:node.colspan, rowSpan:node.rowspan }, children)
+      case 'spoiler': case 'collapsed': return <details key={i}><summary>Показать текст</summary>{children}</details>
+      case 'details': return <details key={i} open={node.open}>{children}</details>
+      default: return createElement(tags.has(node.tag) ? node.tag : 'span', { key:i }, children)
+    }
+  })
+}
+
+export default async function NotePage(props: Props) {
+  const n = await loadNote(props)
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting',
+    headline: n.title, datePublished: n.publishedAt, dateModified: n.updatedAt,
+    mainEntityOfPage: getSiteUrl() + canonical(n.id),
+    ...(!n.attribution && { author: { '@type':'Person', name:'Денис Киселёв', url:getSiteUrl() + '/ru/about' } })
+  }
+  return <main className="dd-notes">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}} />
+    <nav className="dd-note-meta"><Link href="/ru/notes">← Заметки</Link> · <time dateTime={n.publishedAt}>{noteDate(n.publishedAt)}</time> · №{n.id}</nav>
+    <article aria-label={n.title}>
+      {n.attribution && <p className="dd-note-meta">{n.attribution}</p>}
+      <div className="dd-note-body">{render(n.body, n.id, true)}</div>
+      {n.simplified && <p className="dd-note-meta">Часть оформления или вложений доступна только в Telegram.</p>}
+      <footer className="dd-note-links">
+        {n.links.map(l => <a key={l.label} href={l.url}>{l.label}</a>)}
+      </footer>
+    </article>
+  </main>
+}

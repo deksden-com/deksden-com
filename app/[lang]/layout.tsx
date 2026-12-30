@@ -3,6 +3,7 @@ import { IBM_Plex_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { Footer, Layout } from 'nextra-theme-blog'
 import { Head } from 'nextra/components'
+import { notesConfigured } from '@/lib/bloggy-notes'
 import { SiteHeader } from '@/app/_components/site-header'
 import { copyByLocale, getSiteUrl, isSiteLocale, siteConfig } from '@/lib/site-config'
 import 'nextra-theme-blog/style.css'
@@ -94,7 +95,7 @@ export default async function RootLayout(props: LayoutProps) {
       />
       <body>
         <Layout>
-          <SiteHeader locale={lang} />
+          <SiteHeader locale={lang} showNotes={notesConfigured()} />
           {children}
           <Footer>{localized.footer}</Footer>
         </Layout>
