@@ -59,3 +59,11 @@ Notes:
   - `updatedAt`
   - `cover`
   - `canonical`
+
+## DEKSDEN notes
+
+The Russian mirror lives at `/ru/notes`. Bloggy owns the imported posts, versions, attachments and visibility. Use **Публикации → Сайт** to enable the archive or hide individual posts. Albums share one page. No article body is copied to Supabase or compiled as MDX.
+
+Set the server-only `BLOGGY_SITE_KEY` to a dedicated Bloggy key with just `site:read` before building and deploying. Leave it unset to omit the navigation entry. The default origin is `https://dd-bloggy.exe.xyz`. For local development use an isolated Bloggy instance and `BLOGGY_SITE_ORIGIN=http://127.0.0.1:3001`. Never expose the key via a public environment variable.
+
+Check the list, a detail page, media, canonical URL and sitemap. Hiding a record in Bloggy must remove the page and its files on the next request. Revoking the key stops the server from reading the feed. No reverse posting occurs.

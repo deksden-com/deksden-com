@@ -8,6 +8,7 @@ import { type SiteLocale } from '@/lib/site-config'
 
 type SiteHeaderProps = {
   locale: SiteLocale
+  showNotes?: boolean
 }
 
 type NavItem = {
@@ -49,17 +50,19 @@ const socialLinks: SocialItem[] = [
   }
 ]
 
-export function SiteHeader({ locale }: SiteHeaderProps) {
+export function SiteHeader({ locale, showNotes }: SiteHeaderProps) {
   const pathname = usePathname()
 
   const navItems: NavItem[] =
     locale === 'ru'
       ? [
           { href: `/${locale}`, label: 'Главная' },
+          ...(showNotes ? [{ href: '/ru/notes', label: 'Заметки' }] : []),
           { href: `/${locale}/about`, label: 'Обо мне' }
         ]
       : [
           { href: `/${locale}`, label: 'Home' },
+          ...(showNotes ? [{ href: '/ru/notes', label: 'Notes (RU)' }] : []),
           { href: `/${locale}/about`, label: 'About me' }
         ]
 

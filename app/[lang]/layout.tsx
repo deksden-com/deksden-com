@@ -3,6 +3,7 @@ import { IBM_Plex_Mono } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { Footer, Layout } from 'nextra-theme-blog'
 import { Head } from 'nextra/components'
+import { notesConfigured } from '@/lib/bloggy-notes'
 import { SiteHeader } from '@/app/_components/site-header'
 import { copyByLocale, getSiteUrl, isSiteLocale, siteConfig } from '@/lib/site-config'
 import 'nextra-theme-blog/style.css'
@@ -60,6 +61,16 @@ export async function generateMetadata(props: LayoutProps): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image'
+    },
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/icon.png', sizes: '512x512', type: 'image/png' }
+      ],
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }]
     }
   }
 }
@@ -84,7 +95,7 @@ export default async function RootLayout(props: LayoutProps) {
       />
       <body>
         <Layout>
-          <SiteHeader locale={lang} />
+          <SiteHeader locale={lang} showNotes={notesConfigured()} />
           {children}
           <Footer>{localized.footer}</Footer>
         </Layout>
