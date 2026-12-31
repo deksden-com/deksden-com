@@ -47,3 +47,28 @@
 .dd-note-topics summary { cursor: pointer; font-size: .85rem; color: var(--dd-muted); }
 .dd-note-preview .dd-tags { margin-top: .75rem; }
 .dd-notes a.dd-note-hashtag { font-weight: 600; text-underline-offset: .18em; }
+.dd-note-image {
+  display: block;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem auto;
+  cursor: zoom-in;
+}
+.dd-note-body .dd-note-image img { margin: 0; }
+.dd-note-image svg {
+  position: absolute;
+  right: .65rem;
+  bottom: .65rem;
+  width: 2rem;
+  height: 2rem;
+  padding: .4rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 65%);
+  color: white;
+  pointer-events: none;
+}
+.dd-note-image:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .dd-note-image:not(:hover, :focus-visible) svg { opacity: 0; }
+}

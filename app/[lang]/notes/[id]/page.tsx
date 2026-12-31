@@ -4,6 +4,7 @@ import { notFound, redirect, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { note, noteDate, notesUrl, normalizeNoteTag, type NoteNode } from '@/lib/bloggy-notes'
 import { getSiteUrl } from '@/lib/site-config'
+import NoteBody from '../note-body'
 import '../notes.css'
 
 type Props = { params: Promise<{ lang: string; id: string }> }
@@ -60,7 +61,13 @@ function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = fal
     }
     if (node.file && /^[a-f0-9]{64}$/.test(node.file)) {
       const src = '/api/notes/' + id + '/' + node.file
-      if (node.tag === 'image') return <img key={i} loading="lazy" src={src} alt={'Иллюстрация к заметке №' + id} />
+      if (node.tag === 'image') return <a key={i} className="dd-note-image" href={src}
+        aria-label="Увеличить иллюстрацию" aria-haspopup="dialog" target="_blank" rel="noopener">
+        <img loading="lazy" src={src} alt={'Иллюстрация к заметке №' + id} />
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6m-3-3v6" />
+        </svg>
+      </a>
       if (node.tag === 'video') return <video key={i} playsInline controls preload="metadata" src={src} />
       if (node.tag === 'audio') return <audio key={i} controls preload="none" src={src} />
       return <a key={i} download href={src}>Скачать вложение</a>
@@ -96,7 +103,7 @@ export default async function NotePage(props: Props) {
     <nav className="dd-note-meta"><Link href="/ru/notes">← Заметки</Link> · <time dateTime={n.publishedAt}>{noteDate(n.publishedAt)}</time> · №{n.id}</nav>
     <article aria-label={n.title}>
       {n.attribution && <p className="dd-note-meta">{n.attribution}</p>}
-      <div className="dd-note-body">{content}</div>
+      <NoteBody key={n.id}>{content}</NoteBody>
       {remaining.size > 0 && <nav className="dd-tags" aria-label="Теги заметки">
         {[...remaining].map(tag => <Link className="dd-tag" key={tag} prefetch={false} href={notesUrl(tag)}>#{tag}</Link>)}
       </nav>}
