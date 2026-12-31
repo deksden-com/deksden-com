@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { feed, noteDate, notesUrl, normalizeNoteTag, type NoteSummary } from '@/lib/bloggy-notes'
+import { docovedSearchConfigured } from '@/lib/docoved-search'
+import NotesSearch from './notes-search'
 import './notes.css'
 
 type Props = {
@@ -77,6 +79,7 @@ export default async function Notes(props: Props) {
     <p className="dd-note-meta">DEKSDEN notes · {publicationCount(data.total)}
       {tag && <> · <Link href={notesUrl()}>Все заметки</Link></>}
     </p>
+    {docovedSearchConfigured() && <NotesSearch initialTag={tag} />}
     {topics.length > 0 && <nav className="dd-note-topics" aria-label="Темы заметок">
       <div className="dd-tags">{topics.slice(0, 6)}</div>
       {topics.length > 6 && <details>
