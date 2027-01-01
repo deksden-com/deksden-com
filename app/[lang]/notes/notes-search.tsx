@@ -86,12 +86,14 @@ function renderSafeLink(url: string, label: string, className?: string) {
 }
 
 function SourceRow({
+  index,
   title,
   url,
   snippet,
   publishedAt,
   originType
 }: {
+  index?: number
   title: string
   url: string
   snippet: string
@@ -106,7 +108,10 @@ function SourceRow({
   return (
     <li className="dd-search-source-item">
       <div className="dd-search-source-head">
-        {renderSafeLink(url, title, 'dd-search-source-title')}
+        <span className="dd-search-source-title-wrap">
+          {index !== undefined && <span className="dd-search-source-idx">[{index}]</span>}
+          {renderSafeLink(url, title, 'dd-search-source-title')}
+        </span>
         <span className="dd-search-source-badges">
           {noteId && <span className="dd-search-source-meta">№{noteId}</span>}
           {dateLabel && <span className="dd-search-source-meta">{dateLabel}</span>}
@@ -158,6 +163,10 @@ export default function NotesSearch({ initialTag = '' }: Props) {
   const inFlightRef = useRef(false)
   const mountedRef = useRef(true)
   const prevInitialTagRef = useRef(initialNormalized)
+  const metaFetchedAtRef = useRef(0)
+  const metaLastAttemptAtRef = useRef(0)
+  const metaAbortRef = useRef<AbortController | null>(null)
+  const metaInFlightRef = useRef(false)
 
   useEffect(() => {
     mountedRef.current = true
@@ -185,20 +194,60 @@ export default function NotesSearch({ initialTag = '' }: Props) {
   }, [initialNormalized])
 
   useEffect(() => {
-    let active = true
-    fetch('/api/notes/search/meta', { cache: 'no-store' })
-      .then(async (res) => {
-        if (!res.ok) return null
-        return (await res.json()) as DocovedSearchMeta
-      })
-      .then((data) => {
-        if (active && data) setMeta(data)
-      })
-      .catch(() => {
-        if (active) setMeta(null)
-      })
+    const META_STALE_MS = 5 * 60_000
+    const META_RETRY_COOLDOWN_MS = 30_000
+    const fetchMeta = (force = false) => {
+      const now = Date.now()
+      if (!force && now - metaFetchedAtRef.current < META_STALE_MS) return
+      if (!force && now - metaLastAttemptAtRef.current < META_RETRY_COOLDOWN_MS) return
+      if (metaInFlightRef.current) return
+      metaLastAttemptAtRef.current = now
+      const controller = new AbortController()
+      metaAbortRef.current = controller
+      metaInFlightRef.current = true
+      fetch('/api/notes/search/meta', { cache: 'no-store', signal: controller.signal })
+        .then(async (res) => {
+          if (!res.ok) return null
+          return (await res.json()) as DocovedSearchMeta
+        })
+        .then((data) => {
+          if (mountedRef.current && metaAbortRef.current === controller && data) {
+            setMeta(data)
+            metaFetchedAtRef.current = Date.now()
+            if (!data.configured || !data.enabled) {
+              abortRef.current?.abort()
+            }
+          }
+        })
+        .catch(() => {
+          if (mountedRef.current && metaAbortRef.current === controller && force) {
+            setMeta(null)
+          }
+        })
+        .finally(() => {
+          if (metaAbortRef.current === controller) {
+            metaAbortRef.current = null
+            metaInFlightRef.current = false
+          }
+        })
+    }
+
+    fetchMeta(true)
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchMeta(false)
+    }
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') fetchMeta(false)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('focus', onFocus)
     return () => {
-      active = false
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('focus', onFocus)
+      metaAbortRef.current?.abort()
+      metaAbortRef.current = null
+      metaInFlightRef.current = false
     }
   }, [])
 
@@ -892,6 +941,60 @@ export default function NotesSearch({ initialTag = '' }: Props) {
                   a: ({ href, children }) => {
                     const safe = sanitizeSearchUrl(href)
                     if (!safe) return <span>{children}</span>
+                    const rawLabel =
+                      typeof children === 'string'
+                        ? children.trim()
+                        : Array.isArray(children) && children.every((c) => typeof c === 'string')
+                          ? children.join('').trim()
+                          : ''
+                    const citeMatch = /^([1-9]\d?)$/.exec(rawLabel)
+                    if (citeMatch) {
+                      const num = Number(citeMatch[1])
+                      const byIdx = num >= 1 ? exchange.citations[num - 1] : undefined
+                      const citeMatchByUrl =
+                        byIdx && sanitizeSearchUrl(byIdx.url) === safe
+                          ? byIdx
+                          : exchange.citations.find((c) => sanitizeSearchUrl(c.url) === safe)
+                      const relatedMatch = !citeMatchByUrl
+                        ? exchange.relatedPosts.find((r) => sanitizeSearchUrl(r.url) === safe)
+                        : undefined
+                      const isVerifiedCite =
+                        Boolean(citeMatchByUrl) ||
+                        (exchange.citations.length === 0 && Boolean(relatedMatch))
+                      if (isVerifiedCite) {
+                        const matchedTitle = (citeMatchByUrl?.title ?? relatedMatch?.title ?? '').trim()
+                        const tooltip = matchedTitle || `Источник ${num}`
+                        const ariaLabel = matchedTitle
+                          ? `Источник ${num}: ${matchedTitle}`
+                          : `Источник ${num}`
+                        const info = toInternalNoteHref(safe)
+                        if (info.internalPath) {
+                          return (
+                            <Link
+                              className="dd-search-cite"
+                              prefetch={false}
+                              href={info.internalPath}
+                              title={tooltip}
+                              aria-label={ariaLabel}
+                            >
+                              {num}
+                            </Link>
+                          )
+                        }
+                        return (
+                          <a
+                            className="dd-search-cite"
+                            href={safe}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={tooltip}
+                            aria-label={ariaLabel}
+                          >
+                            {num}
+                          </a>
+                        )
+                      }
+                    }
                     const info = toInternalNoteHref(safe)
                     if (info.internalPath) {
                       return (
@@ -959,6 +1062,7 @@ export default function NotesSearch({ initialTag = '' }: Props) {
                 {exchange.citations.map((c, i) => (
                   <SourceRow
                     key={`${c.url}-${i}`}
+                    index={i + 1}
                     title={c.title}
                     url={c.url}
                     snippet={c.excerpt}

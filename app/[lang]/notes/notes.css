@@ -380,9 +380,57 @@
   align-items: baseline;
   gap: .25rem .6rem;
 }
+.dd-search-source-title-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  min-width: 0;
+}
+.dd-search-source-idx {
+  font-size: .76rem;
+  color: var(--dd-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .dd-search-source-title {
   font-size: .86rem;
   font-weight: 600;
+  min-width: 0;
+}
+.dd-notes a.dd-search-cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  padding: 0 .28rem;
+  margin-inline: .12rem;
+  border: 1px solid var(--dd-border);
+  border-radius: 2px;
+  background: var(--dd-tag-bg);
+  color: var(--dd-fg);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  vertical-align: .1em;
+}
+.dd-notes a.dd-search-cite:hover,
+.dd-notes a.dd-search-cite:focus-visible {
+  background: var(--dd-fg);
+  color: var(--dd-bg);
+  border-color: var(--dd-fg);
+}
+.dd-notes a.dd-search-cite:focus-visible {
+  outline: 2px solid var(--dd-fg);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .dd-notes a.dd-search-cite {
+    min-width: 1.45rem;
+    padding: .08rem .38rem;
+    margin-inline: .2rem;
+  }
 }
 .dd-search-source-badges {
   display: inline-flex;
