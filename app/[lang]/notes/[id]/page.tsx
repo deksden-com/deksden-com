@@ -4,6 +4,7 @@ import { notFound, redirect, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { note, noteDate, notesUrl, normalizeNoteTag, type NoteNode } from '@/lib/bloggy-notes'
 import { getSiteUrl } from '@/lib/site-config'
+import { getSocialIconPath, sanitizeSocialHref } from '@/lib/social-links'
 import NoteBody from '../note-body'
 import '../notes.css'
 
@@ -98,6 +99,10 @@ export default async function NotePage(props: Props) {
     mainEntityOfPage: getSiteUrl() + canonical(n.id),
     ...(!n.attribution && { author: { '@type':'Person', name:'Денис Киселёв', url:getSiteUrl() + '/ru/about' } })
   }
+  const safeLinks = n.links.flatMap((l) => {
+    const href = sanitizeSocialHref(l.url)
+    return href ? [{ label: l.label, href }] : []
+  })
   return <main className="dd-notes">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}} />
     <nav className="dd-note-meta"><Link href="/ru/notes">← Заметки</Link> · <time dateTime={n.publishedAt}>{noteDate(n.publishedAt)}</time> · №{n.id}</nav>
@@ -108,9 +113,37 @@ export default async function NotePage(props: Props) {
         {[...remaining].map(tag => <Link className="dd-tag" key={tag} prefetch={false} href={notesUrl(tag)}>#{tag}</Link>)}
       </nav>}
       {n.simplified && <p className="dd-note-meta">Часть оформления или вложений доступна только в Telegram.</p>}
-      <footer className="dd-note-links">
-        {n.links.map(l => <a key={l.label} href={l.url}>{l.label}</a>)}
-      </footer>
+      {safeLinks.length > 0 && (
+        <footer className="dd-note-links not-prose" aria-label="Эта заметка на других площадках">
+          <p className="dd-note-links-label">Эта заметка на других площадках</p>
+          <div className="dd-note-links-list">
+            {safeLinks.map((l) => {
+              const iconPath = getSocialIconPath(l.label, l.href)
+              return (
+                <a
+                  key={`${l.label}-${l.href}`}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dd-social-chip"
+                >
+                  {iconPath && (
+                    <img
+                      src={iconPath}
+                      width={14}
+                      height={14}
+                      alt=""
+                      aria-hidden="true"
+                      className="dd-social-icon"
+                    />
+                  )}
+                  <span>{l.label}</span>
+                </a>
+              )
+            })}
+          </div>
+        </footer>
+      )}
     </article>
   </main>
 }
