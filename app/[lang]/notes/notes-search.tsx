@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
   buildPeriodRange,
+  buildStarterPages,
   countNarrowingFilters,
   extractNoteIdFromUrl,
   formatExternalLinkLabel,
@@ -45,12 +46,6 @@ type DisplayExchange = {
   filtersUsed: DocovedSearchFilters | null
   priorTurnsUsed: DocovedDialogTurn[]
 }
-
-const DEFAULT_STARTERS = [
-  'Что автор писал про локальные модели и квантизацию?',
-  'Какие инструменты для AI-агентов упоминались?',
-  'Посты про MCP и работу с контекстом'
-]
 
 const OUTCOME_LABELS: Record<DocovedOutcome, string> = {
   direct_answer: 'Ответ по заметкам',
@@ -157,6 +152,7 @@ export default function NotesSearch({ initialTag = '' }: Props) {
   const [exchange, setExchange] = useState<DisplayExchange | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [starterPageOffset, setStarterPageOffset] = useState<number | null>(null)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -167,6 +163,7 @@ export default function NotesSearch({ initialTag = '' }: Props) {
   const metaLastAttemptAtRef = useRef(0)
   const metaAbortRef = useRef<AbortController | null>(null)
   const metaInFlightRef = useRef(false)
+  const generatingRefetchDoneRef = useRef(false)
 
   useEffect(() => {
     mountedRef.current = true
@@ -251,6 +248,32 @@ export default function NotesSearch({ initialTag = '' }: Props) {
     }
   }, [])
 
+  // Single quiet background retry when server is generating the first auto-suggestions pool.
+  useEffect(() => {
+    if (meta?.suggestionsStatus !== 'generating' || generatingRefetchDoneRef.current) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      if (!mountedRef.current || controller.signal.aborted || generatingRefetchDoneRef.current) return
+      generatingRefetchDoneRef.current = true
+      fetch('/api/notes/search/meta', { cache: 'no-store', signal: controller.signal })
+        .then(async (res) => (res.ok ? ((await res.json()) as DocovedSearchMeta) : null))
+        .then((data) => {
+          if (mountedRef.current && data) {
+            setMeta(data)
+            metaFetchedAtRef.current = Date.now()
+            if (!data.configured || !data.enabled) {
+              abortRef.current?.abort()
+            }
+          }
+        })
+        .catch(() => undefined)
+    }, 8_000)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [meta?.suggestionsStatus])
+
   const isDisabled = Boolean(meta && (!meta.configured || !meta.enabled))
 
   useEffect(() => {
@@ -288,10 +311,16 @@ export default function NotesSearch({ initialTag = '' }: Props) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [filtersOpen, isDisabled])
 
-  const starters = useMemo(() => {
-    const fromMeta = meta?.starterQuestions?.filter(Boolean) ?? []
-    return fromMeta.length > 0 ? fromMeta.slice(0, 4) : DEFAULT_STARTERS
-  }, [meta])
+  const starterPages = useMemo(() => buildStarterPages(meta, 4), [meta])
+  useEffect(() => {
+    if (starterPages.length > 1 && starterPageOffset === null) {
+      setStarterPageOffset(Math.floor(Date.now() / (6 * 3_600_000)) % starterPages.length)
+    }
+  }, [starterPages.length, starterPageOffset])
+  const starters =
+    starterPages.length > 0
+      ? starterPages[(starterPageOffset ?? 0) % starterPages.length]!
+      : []
 
   const topTags = meta?.facets?.topHashtags ?? []
   const maxFacetDate = meta?.facets?.dateRange?.max ?? null
@@ -882,21 +911,34 @@ export default function NotesSearch({ initialTag = '' }: Props) {
         </div>
       )}
 
-      {!exchange && !error && (
+      {!exchange && !error && starters.length > 0 && (
         <div className="dd-search-starters" aria-label="Примеры запросов">
-          {starters.map((s) => (
+          {starters.map((s, idx) => (
             <button
-              key={s}
+              key={`${s.text}-${idx}`}
               type="button"
               className="dd-search-starter"
               onClick={() => {
-                setQuery(s)
-                void runSearch(s)
+                setQuery(s.text)
+                void runSearch(s.text)
               }}
             >
-              {s}
+              {s.text}
             </button>
           ))}
+          {starterPages.length > 1 && (
+            <button
+              type="button"
+              className="dd-search-starter dd-search-starter-refresh"
+              title="Другие примеры"
+              aria-label="Показать другие примеры запросов"
+              onClick={() =>
+                setStarterPageOffset((prev) => ((prev ?? 0) + 1) % starterPages.length)
+              }
+            >
+              ↻
+            </button>
+          )}
         </div>
       )}
 

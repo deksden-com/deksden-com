@@ -59,13 +59,88 @@ export type DocovedFacets = {
   }
 }
 
+export type DocovedStarterSuggestionKind =
+  | 'pinned'
+  | 'recency'
+  | 'hashtag_list'
+  | 'synthesis'
+  | 'archive_period'
+  | 'origin_filter'
+  | 'editions'
+  | 'structured_lookup'
+
+export type DocovedStarterSuggestion = {
+  text: string
+  kind: DocovedStarterSuggestionKind
+  pinned?: boolean
+}
+
+export type DocovedSuggestionsStatus = 'ready' | 'generating' | 'manual' | 'empty'
+
 export type DocovedSearchMeta = {
   configured: boolean
   enabled: boolean
   title?: string | null
   subtitle?: string | null
   starterQuestions?: string[]
+  starterSuggestions?: DocovedStarterSuggestion[]
+  suggestionsStatus?: DocovedSuggestionsStatus
   facets?: DocovedFacets
+}
+
+export function buildStarterPages(
+  meta: DocovedSearchMeta | null,
+  pageSize = 4
+): DocovedStarterSuggestion[][] {
+  if (!meta || !meta.enabled) return []
+  const size = Math.max(1, Math.floor(pageSize))
+  if (meta.suggestionsStatus === 'manual') {
+    const manual = (meta.starterQuestions ?? [])
+      .map((text) => text.trim())
+      .filter(Boolean)
+      .map((text) => ({ text, kind: 'pinned' as const, pinned: false }))
+    const pages: DocovedStarterSuggestion[][] = []
+    for (let i = 0; i < manual.length; i += size) {
+      pages.push(manual.slice(i, i + size))
+    }
+    return pages
+  }
+  const source: DocovedStarterSuggestion[] =
+    meta.starterSuggestions && meta.starterSuggestions.length > 0
+      ? meta.starterSuggestions
+      : meta.suggestionsStatus === 'generating' || meta.suggestionsStatus === 'empty'
+        ? []
+        : (meta.starterQuestions ?? [])
+            .map((text) => text.trim())
+            .filter(Boolean)
+            .map((text) => ({ text, kind: 'pinned' as const, pinned: false }))
+  if (source.length === 0) return []
+  const pinned = source.filter((item) => item.pinned).slice(0, size)
+  const remaining = source.filter((item) => !item.pinned)
+  const autoSlots = size - pinned.length
+  if (autoSlots <= 0 || remaining.length === 0) {
+    return pinned.length > 0 ? [pinned] : []
+  }
+  const pages: DocovedStarterSuggestion[][] = []
+  while (remaining.length > 0) {
+    const pageAuto: DocovedStarterSuggestion[] = []
+    const usedKinds = new Set<string>()
+    for (let i = 0; i < remaining.length && pageAuto.length < autoSlots; ) {
+      const cand = remaining[i]!
+      if (!usedKinds.has(cand.kind)) {
+        pageAuto.push(cand)
+        usedKinds.add(cand.kind)
+        remaining.splice(i, 1)
+      } else {
+        i += 1
+      }
+    }
+    while (pageAuto.length < autoSlots && remaining.length > 0) {
+      pageAuto.push(remaining.shift()!)
+    }
+    pages.push([...pinned, ...pageAuto])
+  }
+  return pages
 }
 
 export type ParsedSseEvent = {

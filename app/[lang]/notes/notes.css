@@ -259,10 +259,27 @@
   cursor: pointer;
   text-align: left;
 }
-.dd-search-starter:hover {
+.dd-search-starter:hover,
+.dd-search-starter:focus-visible {
   color: var(--dd-fg);
   border-color: var(--dd-fg);
   border-style: solid;
+}
+.dd-search-starter:focus-visible {
+  outline: 2px solid var(--dd-fg);
+  outline-offset: 1px;
+}
+.dd-search-starter-refresh {
+  padding: .3rem .52rem;
+  min-width: 1.95rem;
+  text-align: center;
+  line-height: 1.2;
+}
+@media (pointer: coarse) {
+  .dd-search-starter-refresh {
+    min-width: 2.3rem;
+    padding: .38rem .65rem;
+  }
 }
 .dd-search-error {
   border-top: 1px solid var(--dd-border);
