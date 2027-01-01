@@ -1,11 +1,19 @@
 import 'server-only'
 import { cache } from 'react'
 
+export type NoteMediaPreview = {
+  file: string
+  kind: 'image' | 'video'
+  width: number | null
+  height: number | null
+  count: number
+}
 export type NoteSummary = {
   id: number
   title: string
   excerpt: string
   tags?: string[]
+  media?: NoteMediaPreview | null
   publishedAt: string
   updatedAt: string
 }
@@ -20,6 +28,9 @@ export type NoteNode = string | {
   value?: number
   colspan?: number
   rowspan?: number
+  noteId?: number
+  noteTitle?: string
+  noteDate?: string
 }
 export type Note = NoteSummary & {
   body: NoteNode[]

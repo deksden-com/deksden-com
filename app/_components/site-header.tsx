@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { LocaleSwitch } from '@/app/_components/locale-switch'
 import { ThemeModeSwitch } from '@/app/_components/theme-mode-switch'
 import { type SiteLocale } from '@/lib/site-config'
-import { SITE_SOCIAL_LINKS } from '@/lib/social-links'
 
 type SiteHeaderProps = {
   locale: SiteLocale
@@ -34,7 +33,7 @@ export function SiteHeader({ locale, showNotes }: SiteHeaderProps) {
         ]
 
   return (
-    <header className="dd-top-header">
+    <header className="dd-top-header not-prose">
       <div className="dd-top-header-container">
         <div className="dd-top-header-inner">
           <div className="dd-header-left">
@@ -43,7 +42,7 @@ export function SiteHeader({ locale, showNotes }: SiteHeaderProps) {
             </Link>
           </div>
 
-          <nav aria-label="Main menu" className="dd-main-nav">
+          <nav aria-label={locale === 'ru' ? 'Основное меню' : 'Main menu'} className="dd-main-nav">
             {navItems.map(item => {
               const isActive =
                 item.href === `/${locale}`
@@ -66,29 +65,6 @@ export function SiteHeader({ locale, showNotes }: SiteHeaderProps) {
             <LocaleSwitch locale={locale} />
             <ThemeModeSwitch locale={locale} />
           </div>
-        </div>
-
-        <div className="dd-social-row">
-          {SITE_SOCIAL_LINKS.map(item => (
-            <a
-              key={item.href}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={item.label[locale]}
-              title={item.label[locale]}
-              className="dd-social-link"
-            >
-              <img
-                src={item.iconPath}
-                width={16}
-                height={16}
-                alt=""
-                aria-hidden="true"
-                className="dd-social-icon"
-              />
-            </a>
-          ))}
         </div>
       </div>
     </header>
