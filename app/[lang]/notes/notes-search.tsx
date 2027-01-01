@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import {
   buildPeriodRange,
   buildStarterPages,
+  cleanCitationPunctuation,
   countNarrowingFilters,
   extractNoteIdFromUrl,
   formatExternalLinkLabel,
@@ -573,7 +574,9 @@ export default function NotesSearch({ initialTag = '' }: Props) {
           setError(streamError)
         } else if (finishedPayload || streamedAnswer) {
           const assistantText = truncateDialogTurn(
-            (finishedPayload as DocovedAskResult | null)?.answer || streamedAnswer,
+            cleanCitationPunctuation(
+              (finishedPayload as DocovedAskResult | null)?.answer || streamedAnswer
+            ),
             1000
           )
           const userText = truncateDialogTurn(q, 1000)
@@ -1053,7 +1056,7 @@ export default function NotesSearch({ initialTag = '' }: Props) {
                   }
                 }}
               >
-                {exchange.answer}
+                {cleanCitationPunctuation(exchange.answer)}
               </ReactMarkdown>
             </div>
           )}

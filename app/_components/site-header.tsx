@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { LocaleSwitch } from '@/app/_components/locale-switch'
 import { ThemeModeSwitch } from '@/app/_components/theme-mode-switch'
 import { type SiteLocale } from '@/lib/site-config'
+import { SITE_SOCIAL_LINKS } from '@/lib/social-links'
 
 type SiteHeaderProps = {
   locale: SiteLocale
@@ -15,40 +16,6 @@ type NavItem = {
   href: string
   label: string
 }
-
-type SocialItem = {
-  href: string
-  iconPath: string
-  label: string
-}
-
-const socialLinks: SocialItem[] = [
-  {
-    href: 'https://t.me/deksden_notes',
-    iconPath: '/icons/social/telegram.svg',
-    label: 'Telegram'
-  },
-  {
-    href: 'https://x.com/deksden_notes',
-    iconPath: '/icons/social/x.svg',
-    label: 'X'
-  },
-  {
-    href: 'https://dzen.ru/deksden_notes',
-    iconPath: '/icons/social/dzen.svg',
-    label: 'Dzen'
-  },
-  {
-    href: 'https://vk.ru/deksden_notes',
-    iconPath: '/icons/social/vk.svg',
-    label: 'VK'
-  },
-  {
-    href: 'https://github.com/deksden',
-    iconPath: '/icons/social/github.svg',
-    label: 'GitHub'
-  }
-]
 
 export function SiteHeader({ locale, showNotes }: SiteHeaderProps) {
   const pathname = usePathname()
@@ -102,13 +69,14 @@ export function SiteHeader({ locale, showNotes }: SiteHeaderProps) {
         </div>
 
         <div className="dd-social-row">
-          {socialLinks.map(item => (
+          {SITE_SOCIAL_LINKS.map(item => (
             <a
               key={item.href}
               href={item.href}
               target="_blank"
-              rel="noreferrer noopener"
-              aria-label={item.label}
+              rel="noopener noreferrer"
+              aria-label={item.label[locale]}
+              title={item.label[locale]}
               className="dd-social-link"
             >
               <img

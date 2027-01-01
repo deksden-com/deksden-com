@@ -180,6 +180,7 @@ a:hover {
 .dd-social-row {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
@@ -205,6 +206,49 @@ a:hover {
   filter: var(--dd-social-icon-filter);
   height: 16px;
   width: 16px;
+}
+
+.dd-social-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+a.dd-social-chip {
+  align-items: center;
+  background: var(--dd-tag-bg);
+  border: 1px solid var(--dd-border);
+  border-radius: 2px;
+  color: var(--dd-fg);
+  display: inline-flex;
+  font-size: 0.84rem;
+  font-weight: 400;
+  gap: 0.42rem;
+  line-height: 1.2;
+  padding: 0.34rem 0.62rem;
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+a.dd-social-chip:hover {
+  border-color: var(--dd-fg);
+  transform: translateY(-1px);
+}
+
+a.dd-social-chip:focus-visible {
+  outline: 2px solid var(--dd-fg);
+  outline-offset: 1px;
+}
+
+a.dd-social-chip .dd-social-icon {
+  display: block;
+  flex-shrink: 0;
+  height: 14px;
+  margin: 0;
+  width: 14px;
 }
 
 .dd-content {
