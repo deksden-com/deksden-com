@@ -668,8 +668,12 @@ export default function NotesSearch({ initialTag = '' }: Props) {
   const visibleTags = showAllTags ? topTags : topTags.slice(0, 12)
 
   return (
-    <section className="dd-search" aria-label="Поиск по заметкам">
-      <form className="dd-search-form" onSubmit={onSubmit}>
+    <section className="dd-search not-prose" aria-label="Поиск по заметкам">
+      <form className="dd-search-bar" onSubmit={onSubmit}>
+        <svg className="dd-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
         <label className="dd-search-sr" htmlFor="dd-notes-search-input">
           Вопрос по архиву заметок
         </label>
@@ -684,37 +688,50 @@ export default function NotesSearch({ initialTag = '' }: Props) {
           maxLength={1000}
           autoComplete="off"
         />
-        <button
-          type="button"
-          className={'dd-search-btn' + (filtersOpen ? ' active' : '')}
-          aria-expanded={filtersOpen}
-          onClick={() => setFiltersOpen((v) => !v)}
-        >
-          Фильтры{activeCount > 0 ? ` (${activeCount})` : ''}
-        </button>
-        {loading ? (
+        {!query && <kbd className="dd-search-kbd" aria-hidden="true">/</kbd>}
+        <div className="dd-search-actions">
           <button
             type="button"
-            className="dd-search-btn dd-search-btn-primary"
-            onClick={() => abortRef.current?.abort()}
+            className={'dd-search-filter-btn' + (filtersOpen ? ' open' : '') + (activeCount > 0 ? ' has-active' : '')}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((v) => !v)}
           >
-            Стоп
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="12" r="2" />
+              <circle cx="18" cy="17" r="2" />
+            </svg>
+            <span>Фильтры</span>
+            {activeCount > 0 && <span className="dd-search-filter-badge">{activeCount}</span>}
           </button>
-        ) : (
-          <button
-            type="submit"
-            className="dd-search-btn dd-search-btn-primary"
-            disabled={!query.trim()}
-          >
-            Найти
-          </button>
-        )}
+          {loading ? (
+            <button
+              type="button"
+              className="dd-search-submit is-stop"
+              onClick={() => abortRef.current?.abort()}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor" /></svg>
+              <span>Стоп</span>
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="dd-search-submit"
+              disabled={!query.trim()}
+            >
+              <span>Найти</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+          )}
+        </div>
       </form>
 
       <div className="dd-search-hint">
         <span>
-          <kbd>/</kbd> — фокус
-          {totalPosts !== null && ` · ${totalPosts.toLocaleString('ru-RU')} в индексе`}
+          {totalPosts !== null ? `${totalPosts.toLocaleString('ru-RU')} в индексе` : 'Поиск по архиву'}
           {excludePromo ? ' · без промо' : ' · включая промо'}
         </span>
         {hasNonDefault && (

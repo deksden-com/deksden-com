@@ -4,6 +4,7 @@ import { notFound, redirect, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { note, noteDate, notesUrl, normalizeNoteTag, type NoteNode } from '@/lib/bloggy-notes'
 import { getSiteUrl } from '@/lib/site-config'
+import { isBareTelegramNoteUrl, isNonEmptyNoteTitle, isValidNoteRefDate, isValidNoteRefId } from '@/lib/note-links'
 import { getSocialIconPath, sanitizeSocialHref } from '@/lib/social-links'
 import NoteBody from '../note-body'
 import '../notes.css'
@@ -48,9 +49,33 @@ function nodeText(nodes: NoteNode[]): string {
   return nodes.map(node => typeof node === 'string' ? node : nodeText(node.children)).join('')
 }
 
+function standaloneInternalLink(node: NoteNode, currentId: number) {
+  if (typeof node === 'string' || node.tag !== 'p') return null
+  const meaningful = node.children.filter(child => typeof child !== 'string' || child.trim().length > 0)
+  if (meaningful.length !== 1) return null
+  const only = meaningful[0]!
+  if (typeof only === 'string' || only.tag !== 'a') return null
+  if (!isValidNoteRefId(only.noteId) || only.noteId === currentId || !isNonEmptyNoteTitle(only.noteTitle)) return null
+  if (!isBareTelegramNoteUrl(nodeText(only.children))) return null
+  return {
+    noteId: only.noteId,
+    noteTitle: only.noteTitle.trim(),
+    noteDate: isValidNoteRefDate(only.noteDate) ? only.noteDate : null
+  }
+}
+
 function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = false, linked = false): ReactNode {
   return nodes.map((node, i) => {
     if (typeof node === 'string') return node
+    const refCard = !linked ? standaloneInternalLink(node, id) : null
+    if (refCard) {
+      return <Link key={i} prefetch={false} href={canonical(refCard.noteId)} className="dd-note-ref-card not-prose">
+        <span className="dd-note-ref-card-title">{refCard.noteTitle}</span>
+        <span className="dd-note-ref-card-meta">
+          Заметка №{refCard.noteId}{refCard.noteDate ? ` · ${noteDate(refCard.noteDate)}` : ''}
+        </span>
+      </Link>
+    }
     const children = render(node.children, id, remaining, false, linked || node.tag === 'a')
     if (node.tag === 'hashtag' && !linked) {
       const label = nodeText(node.children)
@@ -75,8 +100,21 @@ function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = fal
     }
     if (top && i === 0 && node.tag === 'h2') return <h1 key={i}>{children}</h1>
     switch (node.tag) {
-      case 'a': return node.href && /^(https?:\/\/|mailto:|tel:)/i.test(node.href)
-        ? <a key={i} href={node.href}>{children}</a> : children
+      case 'a': {
+        if (linked) return children
+        if (isValidNoteRefId(node.noteId) && node.noteId !== id) {
+          const rawText = nodeText(node.children).trim()
+          const safeTitle = isNonEmptyNoteTitle(node.noteTitle) ? node.noteTitle.trim() : null
+          if (safeTitle && isBareTelegramNoteUrl(rawText)) {
+            return <Link key={i} prefetch={false} href={canonical(node.noteId)} className="dd-note-ref-inline"
+              title={`Заметка №${node.noteId}`}>«{safeTitle}»</Link>
+          }
+          return <Link key={i} prefetch={false} href={canonical(node.noteId)}
+            title={safeTitle ? `${safeTitle} · №${node.noteId}` : `Заметка №${node.noteId}`}>{children}</Link>
+        }
+        return node.href && /^(https?:\/\/|mailto:|tel:)/i.test(node.href)
+          ? <a key={i} href={node.href}>{children}</a> : children
+      }
       case 'p': return <div className="dd-note-paragraph" key={i}>{children}</div>
       case 'hr': return <hr key={i} />
       case 'ol': return <ol key={i} start={node.start} reversed={node.reversed}>{children}</ol>

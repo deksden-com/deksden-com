@@ -1,13 +1,22 @@
 import type { Metadata } from 'next'
-import { IBM_Plex_Mono } from 'next/font/google'
+import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 import { notFound } from 'next/navigation'
-import { Footer, Layout } from 'nextra-theme-blog'
+import { Layout } from 'nextra-theme-blog'
 import { Head } from 'nextra/components'
 import { notesConfigured } from '@/lib/bloggy-notes'
 import { SiteHeader } from '@/app/_components/site-header'
+import { SiteFooter } from '@/app/_components/site-footer'
 import { copyByLocale, getSiteUrl, isSiteLocale, siteConfig } from '@/lib/site-config'
 import 'nextra-theme-blog/style.css'
 import './styles.css'
+import './editorial.css'
+
+const sans = IBM_Plex_Sans({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-ibm-plex-sans',
+  display: 'swap',
+  weight: ['400', '500', '600', '700']
+})
 
 const mono = IBM_Plex_Mono({
   subsets: ['latin', 'cyrillic'],
@@ -82,22 +91,20 @@ export default async function RootLayout(props: LayoutProps) {
     notFound()
   }
 
-  const localized = copyByLocale[lang]
-
   return (
-    <html lang={lang} className={mono.variable} suppressHydrationWarning>
+    <html lang={lang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <Head
-        backgroundColor={{ dark: '#050505', light: '#f9f9f9' }}
+        backgroundColor={{ dark: '#0d0f12', light: '#fcfcfa' }}
         color={{
-          hue: { dark: 0, light: 0 },
-          saturation: { dark: 0, light: 0 }
+          hue: { dark: 213, light: 221 },
+          saturation: { dark: 94, light: 83 }
         }}
       />
       <body>
         <Layout>
           <SiteHeader locale={lang} showNotes={notesConfigured()} />
           {children}
-          <Footer>{localized.footer}</Footer>
+          <SiteFooter locale={lang} />
         </Layout>
       </body>
     </html>

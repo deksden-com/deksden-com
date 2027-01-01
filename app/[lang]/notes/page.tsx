@@ -53,15 +53,38 @@ function NotePreview({ item }: { item: NoteSummary }) {
   }
   const title = preview(item.title, true)
   const excerpt = preview(item.excerpt)
-  return <article className="dd-note-preview">
-    <Link className="dd-note-meta" prefetch={false} href={'/ru/notes/' + item.id}>
-      <time dateTime={item.publishedAt}>{noteDate(item.publishedAt)}</time> · №{item.id}
-    </Link>
-    <h2>{title}</h2>
-    {item.excerpt && <p>{excerpt}</p>}
-    {remaining.size > 0 && <div className="dd-tags">
-      {[...remaining].map(key => <Link key={key} className="dd-tag" prefetch={false} href={notesUrl(key)}>#{key}</Link>)}
-    </div>}
+  const rawMedia = item.media
+  const media =
+    rawMedia &&
+    typeof rawMedia.file === 'string' &&
+    /^[a-f0-9]{64}$/.test(rawMedia.file) &&
+    (rawMedia.kind === 'image' || rawMedia.kind === 'video') &&
+    typeof rawMedia.count === 'number' &&
+    Number.isSafeInteger(rawMedia.count) &&
+    rawMedia.count >= 1
+      ? rawMedia
+      : null
+  const href = '/ru/notes/' + item.id
+  return <article className={'dd-note-preview' + (media ? ' has-media' : '')}>
+    <div className="dd-note-preview-main">
+      <Link className="dd-note-meta" prefetch={false} href={href}>
+        <time dateTime={item.publishedAt}>{noteDate(item.publishedAt)}</time> · №{item.id}
+      </Link>
+      <h2>{title}</h2>
+      {item.excerpt && <p>{excerpt}</p>}
+      {remaining.size > 0 && <div className="dd-tags">
+        {[...remaining].map(key => <Link key={key} className="dd-tag" prefetch={false} href={notesUrl(key)}>#{key}</Link>)}
+      </div>}
+    </div>
+    {media && <Link className="dd-note-thumb not-prose" prefetch={false} href={href} aria-hidden="true" tabIndex={-1}>
+      {media.kind === 'image'
+        ? <img src={'/api/notes/' + item.id + '/' + media.file + '?thumb=1'} alt="" loading="lazy" decoding="async" />
+        : <span className="dd-note-thumb-video">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+            <span>Видео</span>
+          </span>}
+      {media.count > 1 && <span className="dd-note-thumb-badge">+{media.count - 1}</span>}
+    </Link>}
   </article>
 }
 
