@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { feed, noteDate, notesUrl, normalizeNoteTag, type NoteSummary } from '@/lib/bloggy-notes'
 import { docovedSearchConfigured } from '@/lib/docoved-search'
 import NotesSearch from './notes-search'
+import NoteThumb from './note-thumb'
 import './notes.css'
 
 type Props = {
@@ -78,12 +79,14 @@ function NotePreview({ item }: { item: NoteSummary }) {
     </div>
     {media && <Link className="dd-note-thumb not-prose" prefetch={false} href={href} aria-hidden="true" tabIndex={-1}>
       {media.kind === 'image'
-        ? <img src={'/api/notes/' + item.id + '/' + media.file + '?thumb=1'} alt="" loading="lazy" decoding="async" />
-        : <span className="dd-note-thumb-video">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
-            <span>Видео</span>
-          </span>}
-      {media.count > 1 && <span className="dd-note-thumb-badge">+{media.count - 1}</span>}
+        ? <NoteThumb key={'/api/notes/' + item.id + '/' + media.file + '?thumb=1'} src={'/api/notes/' + item.id + '/' + media.file + '?thumb=1'} count={media.count} />
+        : <>
+            <span className="dd-note-thumb-video">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+              <span>Видео</span>
+            </span>
+            {media.count > 1 && <span className="dd-note-thumb-badge">+{media.count - 1}</span>}
+          </>}
     </Link>}
   </article>
 }

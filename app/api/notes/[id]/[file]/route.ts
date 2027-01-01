@@ -3,6 +3,22 @@ import { requestBloggy } from '@/lib/bloggy-notes'
 export const dynamic = 'force-dynamic'
 
 const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
+const THUMB_RETRY_DELAY_MS = 500
+
+function waitWithAbort(ms: number, signal: AbortSignal): Promise<void> {
+  if (signal.aborted) return Promise.reject(signal.reason ?? new Error('aborted'))
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal.reason ?? new Error('aborted'))
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
 
 /** Only stream an attachment from this visible note. No arbitrary path, origin or headers. */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string; file: string }> }) {
@@ -13,13 +29,26 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (searchParams.size > 0 && !thumb) return new Response(null, { status: 400, headers: NO_STORE })
   const range = thumb ? null : request.headers.get('range')
   try {
-    const response = await requestBloggy('/' + id + '/' + file + (thumb ? '?thumb=1' : ''), {
-      method: request.method, headers: range ? { Range: range } : {},
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(120000)])
-    })
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(120000)])
+    const path = '/' + id + '/' + file + (thumb ? '?thumb=1' : '')
+    const init: RequestInit = { method: request.method, headers: range ? { Range: range } : {}, signal }
+    let response = await requestBloggy(path, init)
+    const retryAfterRaw = response.headers.get('retry-after')
+    const retryAfterSec = retryAfterRaw === null ? 0 : Number(retryAfterRaw)
+    const retryable503 = response.status === 503 && Number.isFinite(retryAfterSec) && retryAfterSec <= 5
+    if (thumb && retryable503) {
+      await response.body?.cancel().catch(() => undefined)
+      await waitWithAbort(THUMB_RETRY_DELAY_MS, signal)
+      response = await requestBloggy(path, init)
+    }
     if (![200,206,416].includes(response.status)) {
       await response.body?.cancel().catch(() => undefined)
-      return new Response(null, { status: [404,410].includes(response.status) ? 404 : response.status === 422 ? 422 : 503, headers: NO_STORE })
+      const outStatus = [404,410].includes(response.status) ? 404 : response.status === 422 ? 422 : 503
+      const retryAfter = outStatus === 503 ? response.headers.get('retry-after') : null
+      const errHeaders = retryAfter && /^\d{1,4}$/.test(retryAfter)
+        ? { ...NO_STORE, 'Retry-After': retryAfter }
+        : NO_STORE
+      return new Response(null, { status: outStatus, headers: errHeaders })
     }
     const headers = new Headers({
       'Cache-Control': thumb && response.status === 200
