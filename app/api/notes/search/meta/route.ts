@@ -4,7 +4,30 @@ import {
   getDocovedSearchConfig,
   isAllowedSameOriginRequest
 } from '@/lib/docoved-search'
-import type { DocovedSearchMeta } from '@/app/[lang]/notes/search-utils'
+import type {
+  DocovedSearchMeta,
+  DocovedStarterSuggestion,
+  DocovedStarterSuggestionKind,
+  DocovedSuggestionsStatus
+} from '@/app/[lang]/notes/search-utils'
+
+const VALID_SUGGESTION_KINDS = new Set<DocovedStarterSuggestionKind>([
+  'pinned',
+  'recency',
+  'hashtag_list',
+  'synthesis',
+  'archive_period',
+  'origin_filter',
+  'editions',
+  'structured_lookup'
+])
+
+const VALID_SUGGESTIONS_STATUS = new Set<DocovedSuggestionsStatus>([
+  'ready',
+  'generating',
+  'manual',
+  'empty'
+])
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -76,14 +99,34 @@ export async function GET(request: Request) {
         }
       }
     }
+    const rawSuggestions = Array.isArray(raw.starterSuggestions) ? raw.starterSuggestions : []
+    const starterSuggestions: DocovedStarterSuggestion[] = []
+    for (const item of rawSuggestions.slice(0, 20)) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue
+      const rec = item as Record<string, unknown>
+      const text = typeof rec.text === 'string' ? rec.text.trim() : ''
+      const kind = rec.kind as DocovedStarterSuggestionKind
+      if (!text || !VALID_SUGGESTION_KINDS.has(kind)) continue
+      starterSuggestions.push({
+        text: text.slice(0, 300),
+        kind,
+        pinned: Boolean(rec.pinned)
+      })
+    }
+    const rawSugStatus = raw.suggestionsStatus as DocovedSuggestionsStatus
+    const suggestionsStatus = VALID_SUGGESTIONS_STATUS.has(rawSugStatus)
+      ? rawSugStatus
+      : undefined
     const body: DocovedSearchMeta = {
       configured: true,
       enabled,
       title: typeof raw.title === 'string' ? raw.title : null,
       subtitle: typeof raw.subtitle === 'string' ? raw.subtitle : null,
       starterQuestions: Array.isArray(raw.starterQuestions)
-        ? raw.starterQuestions.filter((v): v is string => typeof v === 'string').slice(0, 8)
+        ? raw.starterQuestions.filter((v): v is string => typeof v === 'string').slice(0, 20)
         : [],
+      ...(starterSuggestions.length > 0 ? { starterSuggestions } : {}),
+      ...(suggestionsStatus ? { suggestionsStatus } : {}),
       ...(facets ? { facets } : {})
     }
     // Always no-store so edge caching never bypasses the same-origin check above.
