@@ -25,7 +25,10 @@ export default function NoteBody({ children }: { children: ReactNode }) {
     const index = links.indexOf(trigger)
     if (index === -1) return
     event.preventDefault()
-    const slides = links.map(link => ({ src: link.href, alt: link.querySelector('img')?.alt ?? '' }))
+    const slides = links.map(link => ({
+      src: link.href,
+      alt: link.querySelector<HTMLImageElement>('img:not([aria-hidden="true"])')?.alt ?? ''
+    }))
     setGallery({ slides, index, trigger })
   }
 

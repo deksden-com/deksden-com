@@ -1,9 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import type { NoteSummary } from '@/lib/note-format'
+import NoteLink from './note-link'
 import {
   buildPeriodRange,
   buildStarterPages,
@@ -62,13 +63,33 @@ const ORIGIN_LABELS: Record<DocovedOriginType, string> = {
   external: 'внешняя'
 }
 
-function renderSafeLink(url: string, label: string, className?: string) {
+function buildSearchPreview(
+  url: string,
+  title: string,
+  snippet: string,
+  publishedAt: string | null
+): NoteSummary | null {
+  const noteId = extractNoteIdFromUrl(url)
+  if (!noteId || !/^[1-9]\d{0,9}$/.test(noteId)) return null
+  const cleanTitle = title.trim()
+  if (!cleanTitle) return null
+  const safeDate = publishedAt ?? ''
+  return {
+    id: Number(noteId),
+    title: cleanTitle,
+    excerpt: snippet,
+    publishedAt: safeDate,
+    updatedAt: safeDate
+  }
+}
+
+function renderSafeLink(url: string, label: string, className?: string, preview?: NoteSummary | null) {
   const info = toInternalNoteHref(url)
   if (info.internalPath) {
     return (
-      <Link className={className} prefetch={false} href={info.internalPath}>
+      <NoteLink className={className} href={info.internalPath} preview={preview}>
         {label}
-      </Link>
+      </NoteLink>
     )
   }
   if (info.externalUrl) {
@@ -100,13 +121,14 @@ function SourceRow({
   const noteId = extractNoteIdFromUrl(url)
   const dateLabel = formatRuDateShort(publishedAt)
   const extLabel = info.externalUrl ? formatExternalLinkLabel(info.externalUrl) : null
+  const preview = buildSearchPreview(url, title, snippet, publishedAt)
 
   return (
     <li className="dd-search-source-item">
       <div className="dd-search-source-head">
         <span className="dd-search-source-title-wrap">
           {index !== undefined && <span className="dd-search-source-idx">[{index}]</span>}
-          {renderSafeLink(url, title, 'dd-search-source-title')}
+          {renderSafeLink(url, title, 'dd-search-source-title', preview)}
         </span>
         <span className="dd-search-source-badges">
           {noteId && <span className="dd-search-source-meta">№{noteId}</span>}
@@ -1009,16 +1031,22 @@ export default function NotesSearch({ initialTag = '' }: Props) {
                         : Array.isArray(children) && children.every((c) => typeof c === 'string')
                           ? children.join('').trim()
                           : ''
+                    const info = toInternalNoteHref(safe)
+                    const safeNoteId = extractNoteIdFromUrl(safe)
+                    const matchesSafeUrl = (candidateUrl: string) =>
+                      safeNoteId
+                        ? extractNoteIdFromUrl(candidateUrl) === safeNoteId
+                        : sanitizeSearchUrl(candidateUrl) === safe
                     const citeMatch = /^([1-9]\d?)$/.exec(rawLabel)
                     if (citeMatch) {
                       const num = Number(citeMatch[1])
                       const byIdx = num >= 1 ? exchange.citations[num - 1] : undefined
                       const citeMatchByUrl =
-                        byIdx && sanitizeSearchUrl(byIdx.url) === safe
+                        byIdx && matchesSafeUrl(byIdx.url)
                           ? byIdx
-                          : exchange.citations.find((c) => sanitizeSearchUrl(c.url) === safe)
+                          : exchange.citations.find((c) => matchesSafeUrl(c.url))
                       const relatedMatch = !citeMatchByUrl
-                        ? exchange.relatedPosts.find((r) => sanitizeSearchUrl(r.url) === safe)
+                        ? exchange.relatedPosts.find((r) => matchesSafeUrl(r.url))
                         : undefined
                       const isVerifiedCite =
                         Boolean(citeMatchByUrl) ||
@@ -1029,18 +1057,23 @@ export default function NotesSearch({ initialTag = '' }: Props) {
                         const ariaLabel = matchedTitle
                           ? `Источник ${num}: ${matchedTitle}`
                           : `Источник ${num}`
-                        const info = toInternalNoteHref(safe)
                         if (info.internalPath) {
+                          const citePreview = buildSearchPreview(
+                            safe,
+                            matchedTitle,
+                            citeMatchByUrl?.excerpt ?? relatedMatch?.snippet ?? '',
+                            citeMatchByUrl?.publishedAt ?? relatedMatch?.publishedAt ?? null
+                          )
                           return (
-                            <Link
+                            <NoteLink
                               className="dd-search-cite"
-                              prefetch={false}
                               href={info.internalPath}
+                              preview={citePreview}
                               title={tooltip}
                               aria-label={ariaLabel}
                             >
                               {num}
-                            </Link>
+                            </NoteLink>
                           )
                         }
                         return (
@@ -1057,12 +1090,21 @@ export default function NotesSearch({ initialTag = '' }: Props) {
                         )
                       }
                     }
-                    const info = toInternalNoteHref(safe)
                     if (info.internalPath) {
+                      const matchedCite = exchange.citations.find((c) => matchesSafeUrl(c.url))
+                      const matchedRel = !matchedCite
+                        ? exchange.relatedPosts.find((r) => matchesSafeUrl(r.url))
+                        : undefined
+                      const inlinePreview = buildSearchPreview(
+                        safe,
+                        matchedCite?.title ?? matchedRel?.title ?? '',
+                        matchedCite?.excerpt ?? matchedRel?.snippet ?? '',
+                        matchedCite?.publishedAt ?? matchedRel?.publishedAt ?? null
+                      )
                       return (
-                        <Link prefetch={false} href={info.internalPath}>
+                        <NoteLink href={info.internalPath} preview={inlinePreview}>
                           {children}
-                        </Link>
+                        </NoteLink>
                       )
                     }
                     return (

@@ -246,6 +246,129 @@
   cursor: zoom-in;
 }
 .dd-note-body .dd-note-image img { margin: 0; }
+.dd-note-image-stage {
+  display: grid;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--dd-surface);
+}
+.dd-note-image-stage > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.dd-note-image-thumb {
+  opacity: 1;
+  filter: blur(6px);
+  transform: scale(1.04);
+  transition: opacity .22s ease;
+  pointer-events: none;
+}
+.dd-note-image-thumb.is-hidden {
+  opacity: 0;
+}
+.dd-note-image-full {
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.dd-note-image-full.is-loaded {
+  opacity: 1;
+}
+.dd-note-image-full.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Instant Preview Shell & loading skeletons */
+.dd-note-preview-shell {
+  min-height: 55vh;
+}
+.dd-note-preview-media {
+  cursor: default;
+  max-width: 100%;
+}
+.dd-note-preview-media img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 10px;
+}
+.dd-note-preview-excerpt {
+  color: var(--dd-fg);
+}
+.dd-note-loading-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1.25rem;
+  font-size: .84rem;
+  color: var(--dd-muted);
+}
+.dd-note-loading-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--dd-accent);
+  animation: dd-loading-pulse 1.3s ease-in-out infinite;
+}
+@keyframes dd-loading-pulse {
+  0%, 100% { opacity: .35; transform: scale(.88); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.dd-note-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  margin-top: 1.15rem;
+}
+.dd-skel-line,
+.dd-skel-bar,
+.dd-skel-search {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--dd-surface) 20%, var(--dd-surface-hover) 50%, var(--dd-surface) 80%);
+  background-size: 200% 100%;
+  animation: dd-thumb-shimmer 1.6s ease-in-out infinite;
+}
+.dd-skel-line {
+  height: .82rem;
+  width: 100%;
+}
+.dd-skel-line.is-meta {
+  height: .68rem;
+  width: 9rem;
+  margin-bottom: .55rem;
+}
+.dd-skel-line.is-medium {
+  width: 78%;
+}
+.dd-skel-line.is-short {
+  width: 52%;
+}
+.dd-skel-bar.is-title {
+  height: 2.15rem;
+  width: 76%;
+  border-radius: 8px;
+  margin-bottom: .65rem;
+}
+.dd-skel-bar.is-feed-title {
+  height: 1.2rem;
+  width: 66%;
+  margin-bottom: .65rem;
+}
+.dd-skel-search {
+  height: 3.1rem;
+  width: 100%;
+  border-radius: 12px;
+  margin-block: 1.1rem 1.85rem;
+}
+.dd-notes-loading-list .dd-note-preview-main {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
 .dd-note-image svg {
   position: absolute;
   right: .65rem;
@@ -835,11 +958,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dd-note-thumb-loading {
+  .dd-note-thumb-loading,
+  .dd-note-loading-dot,
+  .dd-skel-line,
+  .dd-skel-bar,
+  .dd-skel-search {
     animation: none;
     background: var(--dd-surface);
   }
+  .dd-note-loading-dot {
+    background: var(--dd-accent);
+  }
   .dd-note-thumb img,
+  .dd-note-image-thumb,
+  .dd-note-image-full,
   .dd-search-bar,
   .dd-search-filter-btn,
   .dd-search-submit,

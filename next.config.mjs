@@ -8,6 +8,11 @@ const withNextra = nextra({
 
 export default withNextra({
   reactStrictMode: true,
+  experimental: {
+    staleTimes: {
+      dynamic: 30
+    }
+  },
   turbopack: {
     root: process.cwd()
   },
