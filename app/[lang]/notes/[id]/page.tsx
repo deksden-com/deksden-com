@@ -2,12 +2,13 @@ import type { Metadata } from 'next'
 import { createElement, type ReactNode } from 'react'
 import { notFound, redirect, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
-import { note, noteDate, notesUrl, normalizeNoteTag, type NoteNode } from '@/lib/bloggy-notes'
+import { note, noteDate, notesUrl, normalizeNoteTag, type NoteNode, type NoteSummary } from '@/lib/bloggy-notes'
 import { getSiteUrl } from '@/lib/site-config'
 import { isBareTelegramNoteUrl, isNonEmptyNoteTitle, isValidNoteRefDate, isValidNoteRefId } from '@/lib/note-links'
 import { getSocialIconPath, sanitizeSocialHref } from '@/lib/social-links'
 import NoteBody from '../note-body'
-import '../notes.css'
+import NoteImage from '../note-image'
+import NoteLink from '../note-link'
 
 type Props = { params: Promise<{ lang: string; id: string }> }
 const canonical = (id: number) => '/ru/notes/' + id
@@ -64,19 +65,43 @@ function standaloneInternalLink(node: NoteNode, currentId: number) {
   }
 }
 
-function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = false, linked = false): ReactNode {
+function refPreview(noteId: number, title: string | null, date: string | null): NoteSummary | null {
+  if (!title) return null
+  const publishedAt = date ?? ''
+  return { id: noteId, title, excerpt: '', publishedAt, updatedAt: publishedAt }
+}
+
+function render(
+  nodes: NoteNode[],
+  id: number,
+  remaining: Set<string>,
+  imgState: { seen: boolean },
+  top = false,
+  linked = false,
+  inCollapsed = false
+): ReactNode {
   return nodes.map((node, i) => {
     if (typeof node === 'string') return node
     const refCard = !linked ? standaloneInternalLink(node, id) : null
     if (refCard) {
-      return <Link key={i} prefetch={false} href={canonical(refCard.noteId)} className="dd-note-ref-card not-prose">
+      return <NoteLink
+        key={i}
+        href={canonical(refCard.noteId)}
+        preview={refPreview(refCard.noteId, refCard.noteTitle, refCard.noteDate)}
+        className="dd-note-ref-card not-prose"
+      >
         <span className="dd-note-ref-card-title">{refCard.noteTitle}</span>
         <span className="dd-note-ref-card-meta">
           Заметка №{refCard.noteId}{refCard.noteDate ? ` · ${noteDate(refCard.noteDate)}` : ''}
         </span>
-      </Link>
+      </NoteLink>
     }
-    const children = render(node.children, id, remaining, false, linked || node.tag === 'a')
+    const nextCollapsed =
+      inCollapsed ||
+      node.tag === 'spoiler' ||
+      node.tag === 'collapsed' ||
+      (node.tag === 'details' && !node.open)
+    const children = render(node.children, id, remaining, imgState, false, linked || node.tag === 'a', nextCollapsed)
     if (node.tag === 'hashtag' && !linked) {
       const label = nodeText(node.children)
       const tag = label.startsWith('#') && normalizeNoteTag(label.slice(1))
@@ -87,13 +112,20 @@ function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = fal
     }
     if (node.file && /^[a-f0-9]{64}$/.test(node.file)) {
       const src = '/api/notes/' + id + '/' + node.file
-      if (node.tag === 'image') return <a key={i} className="dd-note-image" href={src}
-        aria-label="Увеличить иллюстрацию" aria-haspopup="dialog" target="_blank" rel="noopener">
-        <img loading="lazy" src={src} alt={'Иллюстрация к заметке №' + id} />
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6m-3-3v6" />
-        </svg>
-      </a>
+      if (node.tag === 'image') {
+        const alt = 'Иллюстрация к заметке №' + id
+        const isLeadImage = !inCollapsed && !imgState.seen
+        if (!inCollapsed) imgState.seen = true
+        return <a key={i} className="dd-note-image" href={src}
+          aria-label="Увеличить иллюстрацию" aria-haspopup="dialog" target="_blank" rel="noopener">
+          {isLeadImage
+            ? <NoteImage src={src} thumbSrc={src + '?thumb=1'} alt={alt} />
+            : <img loading="lazy" src={src} alt={alt} />}
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6m-3-3v6" />
+          </svg>
+        </a>
+      }
       if (node.tag === 'video') return <video key={i} playsInline controls preload="metadata" src={src} />
       if (node.tag === 'audio') return <audio key={i} controls preload="none" src={src} />
       return <a key={i} download href={src}>Скачать вложение</a>
@@ -105,12 +137,14 @@ function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = fal
         if (isValidNoteRefId(node.noteId) && node.noteId !== id) {
           const rawText = nodeText(node.children).trim()
           const safeTitle = isNonEmptyNoteTitle(node.noteTitle) ? node.noteTitle.trim() : null
+          const safeRefDate = isValidNoteRefDate(node.noteDate) ? node.noteDate : null
+          const preview = refPreview(node.noteId, safeTitle, safeRefDate)
           if (safeTitle && isBareTelegramNoteUrl(rawText)) {
-            return <Link key={i} prefetch={false} href={canonical(node.noteId)} className="dd-note-ref-inline"
-              title={`Заметка №${node.noteId}`}>«{safeTitle}»</Link>
+            return <NoteLink key={i} href={canonical(node.noteId)} preview={preview} className="dd-note-ref-inline"
+              title={`Заметка №${node.noteId}`}>«{safeTitle}»</NoteLink>
           }
-          return <Link key={i} prefetch={false} href={canonical(node.noteId)}
-            title={safeTitle ? `${safeTitle} · №${node.noteId}` : `Заметка №${node.noteId}`}>{children}</Link>
+          return <NoteLink key={i} href={canonical(node.noteId)} preview={preview}
+            title={safeTitle ? `${safeTitle} · №${node.noteId}` : `Заметка №${node.noteId}`}>{children}</NoteLink>
         }
         return node.href && /^(https?:\/\/|mailto:|tel:)/i.test(node.href)
           ? <a key={i} href={node.href}>{children}</a> : children
@@ -130,7 +164,7 @@ function render(nodes: NoteNode[], id: number, remaining: Set<string>, top = fal
 export default async function NotePage(props: Props) {
   const n = await loadNote(props)
   const remaining = new Set(n.tags)
-  const content = render(n.body, n.id, remaining, true)
+  const content = render(n.body, n.id, remaining, { seen: false }, true)
   const schema = {
     '@context': 'https://schema.org', '@type': 'BlogPosting',
     headline: n.title, datePublished: n.publishedAt, dateModified: n.updatedAt,
@@ -143,7 +177,7 @@ export default async function NotePage(props: Props) {
   })
   return <main className="dd-notes">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}} />
-    <nav className="dd-note-meta"><Link href="/ru/notes">← Заметки</Link> · <time dateTime={n.publishedAt}>{noteDate(n.publishedAt)}</time> · №{n.id}</nav>
+    <nav className="dd-note-meta"><NoteLink href="/ru/notes">← Заметки</NoteLink> · <time dateTime={n.publishedAt}>{noteDate(n.publishedAt)}</time> · №{n.id}</nav>
     <article aria-label={n.title}>
       {n.attribution && <p className="dd-note-meta">{n.attribution}</p>}
       <NoteBody key={n.id}>{content}</NoteBody>

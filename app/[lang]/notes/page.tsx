@@ -1,11 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { feed, noteDate, notesUrl, normalizeNoteTag, type NoteSummary } from '@/lib/bloggy-notes'
+import {
+  feed,
+  noteDate,
+  notesUrl,
+  normalizeNoteTag,
+  sanitizeNoteMediaPreview,
+  type NoteSummary
+} from '@/lib/bloggy-notes'
 import { docovedSearchConfigured } from '@/lib/docoved-search'
 import NotesSearch from './notes-search'
 import NoteThumb from './note-thumb'
-import './notes.css'
+import NoteLink from './note-link'
+import { NotesFeedCacheSync } from './notes-preview-context'
 
 type Props = {
   params: Promise<{ lang: string }>
@@ -27,6 +35,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   // Nextra also calls this with an empty object when building its static page map.
   if (!props.params) return { title: 'Заметки' }
   const { page, tag } = await filters(props)
+  const data = await feed(page, tag)
+  if (!data || ((page > 1 || tag) && !data.items.length)) notFound()
   return {
     title: 'Заметки' + (tag ? ' · #' + tag : '') + (page > 1 ? ' · ' + page : ''),
     description: 'DEKSDEN notes. Заметки Дениса Киселёва об ИИ, разработке и инструментах.',
@@ -49,35 +59,25 @@ function NotePreview({ item }: { item: NoteSummary }) {
         remaining.delete(tag)
         return <Link key={i} className="dd-note-hashtag" prefetch={false} href={notesUrl(tag)}>{part}</Link>
       }
-      return heading ? <Link key={i} prefetch={false} href={'/ru/notes/' + item.id}>{part}</Link> : part
+      return heading ? <NoteLink key={i} href={'/ru/notes/' + item.id} preview={item}>{part}</NoteLink> : part
     })
   }
   const title = preview(item.title, true)
   const excerpt = preview(item.excerpt)
-  const rawMedia = item.media
-  const media =
-    rawMedia &&
-    typeof rawMedia.file === 'string' &&
-    /^[a-f0-9]{64}$/.test(rawMedia.file) &&
-    (rawMedia.kind === 'image' || rawMedia.kind === 'video') &&
-    typeof rawMedia.count === 'number' &&
-    Number.isSafeInteger(rawMedia.count) &&
-    rawMedia.count >= 1
-      ? rawMedia
-      : null
+  const media = item.media ?? null
   const href = '/ru/notes/' + item.id
   return <article className={'dd-note-preview' + (media ? ' has-media' : '')}>
     <div className="dd-note-preview-main">
-      <Link className="dd-note-meta" prefetch={false} href={href}>
+      <NoteLink className="dd-note-meta" href={href} preview={item}>
         <time dateTime={item.publishedAt}>{noteDate(item.publishedAt)}</time> · №{item.id}
-      </Link>
+      </NoteLink>
       <h2>{title}</h2>
       {item.excerpt && <p>{excerpt}</p>}
       {remaining.size > 0 && <div className="dd-tags">
         {[...remaining].map(key => <Link key={key} className="dd-tag" prefetch={false} href={notesUrl(key)}>#{key}</Link>)}
       </div>}
     </div>
-    {media && <Link className="dd-note-thumb not-prose" prefetch={false} href={href} aria-hidden="true" tabIndex={-1}>
+    {media && <NoteLink className="dd-note-thumb not-prose" href={href} preview={item} aria-hidden="true" tabIndex={-1}>
       {media.kind === 'image'
         ? <NoteThumb key={'/api/notes/' + item.id + '/' + media.file + '?thumb=1'} src={'/api/notes/' + item.id + '/' + media.file + '?thumb=1'} count={media.count} />
         : <>
@@ -87,7 +87,7 @@ function NotePreview({ item }: { item: NoteSummary }) {
             </span>
             {media.count > 1 && <span className="dd-note-thumb-badge">+{media.count - 1}</span>}
           </>}
-    </Link>}
+    </NoteLink>}
   </article>
 }
 
@@ -95,12 +95,17 @@ export default async function Notes(props: Props) {
   const { page, tag } = await filters(props)
   const data = await feed(page, tag)
   if (!data || ((page > 1 || tag) && !data.items.length)) notFound()
+  const sanitizedItems: NoteSummary[] = data.items.map(item => ({
+    ...item,
+    media: sanitizeNoteMediaPreview(item.media)
+  }))
   const topics = (data.tags ?? []).map(t =>
     <Link key={t.tag} className={'dd-tag' + (tag === t.tag ? ' selected' : '')}
       aria-current={tag === t.tag ? 'page' : undefined} prefetch={false} href={notesUrl(t.tag)}>
       #{t.tag} <span>{t.count}</span>
     </Link>)
   return <main className="dd-notes">
+    <NotesFeedCacheSync items={sanitizedItems} />
     <h1>Заметки{tag && ' · #' + tag}</h1>
     <p className="dd-note-meta">DEKSDEN notes · {publicationCount(data.total)}
       {tag && <> · <Link href={notesUrl()}>Все заметки</Link></>}
@@ -113,10 +118,10 @@ export default async function Notes(props: Props) {
         <div className="dd-tags">{topics.slice(6)}</div>
       </details>}
     </nav>}
-    {data.items.map(item => <NotePreview key={item.id} item={item} />)}
+    {sanitizedItems.map(item => <NotePreview key={item.id} item={item} />)}
     <nav aria-label="Страницы" className="dd-note-pages">
-      {page > 1 ? <Link href={notesUrl(tag, page - 1)}>← Новее</Link> : <span />}
-      {page * data.pageSize < data.total && <Link href={notesUrl(tag, page + 1)}>Старее →</Link>}
+      {page > 1 ? <NoteLink href={notesUrl(tag, page - 1)}>← Новее</NoteLink> : <span />}
+      {page * data.pageSize < data.total && <NoteLink href={notesUrl(tag, page + 1)}>Старее →</NoteLink>}
     </nav>
   </main>
 }
